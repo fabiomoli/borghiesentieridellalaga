@@ -1,0 +1,542 @@
+@media only screen and (min-width: 768px) {		
+	#bsl-filtri-globali {
+    display: flex;
+    align-items: center;
+    gap: 10px 16px;
+    margin: -25px auto 28px auto;
+    padding: 6px 13px;
+    max-width: 75%;
+    background: #fff;
+    border: 1px solid #d6e4da;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(74,124,89,0.10), 0 1px 3px rgba(0,0,0,0.06);
+    font-family: inherit;
+    font-size: 0.82rem;
+    color: #333;
+    box-sizing: border-box;
+    padding-left: 58px;
+    margin-top: 5px;
+  }
+ }
+@media (max-width: 768px) {
+  #bsl-filtri-globali {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0 auto 14px auto;
+    padding: 8px 12px;
+    max-width: 100%;
+    background: #fff;
+    border: 1px solid #d6e4da;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(74,124,89,0.10);
+    font-size: 0.75rem;
+    box-sizing: border-box;
+  }
+  /* Nasconde tutto: radio, separatore, entrambe le righe select */
+  #bsl-filtri-globali .bsl-radio-row,
+  #bsl-filtri-globali .bsl-separatore,
+  #bsl-filtri-globali .bsl-select-periodo-mobile,
+  #bsl-filtri-globali .bsl-select-wrapper {
+    display: none !important;
+  }
+  /* La barra diventa un grid a 2 colonne: label fissa | select espandibile */
+  #bsl-filtri-globali {
+    display: grid !important;
+    grid-template-columns: 72px 1fr;
+    align-items: center;
+    gap: 6px 8px;
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  /* Mostra le due righe select come "display:contents" → i loro figli
+     entrano direttamente nella griglia del padre */
+  #bsl-filtri-globali .bsl-select-periodo-mobile,
+  #bsl-filtri-globali .bsl-select-wrapper {
+    display: contents !important;
+  }
+  /* Stile identico per entrambe le select */
+  #bsl-filtri-globali select#bsl-periodo-select,
+  #bsl-filtri-globali select#bsl-cat-select {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #c5d9cb;
+    border-radius: 5px;
+    padding: 4px 24px 4px 8px;
+    font-size: 0.80rem;
+    color: #333;
+    background: #f7fbf8;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='https://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%234a7c59'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  #bsl-filtri-globali select#bsl-periodo-select:focus,
+  #bsl-filtri-globali select#bsl-cat-select:focus {
+    border-color: #4a7c59;
+  }
+  /* Radio button compatti */
+  #bsl-filtri-globali .bsl-radio-group {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  #bsl-filtri-globali .bsl-radio-item input[type="radio"] {
+    width: 13px;
+    height: 13px;
+  }
+}
+  #bsl-filtri-globali .bsl-filtri-periodo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    flex: 1 1 auto;
+  }
+ 
+  #bsl-filtri-globali .bsl-periodo-label {
+    font-weight: 600;
+    color: #4a7c59;
+    white-space: nowrap;
+    margin-right: 4px;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+ 
+  #bsl-filtri-globali .bsl-radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    align-items: center;
+  }
+ 
+  #bsl-filtri-globali .bsl-radio-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+ 
+  #bsl-filtri-globali .bsl-radio-item input[type="radio"] {
+    accent-color: #4a7c59;
+    cursor: pointer;
+    width: 14px;
+    height: 14px;
+    margin: 0;
+  }
+ 
+  #bsl-filtri-globali .bsl-radio-item span {
+    line-height: 1;
+    color: #444;
+  }
+ 
+  #bsl-filtri-globali .bsl-radio-item:has(input:checked) span {
+    color: #4a7c59;
+    font-weight: 600;
+  }
+ 
+  #bsl-filtri-globali .bsl-separatore {
+    width: 1px;
+    height: 22px;
+    background: #d6e4da;
+    flex-shrink: 0;
+  }
+ 
+  #bsl-filtri-globali .bsl-select-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+ 
+  #bsl-filtri-globali .bsl-select-label {
+    font-weight: 600;
+    color: #4a7c59;
+    white-space: nowrap;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+ 
+  #bsl-filtri-globali select#bsl-cat-select {
+    border: 1px solid #c5d9cb;
+    border-radius: 5px;
+    padding: 4px 24px 4px 8px;
+    font-size: 0.80rem;
+    color: #333;
+    background: #f7fbf8;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='https://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%234a7c59'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    cursor: pointer;
+    min-width: 160px;
+    max-width: 220px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+ 
+  #bsl-filtri-globali select#bsl-cat-select:focus {
+    border-color: #4a7c59;
+  }
+ 
+  /* Card wrapper custom */
+  .bsl-custom-wrapper {
+    margin-bottom: 32px;
+  }
+
+  /* Griglia a colonne JS — ordine sinistra→destra */
+  .bsl-card-grid {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+ 
+  .bsl-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+ 
+  @media (max-width: 900px) {
+    .bsl-card-grid { --bsl-cols: 3; }
+  }
+  @media (max-width: 600px) {
+    .bsl-card-grid { --bsl-cols: 2; }
+  }
+  @media (max-width: 400px) {
+    .bsl-card-grid { --bsl-cols: 1; }
+  }
+ 
+  .bsl-card {
+    width: 100%;
+    background: #fff;
+    cursor: pointer;
+    border: 1px solid #e0ece4;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(74,124,89,0.07);
+  }
+ 
+  .bsl-card.bsl-passato {
+    background: #F7F7F7;
+    border-color: #ddd;
+    box-shadow: none;
+  }
+ 
+  .bsl-card-data-futura {
+    color: black;
+    font-weight: 800;
+  }
+ 
+  .bsl-card-data-passata {
+    color: #aaa;
+    font-weight: 400;
+  }
+  
+ 
+  .bsl-card-giorni {
+    font-weight: 500;
+    color: black;
+    font-size: 0.95em;
+  }
+ 
+  .bsl-card img {
+    width: 100%;
+    display: block;
+  }
+ 
+  .bsl-card-img-placeholder {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #eef5f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #a0bfa8;
+    font-size: 2rem;
+  }
+ 
+  .bsl-card-body {
+    padding: 10px 4px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+ 
+  .bsl-card-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 0.70rem;
+    color: #7a9e87;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+ 
+  .bsl-card-cat {
+    background: #eef5f0;
+    border-radius: 3px;
+    padding: 1px 5px;
+    color: #4a7c59;
+  }
+ 
+  .bsl-card-titolo {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #00838F;
+    line-height: 1.3;
+    margin: 2px 0 0;
+    text-align: center;
+  }
+ 
+  .bsl-card-titolo a {
+    color: inherit;
+    text-decoration: none;
+  }
+ 
+  .bsl-card-titolo a:hover {
+    color: #4a7c59;
+  }
+ 
+  .bsl-card-data {
+    text-align: center;
+    font-size: 0.82rem;
+    margin: 2px 0 0;
+  }
+ 
+  .bsl-card-excerpt {
+    font-size: 0.82rem;
+    color: #555;
+    line-height: 1.5;
+    margin: 4px 0 0;
+  }
+ 
+  .bsl-card-link {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #4a7c59;
+    text-decoration: none;
+  }
+ 
+  .bsl-card-link:hover {
+    text-decoration: underline;
+  }
+ 
+  .bsl-badge-evidenza {
+    background: #4a7c59;
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+ 
+  .bsl-vuoto {
+    padding: 24px 0;
+    color: #7a9e87;
+    font-size: 0.9rem;
+    font-style: italic;
+    text-align: center;
+  }
+ 
+  .bsl-loading {
+    padding: 24px 0;
+    color: #7a9e87;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+ 
+  @media (max-width: 600px) {
+    #bsl-filtri-globali {
+      padding: 10px 12px;
+      gap: 8px 10px;
+    }
+    #bsl-filtri-globali .bsl-separatore {
+      display: none;
+    }
+    #bsl-filtri-globali .bsl-filtri-periodo {
+      width: 100%;
+    }
+    #bsl-filtri-globali .bsl-select-wrapper {
+      width: 100%;
+    }
+    #bsl-filtri-globali select#bsl-cat-select {
+      flex: 1;
+      max-width: 100%;
+    }
+  }
+.bsl-img-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.bsl-img-wrapper img {
+  display: block;
+}
+.bsl-watermark {
+  position: absolute;
+  top: 70%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: Arial, Helvetica, sans-serif;
+  padding: 10px 18px; /* più compatto */
+  border-radius: 6px;
+
+  background: rgba(255, 255, 255, 0.60); /* MOLTO leggero */
+
+  color: rgba(220, 220, 220, 0.65);
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.2;
+  letter-spacing: 3px;
+
+  -webkit-text-stroke: 1px rgba(0, 0, 0, 0.65);
+  text-shadow: 0 0 6px rgba(0,0,0,0.4);
+
+  pointer-events: none;
+}  
+@media only screen and (min-width: 768px) {		
+ .bsl-watermark {
+   font-size: 32px;
+ }
+}
+@media (max-width: 768px) {
+ .bsl-watermark {
+   font-size: 24px;
+ }
+}
+/* NUOVO - contenitore generale */
+.blog-grid-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+/* MODIFICATO - tolto solo il wrapper esterno */
+.blog-grid-outer {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+  width: 100%;
+}
+
+/* INVARIATO */
+.blog {
+  flex: 1 1 calc(25% - 16px);
+  min-width: 280px;
+  box-sizing: border-box;
+}
+
+/* INVARIATO */
+.bsl-card-grid {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* INVARIATO */
+.bsl-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+/* ── FIX LAYOUT ARTICOLO (immagine + testo affiancati) ── */
+/*
+   Il generatore produce div con width:Xpx fissi.
+   Queste regole forzano il div testo a cedere spazio
+   senza uscire dal contenitore, a qualsiasi zoom.
+*/
+.page {
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+/* Fix generico: tutti i div figli diretti di .page con width fisso
+   (es. wrapper mappa, widget, ecc.) non devono superare il contenitore */
+.page > div[style*="width"] {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Il div flex-row che contiene spaziatore + immagine + spaziatore + testo */
+.page > div[style*="display:flex"][style*="flex-direction:row"],
+.page > div[style*="display: flex"][style*="flex-direction: row"] {
+  flex-wrap: wrap;
+}
+
+/* Il div del testo: ha box-sizing ma NON ha flex:0 né display:flex.
+   È l'unico div figlio diretto del row che contiene testo puro. */
+.page > div[style*="display:flex"][style*="flex-direction:row"] > div[style*="box-sizing:border-box"]:not([style*="flex:0"]):not([style*="display:flex"]),
+.page > div[style*="display: flex"][style*="flex-direction: row"] > div[style*="box-sizing:border-box"]:not([style*="flex:0"]):not([style*="display:flex"]) {
+  flex: 1 1 280px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  box-sizing: border-box !important;
+}
+
+/* ── RESPONSIVE MOBILE: 2 colonne ── */
+
+@media (max-width: 768px) {
+  .blog-grid-outer {
+    flex-direction: column !important;
+  }
+  .blog {
+    flex: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .bsl-custom-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .bsl-card-grid {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    gap: 8px !important;
+  }
+  .bsl-col {
+    min-width: 0 !important;
+  }
+}
+@media only screen and (min-width: 768px) {
+  .bsl-select-periodo-mobile {
+    display: none !important;
+  }
+}
+.bsl-card-localita { margin: 6px 0 4px; font-size: 12px; color: #666; }
+.bsl-loc-tag { display: inline-block; background: #e8f4f0; color: #2d6b54; border-radius: 10px; padding: 2px 8px; margin: 2px 2px; cursor: pointer; font-size: 11px; font-weight: 600; }
+.bsl-loc-tag:hover { background: #2d6b54; color: #fff; }
+.bsl-card-localita-link { display:block; margin: 0; font-size: 12px; color: #2d6b54; font-weight: 600; text-decoration: none; line-height: 1.6; }
+.bsl-card-localita-link:hover { text-decoration: underline; }
+.bsl-card-localita-wrapper { display: flex; flex-direction: column; gap: 0; }
