@@ -16,7 +16,11 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   const segmenti = url.pathname.split('/').filter(Boolean);
 
-  if (segmenti.length !== 2 || TIPI.indexOf(segmenti[0]) < 0 || !/^[a-z0-9-]+$/.test(segmenti[1])) {
+  if (segmenti.length === 0 || TIPI.indexOf(segmenti[0]) < 0) {
+    if (typeof context.next === 'function') return context.next();
+    return risposta(render404(), 404, { 'Cache-Control': 'public, max-age=300' });
+  }
+  if (segmenti.length !== 2 || !/^[a-z0-9-]+$/.test(segmenti[1])) {
     return risposta(render404(), 404, { 'Cache-Control': 'public, max-age=300' });
   }
 
