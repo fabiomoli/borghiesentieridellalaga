@@ -266,3 +266,40 @@ html { scroll-behavior: smooth; }
   margin: 0 !important;
   width: 100%;
 }
+/* =====================================================
+   EFFETTO CARTA STAMPATA (SFONDO GIORNALE)
+   ===================================================== */
+
+/* Rendi lo sfondo della pagina leggermente grigio per far risaltare il "foglio" */
+body {
+  background-color: #e8e8e8 !important; 
+}
+
+.mag-layout {
+  background-color: transparent !important; /* Rimuove il bianco del layout */
+}
+
+/* Trasformiamo il contenitore dell'articolo in un foglio di carta */
+.mag-article-wrapper {
+  background-color: #fcfbf7; /* Colore avorio/carta */
+  
+  /* Texture di grana della carta (un rumore leggerissimo in SVG) */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  
+  /* Margini interni per dare respiro al testo (come i margini di stampa) */
+  padding: 50px 60px !important; 
+  
+  /* Angoli leggermente arrotondati e ombra per l'effetto "foglio" */
+  border-radius: 4px;
+  box-shadow: 
+    0 10px 30px rgba(0,0,0,0.08), /* Ombra diffusa */
+    0 1px 3px rgba(0,0,0,0.05);  /* Ombra di contatto */
+  border: 1px solid #e3e0d8; /* Bordo sottilissimo color carta scura */
+}
+
+/* Adattamento per mobile: riduciamo i margini del foglio */
+@media (max-width: 768px) {
+  .mag-article-wrapper {
+    padding: 25px 20px !important;
+  }
+}
