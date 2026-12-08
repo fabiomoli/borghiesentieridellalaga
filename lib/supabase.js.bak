@@ -26,8 +26,10 @@ export async function trovaLink(pagina) {
   return perSlug[0] || null;
 }
 export async function getFeed(categorie, limite = 5) {
-  // categorie è un array, es. ['BLOG', 'CRONACHE DALLA LAGA']
-  const filtroBlog = categorie.map(c => `"${c}"`).join(',');
-  const query = `blog=in.(${filtroBlog})&select=id,titolo,image,dataevento,blog,url&order=dataevento.desc&limit=${limite}`;
+  // Codifichiamo i valori per evitare che gli spazi rompano l'URL di PostgREST
+  const filterString = categorie.map(c => `"${encodeURIComponent(c)}"`).join(',');
+  
+  // NOTA: ho rimosso l'ordinamento per data per fare un test pulito, aggiungeremo l'order dopo
+  const query = `select=id,titolo,image,dataevento,blog,url&blog=in.(${filterString})&limit=${limite}`;
   return await leggi('links', query);
 }
