@@ -33,14 +33,27 @@
 .mag-header-nav a { color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; transition: opacity 0.2s; }
 .mag-header-nav a:hover { opacity: 0.7; }
 
-/* --- LAYOUT A 3 COLONNE --- */
+/* --- LAYOUT A 2 MACRO-COLONNE --- */
 .mag-layout {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr) 260px; /* 2 colonne strette + 1 centrale larga */
-  gap: 25px;
+  grid-template-columns: 420px minmax(0, 1fr); /* 420px per i feed, il resto per l'articolo */
+  gap: 30px;
   max-width: 1500px;
   margin: 0 auto;
   padding: 30px 20px;
+}
+
+/* La sidebar sinistra è a sua volta divisa in 2 colonne */
+.mag-sidebar-left {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  align-items: start;
+}
+
+.mag-feed-col {
+  display: flex;
+  flex-direction: column;
 }
 .mag-main-content { min-width: 0; }
 .mag-article-wrapper {
@@ -72,15 +85,13 @@
 }
 .mag-card-compact-date { font-size: 10px; color: #999; margin-top: 4px; }
 
-/* --- RESPONSIVE --- */
-@media (max-width: 1100px) {
-  .mag-layout { grid-template-columns: 240px minmax(0, 1fr); }
-  .mag-sidebar-right { display: none; }
+@media (max-width: 1024px) {
+  .mag-layout { grid-template-columns: 320px minmax(0, 1fr); gap: 20px; }
 }
 @media (max-width: 768px) {
   .mag-layout { grid-template-columns: 1fr; padding: 15px; gap: 20px; }
+  .mag-sidebar-left { grid-template-columns: 1fr; } /* Su mobile i feed vanno in un'unica colonna */
   .mag-header { flex-direction: column; text-align: center; gap: 15px; padding: 15px; }
   .mag-header-nav { flex-wrap: wrap; justify-content: center; }
   .mag-article-wrapper { padding: 20px 15px; }
-  .mag-sidebar-right { display: block; }
 }
