@@ -78,19 +78,58 @@ body {
   width: 100%;
 }
 
+/* 1. Il foglio esterno avorio */
 .mag-article-wrapper {
-  background: transparent;
-  padding: 0; 
+  background-color: #fcfbf7; /* Colore avorio/carta */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  
+  /* AGGIUNGIAMO IL PADDING QUI: Questo crea la cornice avorio visibile */
+  padding: 40px 50px !important; 
+  
+  border-radius: 4px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+  border: 1px solid #e3e0d8;
   width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
-/* Forza i contenitori dell'articolo a non sforare */
+/* 2. Rendiamo trasparente il contenitore bianco interno di Webnode */
 .mag-article-wrapper .page, 
-.mag-article-wrapper .mainContainer,
-.mag-article-wrapper div[style*="max-width"] {
+.mag-article-wrapper .mainContainer {
+  background-color: transparent !important; /* Rimuove il bianco che copriva l'avorio */
+  box-shadow: none !important; /* Rimuove eventuali ombre interne di Webnode */
+  padding: 0 !important; /* Rimuove il padding interno di Webnode (lo gestiamo noi col foglio esterno) */
   max-width: 100% !important;
   width: 100% !important;
   margin: 0 !important;
+}
+
+/* 3. Forza i singoli blocchi di Webnode a non sforare */
+.mag-article-wrapper div[data-id] {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* 4. Effetto cornice per le immagini */
+.mag-article-wrapper .ti-img-wrap img, 
+.mag-article-wrapper .page > div[data-id] img {
+  border: 5px solid #ffffff;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  border-radius: 2px;
+  box-sizing: border-box;
+}
+
+/* --- EFFETTO CORNICE PER L'IMMAGINE DELL'ARTICOLO --- */
+/* Prendiamo solo le immagini che stanno nel contenitore del testo/immagine */
+.mag-article-wrapper .ti-img-wrap img, 
+.mag-article-wrapper .page > div[data-id] img {
+  border: 5px solid #ffffff; /* Cornice bianca */
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15); /* Ombra morbida che la stacca dal foglio */
+  border-radius: 2px;
   box-sizing: border-box;
 }
 
