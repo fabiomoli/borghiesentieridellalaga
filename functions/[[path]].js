@@ -44,17 +44,19 @@ export async function onRequest(context) {
       }
 
       // Recupera i feed per le colonne laterali
-      const [feedBlog, feedFestival] = await getFeeds([
+      const feeds = await getFeeds([
         ['BLOG', 'CRONACHE DALLA LAGA'],
         ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
       ], 5);
+      const feedBlog = feeds[0], feedFestival = feeds[1];
 
       esito = risposta(renderArticolo({ 
         tipo: tipo, 
         pagina: pagina, 
         link: link,
         feedBlog: feedBlog,
-        feedFestival: feedFestival
+        feedFestival: feedFestival,
+        feedDiag: 'feed blog=' + feedBlog.length + ' festival=' + feedFestival.length + (feeds.errori.length ? ' ERR ' + feeds.errori.join(' | ') : '')
       }), 200, {
         'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
       });
