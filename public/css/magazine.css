@@ -78,20 +78,14 @@ body {
   width: 100%;
 }
 
-/* 1. Il foglio esterno (più chiaro e delicato) */
+/* 1. Il foglio esterno (Bianco puro, pulito, senza texture) */
 .mag-article-wrapper {
-  background-color: #fffdfa; /* Bianco caldo quasi puro, molto delicato */
-  
-  /* Texture quasi impercettibile */
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.015'/%3E%3C/svg%3E");
-  
-  /* Padding interno per la cornice */
+  background-color: #ffffff; /* Bianco puro */
   padding: 40px 50px !important; 
-  
-  border-radius: 6px;
-  /* Ombra più marcata per far staccare il foglio chiaro dallo sfondo grigio scuro */
-  box-shadow: 0 12px 35px rgba(0,0,0,0.12), 0 2px 5px rgba(0,0,0,0.06);
-  border: 1px solid #ececec;
+  border-radius: 8px; /* Angoli leggermente arrotondati */
+  /* Un'ombra morbida e realistica */
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); 
+  border: 1px solid #eaeaea;
   width: 100%;
   box-sizing: border-box;
   overflow: hidden;
@@ -100,9 +94,10 @@ body {
 /* 2. Rendiamo trasparente il contenitore bianco interno di Webnode */
 .mag-article-wrapper .page, 
 .mag-article-wrapper .mainContainer {
-  background-color: transparent !important; /* Rimuove il bianco che copriva l'avorio */
-  box-shadow: none !important; /* Rimuove eventuali ombre interne di Webnode */
-  padding: 0 !important; /* Rimuove il padding interno di Webnode (lo gestiamo noi col foglio esterno) */
+  background-color: transparent !important; 
+  box-shadow: none !important; 
+  border: none !important; /* Rimuove eventuali bordi di Webnode */
+  padding: 0 !important; 
   max-width: 100% !important;
   width: 100% !important;
   margin: 0 !important;
@@ -312,31 +307,61 @@ html { scroll-behavior: smooth; }
    EFFETTO CARTA STAMPATA (SFONDO GIORNALE)
    ===================================================== */
 
-/* Rendi lo sfondo della pagina leggermente grigio per far risaltare il "foglio" */
+/* 1. SFONDO GENERALE DEL SITO (Grigio chiaro pulito) */
 body {
-  background-color: #e8e8e8 !important; 
+  background-color: #f0f2f5 !important; 
+  margin: 0;
+  padding: 0;
 }
 
 .mag-layout {
-  background-color: transparent !important; /* Rimuove il bianco del layout */
+  background-color: transparent !important;
 }
 
-/* Trasformiamo il contenitore dell'articolo in un foglio di carta */
+/* 2. IL FOGLIO BIANCO DELL'ARTICOLO */
 .mag-article-wrapper {
-  background-color: #fcfbf7; /* Colore avorio/carta */
-  
-  /* Texture di grana della carta (un rumore leggerissimo in SVG) */
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
-  
-  /* Margini interni per dare respiro al testo (come i margini di stampa) */
-  padding: 50px 60px !important; 
-  
-  /* Angoli leggermente arrotondati e ombra per l'effetto "foglio" */
+  background-color: #ffffff !important; /* Bianco purissimo */
+  background-image: none !important; /* Nessuna texture, nessun avorio */
+  padding: 40px 50px !important; /* Margine interno per non far toccare il testo ai bordi */
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); /* Ombra morbida per staccarlo dallo sfondo */
+  border: 1px solid #eaeaea;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* 3. I CONTENITORI DI WEBNODE DEVONO ESSERE INVISIBILI */
+/* Rimuoviamo qualsiasi sfondo, bordo o padding che Webnode inietta */
+.mag-article-wrapper .page, 
+.mag-article-wrapper .mainContainer {
+  background-color: transparent !important; 
+  background-image: none !important;
+  box-shadow: none !important; 
+  border: none !important;
+  padding: 0 !important; 
+  max-width: 100% !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+/* Forza i singoli blocchi a rispettare la larghezza del foglio */
+.mag-article-wrapper div[data-id] {
+  background-color: transparent !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* 4. IMMAGINE CON CORNICE */
+.mag-article-wrapper .ti-img-wrap img, 
+.mag-article-wrapper .page > div[data-id] img {
+  border: 4px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.10);
   border-radius: 4px;
-  box-shadow: 
-    0 10px 30px rgba(0,0,0,0.08), /* Ombra diffusa */
-    0 1px 3px rgba(0,0,0,0.05);  /* Ombra di contatto */
-  border: 1px solid #e3e0d8; /* Bordo sottilissimo color carta scura */
+  box-sizing: border-box;
 }
 
 /* Adattamento per mobile: riduciamo i margini del foglio */
