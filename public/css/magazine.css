@@ -100,7 +100,8 @@ body {
 
 .mag-feed { display: flex; flex-direction: column; gap: 18px; }
 
-.mag-card { display: block; width: 100%; text-decoration: none; color: #222; }
+.mag-card { display: block; width: 100%; color: #222; }
+.mag-card-link { display: block; text-decoration: none; color: inherit; }
 .mag-card-img {
   aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; background: #e8f1f2;
   box-shadow: 0 3px 10px rgba(0,0,0,.2); transition: transform .2s;
@@ -128,7 +129,9 @@ body {
 }
 .mag-card-cap b { color: #00838f; }
 .mag-card-loc { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 3px 8px; justify-content: center; font-size: 11px; line-height: 1.4; color: #2d6b54; font-weight: 500; }
-.mag-card-loc span { white-space: nowrap; }
+.mag-card-pin { display: inline-block; white-space: nowrap; color: #2d6b54; text-decoration: none; font-weight: 500; }
+a.mag-card-pin { cursor: pointer; }
+a.mag-card-pin:hover { text-decoration: underline; }
 
 /* =====================================================
    5. FOOTER UNIFICATO (Pillole e Modale)
@@ -144,6 +147,24 @@ body {
 .bsl-footer-section { margin-top: 40px; padding-top: 30px; border-top: 2px solid #eee; }
 .bsl-footer-section h2 { font-family: 'Josefin Sans', sans-serif; font-size: 32px; color: #00838f; text-align: center; margin-bottom: 20px; }
 
+
+/* Barra di navigazione tra i blocchi del footer (stesse classi del footer unificato) */
+.bsl-nav { position: relative !important; display: flex !important; justify-content: flex-end !important; align-items: center !important; background: #f8fbfb !important; color: #00838f !important; padding: 9px 10px !important; margin: 14px 0 22px 0 !important; border: none !important; border-bottom: 2px solid #cbdfe1 !important; border-radius: 5px 5px 0 0 !important; z-index: 1000 !important; font-family: Poppins, Quicksand, Verdana, sans-serif !important; box-sizing: border-box !important; }
+.bsl-nav-logo { font-size: 11px !important; font-weight: 600 !important; letter-spacing: 0.10em !important; text-transform: uppercase !important; color: #00838f !important; padding: 0 !important; margin-right: 18px !important; line-height: 1.2 !important; }
+.bsl-nav-menu { display: flex !important; align-items: center !important; gap: 8px !important; margin: 0 !important; }
+.bsl-nav-menu a { display: block !important; color: #00838f !important; background: #e8f3f4 !important; border: 1px solid #cbdfe1 !important; border-radius: 30px !important; font-size: 13px !important; font-weight: 600 !important; line-height: 1.2 !important; padding: 9px 18px !important; text-decoration: none !important; cursor: pointer !important; transition: background .18s ease, color .18s ease !important; }
+.bsl-nav-menu a:hover { background: #00838f !important; color: #fff !important; border-color: #00838f !important; }
+.bsl-nav-btn { display: none !important; background: none !important; border: none !important; color: #00838f !important; font-size: 24px !important; cursor: pointer !important; padding: 0 4px !important; font-family: inherit !important; line-height: 1 !important; }
+.bsl-footer-section { scroll-margin-top: 100px; }
+.bsl-nav + .bsl-footer-section { margin-top: 20px; }
+html { scroll-behavior: smooth; }
+@media (max-width: 768px) {
+  .bsl-nav { justify-content: space-between !important; }
+  .bsl-nav .bsl-nav-btn { display: block !important; }
+  .bsl-nav .bsl-nav-menu { display: none !important; position: absolute !important; top: 100% !important; left: 0 !important; right: 0 !important; flex-direction: column !important; align-items: stretch !important; background: #f8fbfb !important; border: 1px solid #cbdfe1 !important; padding: 10px !important; box-shadow: 0 6px 16px rgba(0,0,0,.12) !important; }
+  .bsl-nav.bsl-open .bsl-nav-menu { display: flex !important; }
+  .bsl-nav-menu a { text-align: center !important; }
+}
 
 /* =====================================================
    6. RESPONSIVE

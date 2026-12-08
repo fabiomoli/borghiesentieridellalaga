@@ -174,3 +174,32 @@
   }
   window.apriModaleLocalita = apriLocalita;
 })();
+
+// Barra di navigazione del footer: menu a tendina su mobile
+document.addEventListener('click', function (ev) {
+  var nav = document.querySelector('.bsl-nav');
+  if (!nav) { return; }
+  var t = ev.target, btn = false, link = false;
+  while (t && t !== document) {
+    if (t.nodeType === 1 && t.classList) {
+      if (t.classList.contains('bsl-nav-btn')) { btn = t; break; }
+      if (t.tagName === 'A' && nav.contains(t)) { link = true; break; }
+    }
+    t = t.parentNode;
+  }
+  if (btn) { var open = nav.classList.toggle('bsl-open'); btn.setAttribute('aria-expanded', String(open)); return; }
+  if (link || !nav.contains(ev.target)) { nav.classList.remove('bsl-open'); }
+});
+
+// Nomi di localita nelle card dei feed: aprono la modale della localita
+document.addEventListener('click', function (ev) {
+  var t = ev.target;
+  while (t && t !== document) {
+    if (t.nodeType === 1 && t.classList && t.classList.contains('mag-card-pin') && t.getAttribute('data-id')) {
+      ev.preventDefault();
+      if (window.apriModaleLocalita) { window.apriModaleLocalita(t.getAttribute('data-tipo'), t.getAttribute('data-id')); }
+      return;
+    }
+    t = t.parentNode;
+  }
+});
