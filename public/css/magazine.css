@@ -78,17 +78,20 @@ body {
   width: 100%;
 }
 
-/* 1. Il foglio esterno avorio */
+/* 1. Il foglio esterno (più chiaro e delicato) */
 .mag-article-wrapper {
-  background-color: #fcfbf7; /* Colore avorio/carta */
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  background-color: #fffdfa; /* Bianco caldo quasi puro, molto delicato */
   
-  /* AGGIUNGIAMO IL PADDING QUI: Questo crea la cornice avorio visibile */
+  /* Texture quasi impercettibile */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.015'/%3E%3C/svg%3E");
+  
+  /* Padding interno per la cornice */
   padding: 40px 50px !important; 
   
-  border-radius: 4px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
-  border: 1px solid #e3e0d8;
+  border-radius: 6px;
+  /* Ombra più marcata per far staccare il foglio chiaro dallo sfondo grigio scuro */
+  box-shadow: 0 12px 35px rgba(0,0,0,0.12), 0 2px 5px rgba(0,0,0,0.06);
+  border: 1px solid #ececec;
   width: 100%;
   box-sizing: border-box;
   overflow: hidden;
