@@ -1,5 +1,5 @@
 import { SITE, TIPI } from '../lib/config.js';
-import { trovaPagina, trovaLink } from '../lib/supabase.js';
+import { trovaPagina, trovaLink, getFeed } from '../lib/supabase.js';
 import { renderArticolo, render404, tipoDa } from '../lib/layout.js';
 
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
@@ -42,7 +42,20 @@ export async function onRequest(context) {
       if (tipo !== segmenti[0]) {
         return Response.redirect(SITE.magazine + '/' + tipo + '/' + slug, 301);
       }
-      esito = risposta(renderArticolo({ tipo: tipo, pagina: pagina, link: link }), 200, {
+
+      // Scarica i due feed in parallelo per riempire le colonne laterali
+      const [feedBlog, feedFestival] = await Promise.all([
+        getFeed(['BLOG', 'CRONACHE DALLA LAGA'], 5),
+        getFeed(['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI'], 5)
+      ]);
+
+      esito = risposta(renderArticolo({ 
+        tipo: tipo, 
+        pagina: pagina, 
+        link: link,
+        feedBlog: feedBlog,
+        feedFestival: feedFestival
+      }), 200, {
         'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
       });
     }
@@ -54,4 +67,9 @@ export async function onRequest(context) {
     context.waitUntil(caches.default.put(request, esito.clone()));
   }
   return esito;
+}
+export async function getFeed(categorie, limite = 5) {
+  const filtroBlog = categorie.map(c => `"${c}"`).join(',');
+  const query = `blog=in.(${filtroBlog})&select=id,titolo,image,dataevento,blog,url&order=dataevento.desc&limit=${limite}`;
+  return await leggi('links', query);
 }

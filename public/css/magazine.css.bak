@@ -1,0 +1,19 @@
+/* Stili per le pillole */
+.bsl-loc-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; justify-content: center; }
+.bsl-loc-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; text-decoration: none; transition: opacity 0.2s; }
+.bsl-loc-pill:hover { opacity: 0.8; }
+.bsl-loc-pill.tipo-provincia { background: #fce4ec; color: #880e4f; border: 1px solid #f48fb1; }
+.bsl-loc-pill.tipo-comune { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; }
+.bsl-loc-pill.tipo-frazione { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+.bsl-loc-pill.tipo-manuale { background: #f5f5f5; color: #666; border: 1px solid #ddd; }
+
+/* Stili per i blocchi footer */
+.bsl-footer-section { margin-top: 40px; padding-top: 30px; border-top: 2px solid #eee; }
+.bsl-footer-section h2 { font-family: 'Josefin Sans', sans-serif; font-size: 32px; color: #00838f; text-align: center; margin-bottom: 20px; }
+
+/* Stili per la modale */
+#bsl-loc-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 100010; display: none; align-items: center; justify-content: center; padding: 16px; }
+#bsl-loc-backdrop.open { display: flex; }
+#bsl-loc-modal { background: #fff; border-radius: 14px; width: min(780px, 96vw); max-height: 94vh; overflow-y: auto; position: relative; padding: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+#bsl-loc-close { position: absolute; top: 10px; right: 10px; background: #fff; border: 1px solid #ccc; border-radius: 50%; width: 34px; height: 34px; cursor: pointer; z-index: 99; font-size: 20px; line-height: 1; }
+#bsl-loc-close:hover { background: #f0f0f0; }
