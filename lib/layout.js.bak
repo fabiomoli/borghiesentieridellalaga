@@ -121,6 +121,22 @@ function logoImg(classe) {
   return '<img' + (classe ? ' class="' + classe + '"' : '') + ' src="' + esc(SITE.logo) + '" alt="Logo ' + esc(SITE.nomeBreve) + '" onerror="this.style.display=\'none\'">';
 }
 
+function faviconTag() {
+  if (!SITE.logo) return '';
+  const q = SITE.logo.indexOf('res.cloudinary.com') >= 0 && SITE.logo.indexOf('/upload/') >= 0;
+  const ico = q ? SITE.logo.replace('/upload/', '/upload/w_64,h_64,c_fill,f_png/').replace(/\.[a-z0-9]+$/i, '') + '.png' : SITE.logo;
+  const apple = q ? SITE.logo.replace('/upload/', '/upload/w_180,h_180,c_fill,f_png/').replace(/\.[a-z0-9]+$/i, '') + '.png' : SITE.logo;
+  return '<link rel="icon" type="image/png" sizes="64x64" href="' + esc(ico) + '">\n<link rel="apple-touch-icon" href="' + esc(apple) + '">';
+}
+
+function faviconTag() {
+  if (!SITE.logo) return '';
+  const q = SITE.logo.indexOf('res.cloudinary.com') >= 0 && SITE.logo.indexOf('/upload/') >= 0;
+  const ico = q ? SITE.logo.replace('/upload/', '/upload/w_64,h_64,c_fill,f_png/').replace(/\.[a-z0-9]+$/i, '') + '.png' : SITE.logo;
+  const apple = q ? SITE.logo.replace('/upload/', '/upload/w_180,h_180,c_fill,f_png/').replace(/\.[a-z0-9]+$/i, '') + '.png' : SITE.logo;
+  return '<link rel="icon" type="image/png" sizes="64x64" href="' + esc(ico) + '">\n<link rel="apple-touch-icon" href="' + esc(apple) + '">';
+}
+
 function jsonLd(obj) {
   return '<script type="application/ld+json">' + JSON.stringify(obj).replace(/</g, '\\u003c') + '</script>';
 }
@@ -147,11 +163,12 @@ function documento(o) {
     + '<title>' + esc(o.title) + '</title>\n<meta name="description" content="' + esc(o.description) + '">\n' + noindex + '\n' + canon + '\n' + og + '\n'
     + '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
     + '<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600&family=Life+Savers:wght@400;700&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">\n'
+    + faviconTag() + '\n'
     + '<link rel="stylesheet" href="/css/style.css">\n<link rel="stylesheet" href="/css/generatoreBlog.css">\n'
     + '<link rel="stylesheet" href="/css/magazine.css">\n' // CSS DEL MAGAZINE
     + '<style>' + FIX_STILE + '</style>\n'
     + (o.stili ? '<style>' + o.stili.replace(/<\/style/gi, '<\\/style') + '</style>\n' : '')
-    + (o.ld || '') + '\n</head>\n<body style="background:#f7f7f5;">\n'
+    + (o.ld || '') + '\n</head>\n<body>\n' + (o.feedDiag ? '<!-- ' + o.feedDiag + ' -->\n' : '')
     
     // HEADER
     + '<header class="mag-header">\n'
@@ -173,7 +190,6 @@ function documento(o) {
     // LAYOUT A 2 MACRO-COLONNE (Sinistra con 2 feed, Destra articolo)
     + '<div class="mag-layout">\n'
     
-    // Macro-colonna Sinistra (contiene le 2 colonne di feed)
     + '  <aside class="mag-sidebar-left">\n'
     + '    <div class="mag-feed-col">\n'
     + '      <h3 class="mag-sidebar-title">Dal Blog</h3>\n'
@@ -185,10 +201,9 @@ function documento(o) {
     + '    </div>\n'
     + '  </aside>\n'
 
-    // Macro-colonna Destra (Articolo)
     + '  <main class="mag-main-content">\n'
     + '    <div class="mag-article-wrapper">\n'
-    +        hero
+    +        hero 
     +        o.corpo
     + '    </div>\n'
     + '  </main>\n'
@@ -255,22 +270,65 @@ function generaFooterHtml(link) {
 
   return { pillsHtml, footerHtml };
 }
+// Pagina dinamica (generata da pagine/Supabase) = url con ?page= o ?slug=. Tutto il resto resta sul sito Webnode.
+export function eDinamico(url) {
+  return /[?&](page|slug)=/.test(String(url || ''));
+}
+
+export function urlContenuto(a) {
+  const u = String(a.url || '').trim();
+  if (a.page_slug && (!u || eDinamico(u))) return SITE.magazine + '/' + tipoDa(a.blog) + '/' + a.page_slug;
+  if (/^https?:\/\//i.test(u)) return u;
+  return SITE.base + (u.charAt(0) === '/' ? u : '/' + u);
+}
+
+function thumbCard(url) {
+  if (!url) return '';
+  if (url.indexOf('res.cloudinary.com') >= 0 && url.indexOf('/upload/') >= 0 && url.indexOf('w_400,') < 0) {
+    return url.replace('/upload/', '/upload/w_400,c_limit,f_auto,q_auto/');
+  }
+  if (url.indexOf('wsrv.nl') >= 0) return url;
+  // Altre origini (es. Webnode): stesso proxy di ridimensionamento del carosello campagne, con ritorno all'originale se fallisce
+  return 'https://wsrv.nl/?url=' + encodeURIComponent(url) + '&w=400&output=webp&q=80&default=' + encodeURIComponent(url);
+}
+
+function localitaCard(articolo) {
+  const arr = Array.isArray(articolo.links_localita) ? articolo.links_localita.slice() : [];
+  arr.sort((a, b) => (a.ordine || 0) - (b.ordine || 0));
+  const pin = [];
+  arr.forEach(ll => {
+    if (ll.frazioni && ll.frazioni.nome) pin.push('🏠 ' + ll.frazioni.nome);
+    else if (ll.comuni && ll.comuni.nome) pin.push('🏢 ' + ll.comuni.nome);
+    else if (ll.province && ll.province.nome) pin.push('🌐 ' + ll.province.nome);
+  });
+  if (!pin.length) return '';
+  return '<div class="mag-card-loc">' + pin.map(t => '<span>' + esc(t) + '</span>').join('') + '</div>';
+}
+
 function htmlCardCompatta(articolo) {
   if (!articolo) return '';
-  const data = articolo.dataevento ? new Date(articolo.dataevento).toLocaleDateString('it-IT') : '';
-  const img = articolo.image ? `<img src="${articolo.image}" alt="">` : '';
-  const url = articolo.url || '#';
-  
-  return `
-    <a href="${url}" class="mag-card-compact">
-      ${img}
-      <div class="mag-card-compact-body">
-        <span class="mag-card-compact-cat">${articolo.blog || 'Articolo'}</span>
-        <h4 class="mag-card-compact-title">${articolo.titolo}</h4>
-        <span class="mag-card-compact-date">${data}</span>
-      </div>
-    </a>
-  `;
+  const d = dataIso(articolo.dataevento);
+  const data = d ? d.split('-').reverse().join('/') : '';
+  const titolo = esc(testoPiano(articolo.titolo || ''));
+  const eComunicato = /comunicato\s+stampa/i.test(testoPiano(articolo.titolo || '').replace(/\u00a0/g, ' ')) || tipoDa(articolo.blog) === 'pubblicazioni' && /comunicat/i.test(articolo.titolo || '');
+  const correlati = Array.isArray(articolo.correlati) ? articolo.correlati.filter(Boolean) : [];
+  let img = '', classeImg = 'mag-card-img';
+  if (articolo.image) {
+    img = '<img src="' + esc(thumbCard(articolo.image)) + '" alt="' + titolo + '" loading="lazy" decoding="async">';
+  } else if (correlati.length) {
+    classeImg += ' mag-corr n' + Math.min(correlati.length, 4);
+    img = correlati.slice(0, 4).map(u => '<img src="' + esc(thumbCard(u)) + '" alt="" loading="lazy" decoding="async">').join('');
+  } else {
+    classeImg += ' mag-noimg';
+    img = '<span>\uD83C\uDFD4</span>';
+  }
+  if (eComunicato) img += '<div class="mag-watermark">COMUNICATO STAMPA</div>';
+  const url = urlContenuto(articolo);
+  return '<a href="' + esc(url) + '" class="mag-card" title="' + titolo + '">'
+    + '<div class="' + classeImg + '">' + img + '</div>'
+    + '<div class="mag-card-cap">' + (data ? '<b>' + data + '</b> - ' : '') + titolo + '</div>'
+    + localitaCard(articolo)
+    + '</a>';
 }
 export function renderArticolo(p) {
   const parti = estraiParti(p.pagina.html);
@@ -297,12 +355,7 @@ export function renderArticolo(p) {
     if (autore) ld.author = { '@type': 'Person', name: autore };
   }
   const titoloTag = tronca(titolo, 70) + ' | ' + SITE.nomeBreve;
-  return documento({
-    title: titoloTag, description: desc, canonical: url, image: img, published: data, ogType: 'article',
-    stili: parti.stili, corpo: parti.corpo, centra: parti.haTitolo, ld: jsonLd(ld),
-    hero: parti.haTitolo ? null : { titolo: titolo, sottotitolo: ETICHETTE[tipo] || '', image: assoluto(link.image) }
-  });
-    const { pillsHtml, footerHtml } = generaFooterHtml(link);
+  const { pillsHtml, footerHtml } = generaFooterHtml(link);
   
   // Inietta le pillole subito dopo il titolo (se c'è), o all'inizio del corpo
   let corpoConPillole = parti.corpo;
@@ -320,10 +373,11 @@ export function renderArticolo(p) {
 
   return documento({
     title: titoloTag, description: desc, canonical: url, image: img, published: data, ogType: 'article',
-    stili: parti.stili, corpo: parti.corpo, centra: parti.haTitolo, ld: jsonLd(ld),
+    stili: parti.stili, corpo: corpoFinale, centra: parti.haTitolo, ld: jsonLd(ld),
     hero: parti.haTitolo ? null : { titolo: titolo, sottotitolo: ETICHETTE[tipo] || '', image: assoluto(link.image) },
     feedBlog: p.feedBlog,           // <-- AGGIUNTO
-    feedFestival: p.feedFestival    // <-- AGGIUNTO
+    feedFestival: p.feedFestival,
+    feedDiag: p.feedDiag
   });
 }
 
