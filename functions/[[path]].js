@@ -68,8 +68,3 @@ export async function onRequest(context) {
   }
   return esito;
 }
-export async function getFeed(categorie, limite = 5) {
-  const filtroBlog = categorie.map(c => `"${c}"`).join(',');
-  const query = `blog=in.(${filtroBlog})&select=id,titolo,image,dataevento,blog,url&order=dataevento.desc&limit=${limite}`;
-  return await leggi('links', query);
-}
