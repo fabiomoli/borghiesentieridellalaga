@@ -1,6 +1,6 @@
 import { SITE, TIPI } from '../lib/config.js';
-import { trovaPagina, trovaLink, getFeeds } from '../lib/supabase.js';
-import { renderArticolo, render404, tipoDa } from '../lib/layout.js';
+import { trovaPagina, trovaLink, getFeeds, trovaLinkPerSlug } from '../lib/supabase.js';
+import { renderArticolo, render404, tipoDa, eDinamico } from '../lib/layout.js';
 
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
 
@@ -35,6 +35,15 @@ export async function onRequest(context) {
   try {
     const pagina = await trovaPagina(slug);
     const link = pagina ? await trovaLink(pagina) : null;
+    if (!pagina) {
+      // Contenuto "vecchio" (pagina Webnode statica): rimanda all'indirizzo originale
+      const l = await trovaLinkPerSlug(slug);
+      const u = l && String(l.url || '').trim();
+      if (u && !eDinamico(u)) {
+        const dest = /^https?:\/\//i.test(u) ? u : SITE.base + (u.charAt(0) === '/' ? u : '/' + u);
+        return Response.redirect(dest, 301);
+      }
+    }
     if (!pagina || !link) {
       esito = risposta(render404(), 404, { 'Cache-Control': 'public, max-age=300' });
     } else {
