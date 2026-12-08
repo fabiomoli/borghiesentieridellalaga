@@ -25,3 +25,9 @@ export async function trovaLink(pagina) {
   const perSlug = await leggi('links', 'page_slug=eq.' + encodeURIComponent(pagina.slug) + '&select=' + CAMPI_LINK + '&limit=1');
   return perSlug[0] || null;
 }
+export async function getFeed(categorie, limite = 5) {
+  // categorie è un array, es. ['BLOG', 'CRONACHE DALLA LAGA']
+  const filtroBlog = categorie.map(c => `"${c}"`).join(',');
+  const query = `blog=in.(${filtroBlog})&select=id,titolo,image,dataevento,blog,url&order=dataevento.desc&limit=${limite}`;
+  return await leggi('links', query);
+}
