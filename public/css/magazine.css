@@ -174,11 +174,32 @@ html { scroll-behavior: smooth; }
   .mag-sidebar-left { padding: 14px 10px 18px; gap: 18px 10px; }
 }
 @media (max-width: 768px) {
-  .mag-layout { grid-template-columns: 1fr; padding: 15px; gap: 20px; }
-  .mag-sidebar-left { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mag-header { flex-direction: column; text-align: center; gap: 15px; padding: 15px; }
-  .mag-header-nav { flex-wrap: wrap; justify-content: center; }
-  .mag-article-wrapper { padding: 20px 15px; }
+  .mag-layout { 
+    grid-template-columns: 1fr; 
+    padding: 15px; 
+    gap: 20px; 
+  }
+  
+  /* NASCONDIAMO COMPLETAMENTE I FEED SU MOBILE */
+  .mag-sidebar-left { 
+    display: none !important; 
+  }
+  
+  .mag-header { 
+    flex-direction: column; 
+    text-align: center; 
+    gap: 15px; 
+    padding: 15px; 
+  }
+  .mag-header-nav { 
+    flex-wrap: wrap; 
+    justify-content: center; 
+  }
+  
+  /* L'articolo prende tutta la larghezza e un po' di respiro */
+  .mag-article-wrapper { 
+    padding: 20px 10px; 
+  }
 }
 @media (max-width: 480px) {
   .mag-sidebar-left { grid-template-columns: 1fr; }
@@ -217,4 +238,21 @@ html { scroll-behavior: smooth; }
   .bslg-loc-hero { height: 200px !important; margin: 10px 10px 0 10px !important; }
   .bslg-loc-body { padding: 16px !important; gap: 12px !important; }
   .bslg-loc-body h2 { font-size: 18px !important; }
+}
+/* Contenitore per pillole + barra di navigazione */
+.mag-top-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 15px 0 25px 0;
+  width: 100%;
+}
+
+/* Rimuoviamo i margini interni di default per allinearli bene nel contenitore */
+.mag-top-bar .bsl-loc-wrap {
+  margin: 0 0 10px 0 !important;
+}
+.mag-top-bar .bsl-nav {
+  margin: 0 !important;
+  width: 100%;
 }
