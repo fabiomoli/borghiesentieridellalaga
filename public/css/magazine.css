@@ -22,7 +22,17 @@ body {
   top: 0; 
   z-index: 1000;
 }
-.mag-header-logo { display: flex; align-items: center; gap: 15px; }
+.mag-header-logo { 
+  display: flex; 
+  align-items: center; 
+  gap: 15px; 
+  color: #fff; /* Mantiene il testo bianco */
+  text-decoration: none; /* Rimuove la sottolineatura */
+}
+.mag-header-logo:hover {
+  text-decoration: none; /* Rimuove la sottolineatura anche al passaggio del mouse */
+  opacity: 0.9; /* Un leggero effetto hover per far capire che è cliccabile */
+}
 .mag-header-logo img { width: 50px; height: 50px; border-radius: 50%; background: #fff; object-fit: contain; padding: 2px; }
 .mag-header-title { display: flex; flex-direction: column; }
 .mag-header-brand { font-size: 12px; font-weight: 300; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; }
