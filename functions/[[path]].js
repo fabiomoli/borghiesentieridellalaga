@@ -43,7 +43,7 @@ export async function onRequest(context) {
         return Response.redirect(SITE.magazine + '/' + tipo + '/' + slug, 301);
       }
 
-      // Scarica i due feed in parallelo per riempire le colonne laterali
+      // Recupera i feed per le colonne laterali
       const [feedBlog, feedFestival] = await Promise.all([
         getFeed(['BLOG', 'CRONACHE DALLA LAGA'], 5),
         getFeed(['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI'], 5)
