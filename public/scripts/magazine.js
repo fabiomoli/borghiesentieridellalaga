@@ -1,45 +1,176 @@
-document.addEventListener('DOMContentLoaded', () => {
-  // Se l'utente clicca su una pillola, apriamo la modale
-  window.apriModaleLocalita = async function(tipo, id) {
-    const SUPABASE_URL = 'https://qzmhvuctgjvvqtybxmzo.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_DDJ4rscV8KgwsdYVGFJ2RQ_z1Y_ta2Y';
-    
-    // Crea la modale se non esiste
-    let backdrop = document.getElementById('bsl-loc-backdrop');
-    if (!backdrop) {
-      backdrop = document.createElement('div');
-      backdrop.id = 'bsl-loc-backdrop';
-      backdrop.innerHTML = `
-        <div id="bsl-loc-modal">
-          <button id="bsl-loc-close" onclick="document.getElementById('bsl-loc-backdrop').classList.remove('open')">×</button>
-          <div id="bsl-loc-content">Caricamento...</div>
-        </div>`;
-      document.body.appendChild(backdrop);
-    }
+(function () {
+  var SB_BASE = 'https://qzmhvuctgjvvqtybxmzo.supabase.co/rest/v1/';
+  var SB_KEY = 'sb_publishable_DDJ4rscV8KgwsdYVGFJ2RQ_z1Y_ta2Y';
 
-    backdrop.classList.add('open');
-    const content = document.getElementById('bsl-loc-content');
-    
-    const map = { comune: 'comuni', frazione: 'frazioni', provincia: 'province' };
-    const tabella = map[tipo] || tipo;
+  function leggi(query, tabella) {
+    return fetch(SB_BASE + (tabella || 'links') + '?' + query, { headers: { apikey: SB_KEY } }).then(function (r) {
+      if (!r.ok) { throw new Error('HTTP ' + r.status); }
+      return r.json();
+    });
+  }
+  function compatta(s) {
+    return String(s || '').replace(/[\s\u00a0]+/g, ' ').replace(/^ | $/g, '');
+  }
+  function ottimizzaImmagine(url, w) {
+    if (!url) { return ''; }
+    return 'https://wsrv.nl/?url=' + encodeURIComponent(url) + '&w=' + w + '&output=webp&q=80&default=' + encodeURIComponent(url);
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) { e.className = cls; }
+    if (text !== null && text !== undefined) { e.textContent = text; }
+    return e;
+  }
 
-    try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${tabella}?id=eq.${id}&select=*`, {
-        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-      });
-      const data = await res.json();
-      
-      if (data && data[0]) {
-        const d = data[0];
-        let html = `<h2>${d.nome}</h2>`;
-        if (d.testo) html += `<div style="line-height:1.6; margin-top:12px;">${d.testo.replace(/\n/g, '<br>')}</div>`;
-        if (d.html) html += `<div style="margin-top:12px;">${d.html}</div>`;
-        content.innerHTML = html;
-      } else {
-        content.innerHTML = 'Dettagli non trovati.';
-      }
-    } catch (e) {
-      content.innerHTML = 'Errore di caricamento.';
-    }
+  var NO_IMG = 'https://res.cloudinary.com/diqe1lbox/image/upload/v1784743885/paese-montagna-placeholder_re7c5k.svg';
+  var LOC_LABELS = {
+    province: { nome: 'Nome', sigla: 'Sigla', regione: 'Regione' },
+    comuni: { nome: 'Nome', provincia: 'Provincia', provincia_id: 'Provincia (ID)', regione: 'Regione', altitudine: 'Altitudine' },
+    frazioni: { nome: 'Nome', comune: 'Comune', comune_id: 'Comune (ID)', provincia: 'Provincia', regione: 'Regione' }
   };
-});
+  var LOC_SKIP = { nome: 1, testo: 1, html: 1, url: 1, detail_url: 1, id: 1 };
+  var locCache = {};
+  var locBd = null;
+  var locLb = null;
+
+  function locHas(v) { return v !== null && v !== undefined && v !== ''; }
+  function locImg(url, w) {
+    if (!url || String(url).indexOf('data:') === 0) { return url; }
+    return ottimizzaImmagine(url, w);
+  }
+  function chiudiLocalita() {
+    if (locBd) { locBd.classList.remove('bslg-open'); }
+  }
+  function lightboxLoc(url) {
+    locLb.firstChild.src = locImg(url, 1600);
+    locLb.classList.add('bslg-open');
+  }
+  function xLoc() {
+    var x = el('button', 'bslg-loc-x', '\u00d7');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Chiudi');
+    x.addEventListener('click', chiudiLocalita);
+    return x;
+  }
+  function guscioLoc() {
+    if (locBd) { return; }
+    locBd = el('div');
+    locBd.id = 'bslg-loc-bd';
+    var mod = el('div');
+    mod.id = 'bslg-loc-modal';
+    locBd.appendChild(mod);
+    locBd.addEventListener('click', function (e) { if (e.target === locBd) { chiudiLocalita(); } });
+    locLb = el('div');
+    locLb.id = 'bslg-loc-lb';
+    locLb.appendChild(document.createElement('img'));
+    locLb.addEventListener('click', function () { locLb.classList.remove('bslg-open'); });
+    document.body.appendChild(locBd);
+    document.body.appendChild(locLb);
+    document.addEventListener('keydown', function (e) {
+      if (e.keyCode !== 27) { return; }
+      if (locLb.classList.contains('bslg-open')) { locLb.classList.remove('bslg-open'); }
+      else { chiudiLocalita(); }
+    });
+  }
+  function messaggioLoc(testo) {
+    var mod = locBd.firstChild;
+    mod.innerHTML = '';
+    mod.appendChild(xLoc());
+    mod.appendChild(el('div', 'bslg-loc-empty', testo));
+  }
+  function renderLoc(tab, row, imgs) {
+    var mod = locBd.firstChild;
+    var labels = LOC_LABELS[tab] || {};
+    var foto = imgs.filter(function (r) { return r.tipo !== 'pdf'; });
+    mod.innerHTML = '';
+    var hero = el('div', 'bslg-loc-hero');
+    var him = document.createElement('img');
+    him.src = locImg(foto.length ? foto[0].url : NO_IMG, 700);
+    him.alt = '';
+    if (foto.length) { him.addEventListener('click', function () { lightboxLoc(foto[0].url); }); }
+    hero.appendChild(him);
+    hero.appendChild(xLoc());
+    mod.appendChild(hero);
+    var body = el('div', 'bslg-loc-body');
+    body.appendChild(el('h2', null, String(row.nome || 'Dettaglio')));
+    var keys = Object.keys(row), rid = {}, cols = [];
+    keys.forEach(function (k) {
+      if (k.length > 3 && k.substring(k.length - 3) === '_id') {
+        var base = k.substring(0, k.length - 3);
+        if (locHas(row[base]) || String(row[base]) === String(row[k])) { rid[k] = true; }
+      }
+    });
+    keys.forEach(function (k) {
+      if (LOC_SKIP[k] || rid[k] || !locHas(row[k])) { return; }
+      var lbl = labels[k] || k;
+      if (k.length > 3 && k.substring(k.length - 3) === '_id' && !locHas(row[k.substring(0, k.length - 3)])) {
+        lbl = lbl.split(' (ID)').join('');
+      }
+      cols.push({ label: lbl, v: row[k] });
+    });
+    if (cols.length) {
+      var meta = el('div', 'bslg-loc-meta');
+      cols.forEach(function (c) {
+        var it = el('div');
+        it.appendChild(el('div', 'bslg-loc-lbl', c.label));
+        it.appendChild(el('div', 'bslg-loc-val', String(c.v)));
+        meta.appendChild(it);
+      });
+      body.appendChild(meta);
+    }
+    if (row.testo) {
+      var tt = String(row.testo);
+      var tHtml = tt.indexOf('<') !== -1 && tt.indexOf('>') !== -1;
+      var tb = el('div', tHtml ? 'bslg-loc-html' : 'bslg-loc-long');
+      if (tHtml) {
+        tb.innerHTML = tt;
+        var vuoti = tb.querySelectorAll('p'), vi;
+        for (vi = 0; vi < vuoti.length; vi++) {
+          if (!compatta(vuoti[vi].textContent) && !vuoti[vi].querySelector('img')) { vuoti[vi].parentNode.removeChild(vuoti[vi]); }
+        }
+      } else { tb.textContent = tt; }
+      body.appendChild(tb);
+    }
+    if (row.html) {
+      var h = el('div', 'bslg-loc-html');
+      h.innerHTML = String(row.html);
+      body.appendChild(h);
+    }
+    if (foto.length > 1) {
+      var gal = el('div', 'bslg-loc-gal');
+      foto.slice(1).forEach(function (r) {
+        var im = document.createElement('img');
+        im.src = locImg(r.url, 300);
+        im.alt = r.didascalia || '';
+        im.loading = 'lazy';
+        im.addEventListener('click', function () { lightboxLoc(r.url); });
+        gal.appendChild(im);
+      });
+      body.appendChild(gal);
+    }
+    mod.appendChild(body);
+  }
+  function apriLocalita(tipo, id) {
+    if (!tipo || !id) { return; }
+    var tab = tipo === 'comune' ? 'comuni' : (tipo === 'frazione' ? 'frazioni' : (tipo === 'provincia' ? 'province' : tipo));
+    if (!LOC_LABELS[tab]) { console.warn('[BSLG] tipo localita sconosciuto:', tipo); return; }
+    guscioLoc();
+    messaggioLoc('Caricamento...');
+    locBd.classList.add('bslg-open');
+    var chiave = tab + ':' + id;
+    if (locCache[chiave]) { renderLoc(tab, locCache[chiave].row, locCache[chiave].imgs); return; }
+    var eid = encodeURIComponent(id);
+    Promise.all([
+      leggi('select=*&id=eq.' + eid, tab),
+      leggi('select=*&ref_collection=eq.' + tab + '&ref_id=eq.' + eid + '&order=ordine.asc', 'immagini').catch(function () { return []; })
+    ]).then(function (res) {
+      if (!res[0].length) { messaggioLoc('Localita non trovata.'); return; }
+      locCache[chiave] = { row: res[0][0], imgs: res[1] };
+      renderLoc(tab, res[0][0], res[1]);
+    }).catch(function (e) {
+      console.error('[BSLG] localita', e);
+      messaggioLoc('Errore nel caricamento: ' + e.message);
+    });
+  }
+  window.apriModaleLocalita = apriLocalita;
+})();
