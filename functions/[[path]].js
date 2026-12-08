@@ -1,5 +1,5 @@
 import { SITE, TIPI } from '../lib/config.js';
-import { trovaPagina, trovaLink, getFeed } from '../lib/supabase.js';
+import { trovaPagina, trovaLink, getFeeds } from '../lib/supabase.js';
 import { renderArticolo, render404, tipoDa } from '../lib/layout.js';
 
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
@@ -44,10 +44,10 @@ export async function onRequest(context) {
       }
 
       // Recupera i feed per le colonne laterali
-      const [feedBlog, feedFestival] = await Promise.all([
-        getFeed(['BLOG', 'CRONACHE DALLA LAGA'], 5),
-        getFeed(['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI'], 5)
-      ]);
+      const [feedBlog, feedFestival] = await getFeeds([
+        ['BLOG', 'CRONACHE DALLA LAGA'],
+        ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
+      ], 5);
 
       esito = risposta(renderArticolo({ 
         tipo: tipo, 
