@@ -170,24 +170,29 @@ function documento(o) {
     + '  </nav>\n'
     + '</header>\n'
 
-    // LAYOUT A 3 COLONNE
+    // LAYOUT A 2 MACRO-COLONNE (Sinistra con 2 feed, Destra articolo)
     + '<div class="mag-layout">\n'
-    + '  <aside class="mag-sidebar mag-sidebar-left">\n'
-    + '    <h3 class="mag-sidebar-title">Dal Blog</h3>\n'
-    + '    <div class="mag-feed">' + feedSinistra + '</div>\n'
+    
+    // Macro-colonna Sinistra (contiene le 2 colonne di feed)
+    + '  <aside class="mag-sidebar-left">\n'
+    + '    <div class="mag-feed-col">\n'
+    + '      <h3 class="mag-sidebar-title">Dal Blog</h3>\n'
+    + '      <div class="mag-feed">' + feedSinistra + '</div>\n'
+    + '    </div>\n'
+    + '    <div class="mag-feed-col">\n'
+    + '      <h3 class="mag-sidebar-title">Dal Festival</h3>\n'
+    + '      <div class="mag-feed">' + feedDestra + '</div>\n'
+    + '    </div>\n'
     + '  </aside>\n'
 
+    // Macro-colonna Destra (Articolo)
     + '  <main class="mag-main-content">\n'
     + '    <div class="mag-article-wrapper">\n'
-    +        hero // Hero opzionale
+    +        hero
     +        o.corpo
     + '    </div>\n'
     + '  </main>\n'
 
-    + '  <aside class="mag-sidebar mag-sidebar-right">\n'
-    + '    <h3 class="mag-sidebar-title">Dal Festival</h3>\n'
-    + '    <div class="mag-feed">' + feedDestra + '</div>\n'
-    + '  </aside>\n'
     + '</div>\n'
 
     // FOOTER
