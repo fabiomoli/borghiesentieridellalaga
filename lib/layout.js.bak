@@ -165,7 +165,7 @@ function documento(o) {
     + (o.ld || '') + '\n</head>\n<body>\n' + (o.feedDiag ? '<!-- ' + o.feedDiag + ' -->\n' : '')
     
     // HEADER
-    + '<header class="mag-header">\n'
+    + '<header class="' + panoClass + '"' + panoStyle + '>\n'
     + '  <a href="' + esc(SITE.base + '/') + '" class="mag-header-logo" style="text-decoration: none;">\n'
     + '    <img src="' + esc(SITE.logo) + '" alt="Logo">\n'
     + '    <div class="mag-header-title">\n'
