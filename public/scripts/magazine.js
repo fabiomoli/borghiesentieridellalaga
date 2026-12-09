@@ -578,3 +578,31 @@ window.addEventListener('popstate', function(e) {
     window.location.reload();
   }
 });
+// =====================================================
+// GESTIONE SCROLL BARRA APPROFONDIMENTI
+// =====================================================
+document.addEventListener('click', function(e) {
+  var link = e.target.closest('.bsl-nav-menu a');
+  if (!link) return;
+  
+  e.preventDefault(); // Blocca il salto nativo che causa il ritorno in cima
+  
+  var targetId = link.getAttribute('href');
+  if (!targetId || targetId.charAt(0) !== '#') return;
+  
+  var dest = document.querySelector(targetId);
+  if (dest) {
+    // Scorre all'elemento con un piccolo margine per l'header
+    var headerOffset = 80; // Regola questo valore se l'header copre il titolo
+    var elementPosition = dest.getBoundingClientRect().top + window.scrollY;
+    var offsetPosition = elementPosition - headerOffset;
+    
+    window.scrollTo({
+      top: offsetPosition,
+      behavior: 'smooth'
+    });
+    
+    // Aggiorna l'URL in modo "silenzioso" senza far saltare la pagina
+    history.pushState(null, null, targetId);
+  }
+});
