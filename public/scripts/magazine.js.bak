@@ -342,15 +342,100 @@ function htmlCardCompatta(articolo) {
     + '<div class="mag-card-cap">' + (data ? '<b>' + data + '</b> - ' : '') + titolo + '</div>'
     + '</a>' + localitaCard(articolo) + '</div>';
 }
+// =====================================================
+// PAGINAZIONE ASINCRONA DEI FEED LATERALI (VERSIONE COMPLETA)
+// =====================================================
 
-// Stato della paginazione
+// 1. Stato della paginazione
 var feedState = {
   blog: { offset: 0, limit: 5, loading: false },
   festival: { offset: 0, limit: 5, loading: false }
 };
 
-// Funzione per leggere da Supabase
+// 2. Funzioni di supporto per ricreare le card lato client
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function testoPiano(html) { return String(html || '').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(); }
+function dataIso(d) { if (!d) return null; var s = String(d).trim(); var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[1] + '-' + m[2] + '-' + m[3]; m = s.match(/^(\d{2})[\/.\-](\d{2})[\/.\-](\d{4})$/); if (m) return m[3] + '-' + m[2] + '-' + m[1]; return null; }
+function tipoDa(blog) {
+  var k = String(blog || '').trim().toUpperCase();
+  var map = {
+    "FESTIVAL 2026 L'AQUILA": 'eventi', 'FESTIVAL 2026 TERAMO': 'eventi', 'FESTIVAL 2026 RIETI': 'eventi',
+    'FESTIVAL 2026 ASCOLI PICENO': 'eventi', 'FESTIVAL 2026 FUORI ZONA': 'eventi', 'FESTIVAL EVENTI ONLINE': 'eventi',
+    'EVENTI': 'eventi', 'FESTIVAL 2026 BLOG': 'articoli', 'CRONACHE DALLA LAGA': 'articoli', 'BLOG': 'articoli', 'PUBBLICAZIONI': 'pubblicazioni'
+  };
+  return map[k] || 'articoli';
+}
+function thumbCard(url) {
+  if (!url) return '';
+  if (url.indexOf('res.cloudinary.com') >= 0 && url.indexOf('/upload/') >= 0 && url.indexOf('w_400,') < 0) {
+    return url.replace('/upload/', '/upload/w_400,c_limit,f_auto,q_auto/');
+  }
+  if (url.indexOf('wsrv.nl') >= 0) return url;
+  return 'https://wsrv.nl/?url=' + encodeURIComponent(url) + '&w=400&output=webp&q=80&default=' + encodeURIComponent(url);
+}
+function urlContenuto(a) {
+  var u = String(a.url || '').trim();
+  if (a.page_slug && (!u || /[?&](page|slug)=/.test(u))) return 'https://magazine.borghiesentieridellalaga.it/' + tipoDa(a.blog) + '/' + a.page_slug;
+  if (/^https?:\/\//i.test(u)) return u;
+  return 'https://www.borghiesentieridellalaga.it' + (u.charAt(0) === '/' ? u : '/' + u);
+}
+function localitaCard(articolo) {
+  var arr = Array.isArray(articolo.links_localita) ? articolo.links_localita.slice() : [];
+  arr.sort(function(a, b) { return (a.ordine || 0) - (b.ordine || 0); });
+  var pin = [];
+  arr.forEach(function(ll) {
+    var t = null, tipo = '', icona = '';
+    if (ll.frazioni && ll.frazioni.nome) { t = ll.frazioni; tipo = 'frazione'; icona = '🏠'; }
+    else if (ll.comuni && ll.comuni.nome) { t = ll.comuni; tipo = 'comune'; icona = '🏢'; }
+    else if (ll.province && ll.province.nome) { t = ll.province; tipo = 'provincia'; icona = '🌐'; }
+    if (!t) return;
+    var testo = esc(icona + ' ' + t.nome);
+    if (t.detail_url) pin.push('<a class="mag-card-pin" href="' + esc(t.detail_url) + '">' + testo + '</a>');
+    else if (t.id) pin.push('<a class="mag-card-pin" href="#" data-tipo="' + tipo + '" data-id="' + esc(t.id) + '">' + testo + '</a>');
+    else pin.push('<span class="mag-card-pin">' + testo + '</span>');
+  });
+  if (!pin.length) return '';
+  return '<div class="mag-card-loc">' + pin.join('') + '</div>';
+}
+function htmlCardCompatta(articolo) {
+  if (!articolo) return '';
+  var d = dataIso(articolo.dataevento);
+  var data = d ? d.split('-').reverse().join('/') : '';
+  var titolo = esc(testoPiano(articolo.titolo || ''));
+  var eComunicato = /comunicato\s+stampa/i.test(testoPiano(articolo.titolo || '').replace(/\u00a0/g, ' ')) || tipoDa(articolo.blog) === 'pubblicazioni' && /comunicat/i.test(articolo.titolo || '');
+  var correlati = Array.isArray(articolo.correlati) ? articolo.correlati.filter(Boolean) : [];
+  var img = '', classeImg = 'mag-card-img';
+  if (articolo.image) {
+    img = '<img src="' + esc(thumbCard(articolo.image)) + '" alt="' + titolo + '" loading="lazy" decoding="async">';
+  } else if (correlati.length) {
+    classeImg += ' mag-corr n' + Math.min(correlati.length, 4);
+    img = correlati.slice(0, 4).map(function(u) { return '<img src="' + esc(thumbCard(u)) + '" alt="" loading="lazy" decoding="async">'; }).join('');
+  } else {
+    classeImg += ' mag-noimg';
+    img = '<span>\uD83C\uDFD4</span>';
+  }
+  if (eComunicato) img += '<div class="mag-watermark">COMUNICATO STAMPA</div>';
+  var url = urlContenuto(articolo);
+  return '<div class="mag-card">'
+    + '<a href="' + esc(url) + '" class="mag-card-link" title="' + titolo + '">'
+    + '<div class="' + classeImg + '">' + img + '</div>'
+    + '<div class="mag-card-cap">' + (data ? '<b>' + data + '</b> - ' : '') + titolo + '</div>'
+    + '</a>' + localitaCard(articolo) + '</div>';
+}
+
+// 3. Funzione per leggere da Supabase (autocontenuta)
 async function fetchFeedPage(feed, newOffset) {
+  var SB_BASE = 'https://qzmhvuctgjvvqtybxmzo.supabase.co/rest/v1/';
+  var SB_KEY = 'sb_publishable_DDJ4rscV8KgwsdYVGFJ2RQ_z1Y_ta2Y';
+  
+  var leggi = function(query, tabella) {
+    return fetch(SB_BASE + (tabella || 'links') + '?' + query, { headers: { apikey: SB_KEY } })
+      .then(function (r) {
+        if (!r.ok) { throw new Error('HTTP ' + r.status); }
+        return r.json();
+      });
+  };
+
   var isBlog = feed === 'blog';
   var filter = isBlog
     ? 'or=(blog.ilike.BLOG,blog.ilike.CRONACHE%20DALLA%20LAGA)'
@@ -362,7 +447,6 @@ async function fetchFeedPage(feed, newOffset) {
     var data = await leggi(q, 'links');
     var valid = data.filter(function(r) { return r.url || r.page_slug; });
     
-    // Correlati per pubblicazioni (logica copiata da supabase.js)
     var senza = valid.filter(function(r) { return String(r.blog).trim().toUpperCase() === 'PUBBLICAZIONI' && !String(r.image || '').trim() && r.id; });
     if (senza.length) {
       var ids = senza.map(function(r) { return '"' + r.id.replace(/"/g, '') + '"'; }).join(',');
@@ -378,7 +462,7 @@ async function fetchFeedPage(feed, newOffset) {
   }
 }
 
-// Click sulle frecce
+// 4. Gestione click sulle frecce
 document.addEventListener('click', async function(ev) {
   var btn = ev.target.closest('.mag-feed-arrow');
   if (!btn) return;
@@ -407,17 +491,14 @@ document.addEventListener('click', async function(ev) {
     state.offset = newOffset;
     container.innerHTML = items.map(htmlCardCompatta).join('');
     
-    // Aggiorna lo stato delle frecce
     var upArrow = col.querySelector('.mag-feed-arrow[data-dir="up"]');
     var downArrow = col.querySelector('.mag-feed-arrow[data-dir="down"]');
     
     if (upArrow) upArrow.disabled = (state.offset === 0);
     if (downArrow) downArrow.disabled = (items.length < state.limit);
     
-    // Torna in cima alla lista appena caricata
     container.scrollTop = 0;
   } else {
-    // Se non ci sono più elementi, disabilita la freccia giù
     if (dir === 'down') {
       var downArrow = col.querySelector('.mag-feed-arrow[data-dir="down"]');
       if (downArrow) downArrow.disabled = true;

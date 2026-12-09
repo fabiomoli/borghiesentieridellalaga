@@ -505,3 +505,74 @@ document.addEventListener('click', async function(ev) {
     }
   }
 });
+// =====================================================
+// NAVIGAZIONE AJAX (PJAX) DALLE CARD DELLA SIDEBAR
+// =====================================================
+
+async function caricaArticoloAjax(url, pushState) {
+  var wrapper = document.querySelector('.mag-article-wrapper');
+  if (!wrapper) return;
+
+  // Effetto visivo di caricamento
+  wrapper.style.transition = 'opacity 0.2s';
+  wrapper.style.opacity = '0.4';
+  wrapper.style.pointerEvents = 'none';
+
+  try {
+    var res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    
+    var html = await res.text();
+    var parser = new DOMParser();
+    var doc = parser.parseFromString(html, 'text/html');
+    var newWrapper = doc.querySelector('.mag-article-wrapper');
+
+    if (newWrapper) {
+      // Sostituisce il contenuto del corpo dell'articolo
+      wrapper.innerHTML = newWrapper.innerHTML;
+      
+      // Aggiorna il titolo della pagina
+      var newTitle = doc.querySelector('title');
+      if (newTitle) document.title = newTitle.textContent;
+
+      // Ripristina l'opacità
+      wrapper.style.opacity = '1';
+      wrapper.style.pointerEvents = 'auto';
+
+      // Aggiorna l'URL del browser senza ricaricare
+      if (pushState !== false) {
+        history.pushState({ url: url }, '', url);
+      }
+
+      // Scrolla dolcemente in cima (all'altezza dell'header del magazine)
+      var headerOffset = document.querySelector('.mag-header') ? document.querySelector('.mag-header').offsetHeight : 0;
+      window.scrollTo({ top: headerOffset, behavior: 'smooth' });
+    }
+  } catch (err) {
+    console.error('[PJAX] Errore nel caricamento:', err);
+    // Se qualcosa va storto, fa un caricamento classico della pagina
+    window.location.href = url;
+  }
+}
+
+// Intercetta il click sulle card della sidebar
+document.addEventListener('click', function(e) {
+  var link = e.target.closest('.mag-feed .mag-card-link');
+  if (!link) return;
+
+  // Se l'utente fa Ctrl+Click, Cmd+Click o click centrale, lascia fare al browser (apre nuova scheda)
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+
+  e.preventDefault();
+  caricaArticoloAjax(link.href, true);
+});
+
+// Gestisce il tasto "Indietro" e "Avanti" del browser
+window.addEventListener('popstate', function(e) {
+  if (e.state && e.state.url) {
+    caricaArticoloAjax(e.state.url, false);
+  } else {
+    // Se non c'è stato (es. primo caricamento), ricarica normalmente
+    window.location.reload();
+  }
+});
