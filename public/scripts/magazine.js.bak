@@ -213,14 +213,25 @@ document.addEventListener('click', function (ev) {
     t = t.parentNode;
   }
 });
-// Hero dell'articolo: click sull'immagine → lightbox a grandezza naturale
-(function () {
-  var hero = document.getElementById('hero');
-  if (!hero) { return; }
-  var full = hero.getAttribute('data-full');
-  if (!full) { return; }
-  hero.setAttribute('title', "Clicca per ingrandire l'immagine");
-  hero.addEventListener('click', function () {
-    if (window.apriLightbox) { window.apriLightbox(full); }
-  });
-})();
+// Qualsiasi elemento con data-full (hero oppure prima <img> del contenuto):
+// click → lightbox a grandezza naturale
+document.addEventListener('click', function (ev) {
+  var t = ev.target;
+  if (!t || t.nodeType !== 1) { return; }
+  // se il click è dentro un link "vero" (non un'ancora), lascia passare
+  var a = t.closest && t.closest('a[href]');
+  if (a) {
+    var href = a.getAttribute('href');
+    if (href && href.charAt(0) !== '#') { return; }
+  }
+  // risale fino all'antenato con data-full
+  var node = t;
+  while (node && node !== document) {
+    if (node.nodeType === 1 && node.getAttribute && node.getAttribute('data-full')) {
+      ev.preventDefault();
+      if (window.apriLightbox) { window.apriLightbox(node.getAttribute('data-full')); }
+      return;
+    }
+    node = node.parentNode;
+  }
+});

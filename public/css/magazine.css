@@ -408,3 +408,21 @@ body {
 #hero[data-full] {
   cursor: zoom-in;
 }
+/* Lightbox: spinner durante il caricamento */
+#bslg-loc-lb .bslg-lb-spinner {
+  display: none;
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: bslg-spin 0.8s linear infinite;
+  pointer-events: none;
+}
+#bslg-loc-lb.bslg-loading .bslg-lb-spinner {
+  display: block;
+}
+@keyframes bslg-spin {
+  to { transform: rotate(360deg); }
+}

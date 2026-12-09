@@ -403,3 +403,8 @@ body {
   position: relative;
   z-index: 2;
 }
+/* Immagini con lightbox: cursore di zoom */
+.mag-article-wrapper img[data-full],
+#hero[data-full] {
+  cursor: zoom-in;
+}

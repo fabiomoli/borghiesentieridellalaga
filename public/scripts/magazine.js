@@ -13,6 +13,10 @@
   }
   function ottimizzaImmagine(url, w) {
     if (!url) { return ''; }
+    if (url.indexOf('res.cloudinary.com') >= 0 && url.indexOf('/upload/') >= 0) {
+      // Cloudinary fa tutto in CDN: nessun proxy, molto più veloce
+      return url.replace('/upload/', '/upload/w_' + w + ',c_limit,f_auto,q_auto/');
+    }
     return 'https://wsrv.nl/?url=' + encodeURIComponent(url) + '&w=' + w + '&output=webp&q=80&default=' + encodeURIComponent(url);
   }
   function el(tag, cls, text) {
@@ -56,6 +60,7 @@
     locLb = el('div');
     locLb.id = 'bslg-loc-lb';
     locLb.appendChild(document.createElement('img'));
+    locLb.appendChild(el('div', 'bslg-lb-spinner'));
     locLb.addEventListener('click', function () { locLb.classList.remove('bslg-open'); });
     document.body.appendChild(locLb);
     return locLb;
@@ -63,8 +68,36 @@
   window.apriLightbox = function (url) {
     if (!url) { return; }
     var lb = assicuraLightbox();
-    lb.firstChild.src = locImg(url, 1600);
+    var img = lb.firstChild;
+    // Larghezza reale del viewport, non 1600 fisso (più veloce su mobile)
+    var vw = window.innerWidth || 1200;
+    var dpr = window.devicePixelRatio || 1;
+    var w = Math.min(2400, Math.max(1200, Math.round(vw * dpr)));
+    var target = locImg(url, w);
+
     lb.classList.add('bslg-open');
+
+    // Già caricata e mostrata prima? Riapri senza ri-scaricare
+    if (img.getAttribute('data-loaded') === target) { return; }
+
+    img.removeAttribute('data-loaded');
+    img.removeAttribute('src');
+    img.alt = '';
+    lb.classList.add('bslg-loading');
+
+    var pre = new Image();
+    pre.onload = function () {
+      img.src = target;
+      img.setAttribute('data-loaded', target);
+      lb.classList.remove('bslg-loading');
+    };
+    pre.onerror = function () {
+      // Fallback: se il proxy/CDN fallisce, prova l'originale
+      img.src = url;
+      img.setAttribute('data-loaded', url);
+      lb.classList.remove('bslg-loading');
+    };
+    pre.src = target;
   };
   document.addEventListener('keydown', function (e) {
     if (e.keyCode !== 27) { return; }
