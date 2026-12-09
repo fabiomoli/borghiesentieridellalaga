@@ -3,7 +3,7 @@ export const SITE = {
   nomeBreve: 'Borghi e Sentieri della Laga',
   base: 'https://www.borghiesentieridellalaga.it',
   magazine: 'https://magazine.borghiesentieridellalaga.it',
-  logo: '',
+  logo: 'https://res.cloudinary.com/diqe1lbox/image/upload/v1796642584/Logo_organizzazione_Borghi_e_sentieri_v5eclq.webp',
   immagineDefault: 'https://d36e19f3cf.clvaw-cdnwnd.com/3408f0aa35056903a1a5ba3b8f240cca/200001270-7e8da7e8dc/700/chsiamo.jpeg?ph=d36e19f3cf'
 };
 

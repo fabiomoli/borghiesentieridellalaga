@@ -42,8 +42,7 @@
     if (locBd) { locBd.classList.remove('bslg-open'); }
   }
   function lightboxLoc(url) {
-    locLb.firstChild.src = locImg(url, 1600);
-    locLb.classList.add('bslg-open');
+    if (window.apriLightbox) { window.apriLightbox(url); }
   }
   function xLoc() {
     var x = el('button', 'bslg-loc-x', '\u00d7');
@@ -52,6 +51,26 @@
     x.addEventListener('click', chiudiLocalita);
     return x;
   }
+  function assicuraLightbox() {
+    if (locLb) { return locLb; }
+    locLb = el('div');
+    locLb.id = 'bslg-loc-lb';
+    locLb.appendChild(document.createElement('img'));
+    locLb.addEventListener('click', function () { locLb.classList.remove('bslg-open'); });
+    document.body.appendChild(locLb);
+    return locLb;
+  }
+  window.apriLightbox = function (url) {
+    if (!url) { return; }
+    var lb = assicuraLightbox();
+    lb.firstChild.src = locImg(url, 1600);
+    lb.classList.add('bslg-open');
+  };
+  document.addEventListener('keydown', function (e) {
+    if (e.keyCode !== 27) { return; }
+    if (locLb && locLb.classList.contains('bslg-open')) { locLb.classList.remove('bslg-open'); return; }
+    if (locBd && locBd.classList.contains('bslg-open')) { chiudiLocalita(); }
+  });
   function guscioLoc() {
     if (locBd) { return; }
     locBd = el('div');
@@ -60,17 +79,8 @@
     mod.id = 'bslg-loc-modal';
     locBd.appendChild(mod);
     locBd.addEventListener('click', function (e) { if (e.target === locBd) { chiudiLocalita(); } });
-    locLb = el('div');
-    locLb.id = 'bslg-loc-lb';
-    locLb.appendChild(document.createElement('img'));
-    locLb.addEventListener('click', function () { locLb.classList.remove('bslg-open'); });
     document.body.appendChild(locBd);
-    document.body.appendChild(locLb);
-    document.addEventListener('keydown', function (e) {
-      if (e.keyCode !== 27) { return; }
-      if (locLb.classList.contains('bslg-open')) { locLb.classList.remove('bslg-open'); }
-      else { chiudiLocalita(); }
-    });
+    assicuraLightbox();
   }
   function messaggioLoc(testo) {
     var mod = locBd.firstChild;
@@ -203,3 +213,14 @@ document.addEventListener('click', function (ev) {
     t = t.parentNode;
   }
 });
+// Hero dell'articolo: click sull'immagine → lightbox a grandezza naturale
+(function () {
+  var hero = document.getElementById('hero');
+  if (!hero) { return; }
+  var full = hero.getAttribute('data-full');
+  if (!full) { return; }
+  hero.setAttribute('title', "Clicca per ingrandire l'immagine");
+  hero.addEventListener('click', function () {
+    if (window.apriLightbox) { window.apriLightbox(full); }
+  });
+})();

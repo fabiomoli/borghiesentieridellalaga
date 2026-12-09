@@ -48,7 +48,8 @@ body {
   display: grid;
   grid-template-columns: 450px minmax(0, 1fr);
   gap: 30px;
-  max-width: 1600px;
+/*  max-width: 1600px; */
+	width: 97%;
   margin: 0 auto;
   padding: 30px 20px;
   background: #ffffff;
@@ -369,4 +370,36 @@ body {
   .mag-article-wrapper {
     padding: 25px 20px !important;
   }
+}
+/* =====================================================
+   PANORAMA EDITORIALE NELL'HEADER
+   ===================================================== */
+.mag-header.has-panorama::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--mag-header-panorama, none);
+  background-size: cover;
+  background-position: center 40%;
+  background-repeat: no-repeat;
+  z-index: 0;
+  pointer-events: none;
+}
+.mag-header.has-panorama::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 55% 100% at center 50%,
+    rgba(0, 131, 143, 0.10) 0%,
+    rgba(0, 131, 143, 0.55) 35%,
+    rgba(0, 131, 143, 0.88) 60%,
+    #00838f 88%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+.mag-header.has-panorama > * {
+  position: relative;
+  z-index: 2;
 }

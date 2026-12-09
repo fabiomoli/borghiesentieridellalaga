@@ -129,14 +129,6 @@ function faviconTag() {
   return '<link rel="icon" type="image/png" sizes="64x64" href="' + esc(ico) + '">\n<link rel="apple-touch-icon" href="' + esc(apple) + '">';
 }
 
-function faviconTag() {
-  if (!SITE.logo) return '';
-  const q = SITE.logo.indexOf('res.cloudinary.com') >= 0 && SITE.logo.indexOf('/upload/') >= 0;
-  const ico = q ? SITE.logo.replace('/upload/', '/upload/w_64,h_64,c_fill,f_png/').replace(/\.[a-z0-9]+$/i, '') + '.png' : SITE.logo;
-  const apple = q ? SITE.logo.replace('/upload/', '/upload/w_180,h_180,c_fill,f_png/').replace(/\.[a-z0-9]+$/i, '') + '.png' : SITE.logo;
-  return '<link rel="icon" type="image/png" sizes="64x64" href="' + esc(ico) + '">\n<link rel="apple-touch-icon" href="' + esc(apple) + '">';
-}
-
 function jsonLd(obj) {
   return '<script type="application/ld+json">' + JSON.stringify(obj).replace(/</g, '\\u003c') + '</script>';
 }
@@ -153,7 +145,9 @@ function documento(o) {
     '<meta name="twitter:description" content="' + esc(o.description) + '">', '<meta name="twitter:image" content="' + esc(o.image) + '">'
   ].join('\n') : '';
   
-  const hero = o.hero ? '<header class="hero" id="hero" role="banner" style="background-position:center 28%;background-image:linear-gradient(to bottom,rgba(0,0,0,0.22) 0%,rgba(0,0,0,0.58) 100%)' + (o.hero.image ? ',url(&quot;' + esc(o.hero.image) + '&quot;)' : '') + ';"><h1 class="hero__title">' + esc(o.hero.titolo) + '</h1>' + (o.hero.sottotitolo ? '<p class="hero__subtitle">' + esc(o.hero.sottotitolo) + '</p>' : '') + '</header>' : '';
+  const panoClass = 'mag-header' + (SITE.headerPanorama ? ' has-panorama' : '');
+  const panoStyle = SITE.headerPanorama ? ' style="--mag-header-panorama:url(\'' + esc(SITE.headerPanorama) + '\')"' : '';  
+  const hero = o.hero ? '<header class="hero" id="hero" role="banner"' + (o.hero.image ? ' data-full="' + esc(o.hero.image) + '"' : '') + ' style="background-position:center 28%;background-image:linear-gradient(to bottom,rgba(0,0,0,0.22) 0%,rgba(0,0,0,0.58) 100%)' + (o.hero.image ? ',url(&quot;' + esc(o.hero.image) + '&quot;)' : '') + ';"><h1 class="hero__title">' + esc(o.hero.titolo) + '</h1>' + (o.hero.sottotitolo ? '<p class="hero__subtitle">' + esc(o.hero.sottotitolo) + '</p>' : '') + '</header>' : '';
   
   // Genera i feed
   const feedSinistra = (o.feedBlog || []).map(htmlCardCompatta).join('');
@@ -162,7 +156,7 @@ function documento(o) {
   return '<!DOCTYPE html>\n<html lang="it">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
     + '<title>' + esc(o.title) + '</title>\n<meta name="description" content="' + esc(o.description) + '">\n' + noindex + '\n' + canon + '\n' + og + '\n'
     + '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-    + '<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600&family=Life+Savers:wght@400;700&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">\n'
+    + '<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600&family=Life+Savers:wght@400;700&family=Source+Sans+3:wght@300;400;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">\n'
     + faviconTag() + '\n'
     + '<link rel="stylesheet" href="/css/style.css">\n<link rel="stylesheet" href="/css/generatoreBlog.css">\n'
     + '<link rel="stylesheet" href="/css/magazine.css">\n' // CSS DEL MAGAZINE
@@ -172,13 +166,13 @@ function documento(o) {
     
     // HEADER
     + '<header class="mag-header">\n'
-    + '  <div class="mag-header-logo">\n'
+    + '  <a href="' + esc(SITE.base + '/') + '" class="mag-header-logo" style="text-decoration: none;">\n'
     + '    <img src="' + esc(SITE.logo) + '" alt="Logo">\n'
     + '    <div class="mag-header-title">\n'
     + '      <span class="mag-header-brand">Borghi e Sentieri della Laga</span>\n'
     + '      <span class="mag-header-magazine">Magazine</span>\n'
     + '    </div>\n'
-    + '  </div>\n'
+    + '  </a>\n'
     + '  <nav class="mag-header-nav">\n'
     + '    <a href="' + esc(SITE.base + '/') + '">Home page</a>\n'
     + '    <a href="' + esc(SITE.base + '/blog/') + '">Blog</a>\n'
@@ -253,22 +247,35 @@ function generaFooterHtml(link) {
     pillsHtml += '</div>';
   }
 
-  // 2. Genera Blocchi Footer
-  let footerHtml = '';
+  // 2. Genera Blocchi Footer e Barra di Navigazione separatamente
+  let blocksHtml = '';
   const blocchi = [
-    { html: link.generic_html, titolo: 'Approfondimento' },
-    { html: link.testimonianze_html, titolo: 'Testimonianze' },
-    { html: link.rassegna_stampa_html, titolo: 'Rassegna stampa' },
-    { html: link.galleria_evento_html, titolo: "Com'è andata" }
+    { id: 'approfondimento', html: link.generic_html, titolo: 'Approfondimento' },
+    { id: 'testimonianze', html: link.testimonianze_html, titolo: 'Testimonianze' },
+    { id: 'rassegna', html: link.rassegna_stampa_html, titolo: 'Rassegna stampa' },
+    { id: 'galleria', html: link.galleria_evento_html, titolo: "Com'è andata" }
   ];
 
-  blocchi.forEach(b => {
-    if (b.html && b.html.trim() !== '') {
-      footerHtml += `<div class="bsl-footer-section"><h2>${b.titolo}</h2>${b.html}</div>`;
-    }
+  const presenti = blocchi.filter(b => b.html && b.html.trim() !== '');
+  
+  // Costruiamo i blocchi che andranno in fondo
+  presenti.forEach(b => {
+    blocksHtml += '<div class="bsl-footer-section" id="bsl-sez-' + b.id + '"><h2>' + b.titolo + '</h2>' + b.html + '</div>';
   });
 
-  return { pillsHtml, footerHtml };
+  // Costruiamo la barra di navigazione che andrà subito dopo il titolo
+  let navHtml = '';
+  const MIN_VOCI_NAV = 1;
+  if (presenti.length >= MIN_VOCI_NAV) {
+    navHtml = '<nav class="bsl-nav" aria-label="Sezioni della pagina">'
+      + '<span class="bsl-nav-logo">In questa pagina</span>'
+      + '<button type="button" class="bsl-nav-btn" aria-label="Apri il menu delle sezioni" aria-expanded="false">&#9776;</button>'
+      + '<div class="bsl-nav-menu">'
+      + presenti.map(b => '<a href="#bsl-sez-' + b.id + '">' + b.titolo + '</a>').join('')
+      + '</div></nav>';
+  }
+
+  return { pillsHtml, navHtml, blocksHtml };
 }
 // Pagina dinamica (generata da pagine/Supabase) = url con ?page= o ?slug=. Tutto il resto resta sul sito Webnode.
 export function eDinamico(url) {
@@ -297,12 +304,18 @@ function localitaCard(articolo) {
   arr.sort((a, b) => (a.ordine || 0) - (b.ordine || 0));
   const pin = [];
   arr.forEach(ll => {
-    if (ll.frazioni && ll.frazioni.nome) pin.push('🏠 ' + ll.frazioni.nome);
-    else if (ll.comuni && ll.comuni.nome) pin.push('🏢 ' + ll.comuni.nome);
-    else if (ll.province && ll.province.nome) pin.push('🌐 ' + ll.province.nome);
+    let t = null, tipo = '', icona = '';
+    if (ll.frazioni && ll.frazioni.nome) { t = ll.frazioni; tipo = 'frazione'; icona = '\uD83C\uDFE0'; }
+    else if (ll.comuni && ll.comuni.nome) { t = ll.comuni; tipo = 'comune'; icona = '\uD83C\uDFE2'; }
+    else if (ll.province && ll.province.nome) { t = ll.province; tipo = 'provincia'; icona = '\uD83C\uDF10'; }
+    if (!t) return;
+    const testo = esc(icona + ' ' + t.nome);
+    if (t.detail_url) pin.push('<a class="mag-card-pin" href="' + esc(t.detail_url) + '">' + testo + '</a>');
+    else if (t.id) pin.push('<a class="mag-card-pin" href="#" data-tipo="' + tipo + '" data-id="' + esc(t.id) + '">' + testo + '</a>');
+    else pin.push('<span class="mag-card-pin">' + testo + '</span>');
   });
   if (!pin.length) return '';
-  return '<div class="mag-card-loc">' + pin.map(t => '<span>' + esc(t) + '</span>').join('') + '</div>';
+  return '<div class="mag-card-loc">' + pin.join('') + '</div>';
 }
 
 function htmlCardCompatta(articolo) {
@@ -324,11 +337,13 @@ function htmlCardCompatta(articolo) {
   }
   if (eComunicato) img += '<div class="mag-watermark">COMUNICATO STAMPA</div>';
   const url = urlContenuto(articolo);
-  return '<a href="' + esc(url) + '" class="mag-card" title="' + titolo + '">'
+  return '<div class="mag-card">'
+    + '<a href="' + esc(url) + '" class="mag-card-link" title="' + titolo + '">'
     + '<div class="' + classeImg + '">' + img + '</div>'
     + '<div class="mag-card-cap">' + (data ? '<b>' + data + '</b> - ' : '') + titolo + '</div>'
+    + '</a>'
     + localitaCard(articolo)
-    + '</a>';
+    + '</div>';
 }
 export function renderArticolo(p) {
   const parti = estraiParti(p.pagina.html);
@@ -355,21 +370,36 @@ export function renderArticolo(p) {
     if (autore) ld.author = { '@type': 'Person', name: autore };
   }
   const titoloTag = tronca(titolo, 70) + ' | ' + SITE.nomeBreve;
-  const { pillsHtml, footerHtml } = generaFooterHtml(link);
+  const { pillsHtml, navHtml, blocksHtml } = generaFooterHtml(link);
   
-  // Inietta le pillole subito dopo il titolo (se c'è), o all'inizio del corpo
-  let corpoConPillole = parti.corpo;
-  if (pillsHtml) {
-      if (parti.haTitolo) {
-          // Trova la fine del titolo per inserire le pillole subito dopo
-          corpoConPillole = corpoConPillole.replace(/(<h1[^>]*>.*?<\/h1>)/i, `$1\n${pillsHtml}`);
+  let corpoConPilloleENav = parti.corpo;
+  
+  // Uniamo pillole e barra in un unico blocco HTML
+  let topHtml = '';
+  if (pillsHtml || navHtml) {
+      topHtml = '<div class="mag-top-bar">' + pillsHtml + navHtml + '</div>';
+  }
+
+  if (topHtml) {
+      // Cerchiamo il blocco della data (il div che contiene un h2)
+      const regexData = /(<div[^>]*data-id="[^"]+"[^>]*>\s*<div[^>]*>\s*<h2[^>]*>[\s\S]*?<\/h2>\s*<\/div>\s*<\/div>)/i;
+      // Fallback: se non c'è la data, cerchiamo il titolo (h1)
+      const regexTitolo = /(<h1[^>]*>[\s\S]*?<\/h1>)/i;
+
+      if (regexData.test(corpoConPilloleENav)) {
+          // Inserisce pillole + barra subito dopo la data
+          corpoConPilloleENav = corpoConPilloleENav.replace(regexData, `$1\n${topHtml}`);
+      } else if (regexTitolo.test(corpoConPilloleENav)) {
+          // Fallback: se non trova la data, mette tutto dopo il titolo
+          corpoConPilloleENav = corpoConPilloleENav.replace(regexTitolo, `$1\n${topHtml}`);
       } else {
-          corpoConPillole = pillsHtml + corpoConPillole;
+          // Ultimo fallback: mette tutto all'inizio
+          corpoConPilloleENav = topHtml + corpoConPilloleENav;
       }
   }
   
-  // Aggiungi il footer alla fine
-  const corpoFinale = corpoConPillole + footerHtml;
+  // Aggiungi i blocchi del footer alla fine
+  const corpoFinale = corpoConPilloleENav + blocksHtml;
 
   return documento({
     title: titoloTag, description: desc, canonical: url, image: img, published: data, ogType: 'article',

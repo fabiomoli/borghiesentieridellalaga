@@ -1,27 +1,72 @@
-/* Sfondo bianco per tutta la pagina */
+/* =====================================================
+   1. RESET E SFONDO BASE
+   ===================================================== */
 body {
   background-color: #ffffff !important;
   margin: 0;
   padding: 0;
 }
 
-/* --- LAYOUT A 2 MACRO-COLONNE --- */
+/* =====================================================
+   2. HEADER DEL MAGAZINE
+   ===================================================== */
+.mag-header {
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center;
+  padding: 15px 30px; 
+  background: #00838f; 
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  position: sticky; 
+  top: 0; 
+  z-index: 1000;
+}
+.mag-header-logo { 
+  display: flex; 
+  align-items: center; 
+  gap: 15px; 
+  color: #fff; /* Mantiene il testo bianco */
+  text-decoration: none; /* Rimuove la sottolineatura */
+}
+.mag-header-logo:hover {
+  text-decoration: none; /* Rimuove la sottolineatura anche al passaggio del mouse */
+  opacity: 0.9; /* Un leggero effetto hover per far capire che è cliccabile */
+}
+.mag-header-logo img { width: 50px; height: 50px; border-radius: 50%; background: #fff; object-fit: contain; padding: 2px; }
+.mag-header-title { display: flex; flex-direction: column; }
+.mag-header-brand { font-size: 12px; font-weight: 300; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; }
+.mag-header-magazine { font-family: 'Josefin Sans', sans-serif; font-size: 24px; font-weight: bold; line-height: 1.1; }
+.mag-header-nav { display: flex; gap: 20px; }
+.mag-header-nav a { color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; transition: opacity 0.2s; }
+.mag-header-nav a:hover { opacity: 0.7; }
+
+/* =====================================================
+   3. LAYOUT A 2 MACRO-COLONNE
+   ===================================================== */
 .mag-layout {
   display: grid;
-  grid-template-columns: 360px minmax(0, 1fr); /* 360px per i 2 feed, il resto per l'articolo */
+  grid-template-columns: 450px minmax(0, 1fr);
   gap: 30px;
-  max-width: 1600px;
+/*  max-width: 1600px; */
+	width: 97%;
   margin: 0 auto;
   padding: 30px 20px;
   background: #ffffff;
 }
 
-/* La sidebar sinistra è divisa in 2 colonne di feed */
 .mag-sidebar-left {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 16px;
   align-items: start;
+  align-self: start;
+  padding: 20px 16px 24px;
+  background: #fff;
+  border: 1px solid #d9e6e8;
+  border-top: 4px solid #00838f;
+  border-radius: 16px;
+  box-shadow: 0 2px 14px rgba(0,0,0,.07);
 }
 
 .mag-feed-col {
@@ -29,36 +74,300 @@ body {
   flex-direction: column;
 }
 
-/* L'articolo deve occupare tutto lo spazio e non avere limiti di Webnode */
 .mag-main-content { 
   min-width: 0; 
   width: 100%;
 }
 
+/* 1. Il foglio esterno (Bianco puro, pulito, senza texture) */
 .mag-article-wrapper {
-  background: transparent; /* Sfondo bianco ereditato dal body */
-  padding: 0; 
+  background-color: #ffffff; /* Bianco puro */
+  padding: 40px 50px !important; 
+  border-radius: 8px; /* Angoli leggermente arrotondati */
+  /* Un'ombra morbida e realistica */
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); 
+  border: 1px solid #eaeaea;
   width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
-/* Forza i contenitori generati da Webnode ad adattarsi alla larghezza */
+/* 2. Rendiamo trasparente il contenitore bianco interno di Webnode */
 .mag-article-wrapper .page, 
-.mag-article-wrapper .mainContainer,
-.mag-article-wrapper div[style*="max-width"] {
+.mag-article-wrapper .mainContainer {
+  background-color: transparent !important; 
+  box-shadow: none !important; 
+  border: none !important; /* Rimuove eventuali bordi di Webnode */
+  padding: 0 !important; 
   max-width: 100% !important;
   width: 100% !important;
   margin: 0 !important;
+}
+
+/* 3. Forza i singoli blocchi di Webnode a non sforare */
+.mag-article-wrapper div[data-id] {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* 4. Effetto cornice per le immagini */
+.mag-article-wrapper .ti-img-wrap img, 
+.mag-article-wrapper .page > div[data-id] img {
+  border: 5px solid #ffffff;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  border-radius: 2px;
   box-sizing: border-box;
 }
 
-/* Responsive */
+/* --- EFFETTO CORNICE PER L'IMMAGINE DELL'ARTICOLO --- */
+/* Prendiamo solo le immagini che stanno nel contenitore del testo/immagine */
+.mag-article-wrapper .ti-img-wrap img, 
+.mag-article-wrapper .page > div[data-id] img {
+  border: 5px solid #ffffff; /* Cornice bianca */
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15); /* Ombra morbida che la stacca dal foglio */
+  border-radius: 2px;
+  box-sizing: border-box;
+}
+
+/* =====================================================
+   4. FEED LATERALI E CARD COMPATTE
+   ===================================================== */
+.mag-sidebar-title {
+  font-family: 'Josefin Sans', sans-serif; 
+  color: #00838f;
+  font-size: 16px; 
+  margin-bottom: 15px; 
+  padding-bottom: 8px;
+  border-bottom: 2px solid #e0f4f5; 
+  text-transform: uppercase; 
+  letter-spacing: 1px;
+}
+
+.mag-feed { display: flex; flex-direction: column; gap: 18px; }
+
+.mag-card { display: block; width: 100%; color: #222; }
+.mag-card-link { display: block; text-decoration: none; color: inherit; }
+.mag-card-img {
+  aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; background: #e8f1f2;
+  box-shadow: 0 3px 10px rgba(0,0,0,.2); transition: transform .2s;
+}
+.mag-card:hover .mag-card-img { transform: scale(1.04); }
+.mag-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Pubblicazioni senza immagine: miniature dei contenuti correlati */
+.mag-card-img { position: relative; }
+.mag-card-img.mag-corr { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; background: #eef5f0; }
+.mag-card-img.mag-corr img { min-width: 0; min-height: 0; }
+.mag-card-img.mag-corr.n1 { display: block; }
+.mag-card-img.mag-corr.n2 { grid-template-rows: 1fr; }
+.mag-card-img.mag-noimg { display: flex; align-items: center; justify-content: center; background: #eef5f0; color: #a0bfa8; font-size: 2rem; }
+.mag-watermark {
+  position: absolute !important; top: 70%; left: 50%; transform: translate(-50%, -50%);
+  display: block !important; width: 100%; padding: 14px 6px; box-sizing: border-box; z-index: 5; pointer-events: none;
+  font-family: Arial, Helvetica, sans-serif; font-weight: 800; font-size: 13px; letter-spacing: 1.5px; line-height: 1.2; text-align: center;
+  color: #fff; -webkit-text-stroke: 1px rgba(0,0,0,.8); paint-order: stroke fill; text-shadow: 0 0 4px rgba(0,0,0,.6);
+  background: radial-gradient(ellipse 55% 65% at center, rgba(255,255,255,.55) 0%, rgba(255,255,255,.35) 45%, rgba(255,255,255,0) 85%);
+}
+
+.mag-card-cap {
+  margin-top: 8px; font-size: 12px; line-height: 1.35; text-align: center;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.mag-card-cap b { color: #00838f; }
+.mag-card-loc { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 3px 8px; justify-content: center; font-size: 11px; line-height: 1.4; color: #2d6b54; font-weight: 500; }
+.mag-card-pin { display: inline-block; white-space: nowrap; color: #2d6b54; text-decoration: none; font-weight: 500; }
+a.mag-card-pin { cursor: pointer; }
+a.mag-card-pin:hover { text-decoration: underline; }
+
+/* =====================================================
+   5. FOOTER UNIFICATO (Pillole e Modale)
+   ===================================================== */
+.bsl-loc-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; justify-content: center; }
+.bsl-loc-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; text-decoration: none; transition: opacity 0.2s; }
+.bsl-loc-pill:hover { opacity: 0.8; }
+.bsl-loc-pill.tipo-provincia { background: #fce4ec; color: #880e4f; border: 1px solid #f48fb1; }
+.bsl-loc-pill.tipo-comune { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; }
+.bsl-loc-pill.tipo-frazione { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+.bsl-loc-pill.tipo-manuale { background: #f5f5f5; color: #666; border: 1px solid #ddd; }
+
+.bsl-footer-section { margin-top: 40px; padding-top: 30px; border-top: 2px solid #eee; }
+.bsl-footer-section h2 { font-family: 'Josefin Sans', sans-serif; font-size: 32px; color: #00838f; text-align: center; margin-bottom: 20px; }
+
+
+/* Barra di navigazione tra i blocchi del footer (stesse classi del footer unificato) */
+.bsl-nav { position: relative !important; display: flex !important; justify-content: flex-end !important; align-items: center !important; background: #f8fbfb !important; color: #00838f !important; padding: 9px 10px !important; margin: 14px 0 22px 0 !important; border: none !important; border-bottom: 2px solid #cbdfe1 !important; border-radius: 5px 5px 0 0 !important; z-index: 1000 !important; font-family: Poppins, Quicksand, Verdana, sans-serif !important; box-sizing: border-box !important; }
+.bsl-nav-logo { font-size: 11px !important; font-weight: 600 !important; letter-spacing: 0.10em !important; text-transform: uppercase !important; color: #00838f !important; padding: 0 !important; margin-right: 18px !important; line-height: 1.2 !important; }
+.bsl-nav-menu { display: flex !important; align-items: center !important; gap: 8px !important; margin: 0 !important; }
+.bsl-nav-menu a { display: block !important; color: #00838f !important; background: #e8f3f4 !important; border: 1px solid #cbdfe1 !important; border-radius: 30px !important; font-size: 13px !important; font-weight: 600 !important; line-height: 1.2 !important; padding: 9px 18px !important; text-decoration: none !important; cursor: pointer !important; transition: background .18s ease, color .18s ease !important; }
+.bsl-nav-menu a:hover { background: #00838f !important; color: #fff !important; border-color: #00838f !important; }
+.bsl-nav-btn { display: none !important; background: none !important; border: none !important; color: #00838f !important; font-size: 24px !important; cursor: pointer !important; padding: 0 4px !important; font-family: inherit !important; line-height: 1 !important; }
+.bsl-footer-section { scroll-margin-top: 100px; }
+.bsl-nav + .bsl-footer-section { margin-top: 20px; }
+html { scroll-behavior: smooth; }
+@media (max-width: 768px) {
+  .bsl-nav { justify-content: space-between !important; }
+  .bsl-nav .bsl-nav-btn { display: block !important; }
+  .bsl-nav .bsl-nav-menu { display: none !important; position: absolute !important; top: 100% !important; left: 0 !important; right: 0 !important; flex-direction: column !important; align-items: stretch !important; background: #f8fbfb !important; border: 1px solid #cbdfe1 !important; padding: 10px !important; box-shadow: 0 6px 16px rgba(0,0,0,.12) !important; }
+  .bsl-nav.bsl-open .bsl-nav-menu { display: flex !important; }
+  .bsl-nav-menu a { text-align: center !important; }
+}
+
+/* =====================================================
+   6. RESPONSIVE
+   ===================================================== */
 @media (max-width: 1100px) {
-  .mag-layout { grid-template-columns: 280px minmax(0, 1fr); gap: 20px; }
+  .mag-layout { grid-template-columns: 340px minmax(0, 1fr); gap: 20px; }
+  .mag-sidebar-left { padding: 14px 10px 18px; gap: 18px 10px; }
 }
 @media (max-width: 768px) {
-  .mag-layout { grid-template-columns: 1fr; padding: 15px; gap: 20px; }
-  .mag-sidebar-left { grid-template-columns: 1fr; } /* Su mobile i feed vanno in un'unica colonna */
-  .mag-header { flex-direction: column; text-align: center; gap: 15px; padding: 15px; }
-  .mag-header-nav { flex-wrap: wrap; justify-content: center; }
-  .mag-article-wrapper { padding: 20px 15px; }
+  .mag-layout { 
+    grid-template-columns: 1fr; 
+    padding: 15px; 
+    gap: 20px; 
+  }
+  
+  /* NASCONDIAMO COMPLETAMENTE I FEED SU MOBILE */
+  .mag-sidebar-left { 
+    display: none !important; 
+  }
+  
+  .mag-header { 
+    flex-direction: column; 
+    text-align: center; 
+    gap: 15px; 
+    padding: 15px; 
+  }
+  .mag-header-nav { 
+    flex-wrap: wrap; 
+    justify-content: center; 
+  }
+  
+  /* L'articolo prende tutta la larghezza e un po' di respiro */
+  .mag-article-wrapper { 
+    padding: 20px 10px; 
+  }
+}
+@media (max-width: 480px) {
+  .mag-sidebar-left { grid-template-columns: 1fr; }
+  .mag-card { max-width: 260px; margin: 0 auto; }
+}
+
+/* =====================================================
+   7. MODALE LOCALITA (hero, dati, galleria, lightbox)
+   ===================================================== */
+#bslg-loc-bd { display: none !important; position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; z-index: 100010 !important; background: rgba(0,0,0,.55) !important; align-items: center !important; justify-content: center !important; padding: 16px !important; box-sizing: border-box !important; }
+#bslg-loc-bd.bslg-open { display: flex !important; }
+#bslg-loc-modal { position: relative !important; background: #fff !important; border-radius: 14px !important; box-shadow: 0 20px 60px rgba(0,0,0,.35) !important; width: 780px !important; max-width: 96vw !important; max-height: 94vh !important; overflow-y: auto !important; display: flex !important; flex-direction: column !important; font-family: system-ui, -apple-system, sans-serif !important; text-align: left !important; }
+#bslg-loc-modal * { box-sizing: border-box !important; text-align: left !important; }
+#bslg-loc-modal .bslg-loc-empty { padding: 36px 20px !important; text-align: center !important; color: #a8b0b6 !important; font-size: 14px !important; }
+.bslg-loc-hero { position: relative !important; width: auto !important; height: 260px !important; background: #f8f8fc !important; border-radius: 10px !important; overflow: hidden !important; flex-shrink: 0 !important; display: flex !important; justify-content: center !important; align-items: center !important; margin: 14px 14px 0 14px !important; }
+.bslg-loc-hero img { width: 100% !important; height: auto !important; max-height: 330px !important; object-fit: contain !important; display: block !important; cursor: zoom-in !important; }
+.bslg-loc-x { position: absolute !important; top: 10px !important; right: 10px !important; z-index: 99 !important; width: 34px !important; height: 34px !important; padding: 0 !important; border: 1px solid rgba(0,0,0,.15) !important; border-radius: 50% !important; background: #fff !important; color: #333 !important; font-size: 20px !important; line-height: 1 !important; cursor: pointer !important; display: flex !important; align-items: center !important; justify-content: center !important; box-shadow: 0 2px 8px rgba(0,0,0,.18) !important; }
+.bslg-loc-body { padding: 20px 24px 24px 24px !important; display: flex !important; flex-direction: column !important; gap: 16px !important; }
+.bslg-loc-body h2 { margin: 0 !important; font-size: 22px !important; font-weight: 700 !important; color: #111 !important; line-height: 1.25 !important; }
+.bslg-loc-meta { display: flex !important; flex-wrap: wrap !important; gap: 10px 22px !important; padding: 14px !important; background: #f8f8fc !important; border-radius: 10px !important; }
+.bslg-loc-lbl { font-size: 10px !important; font-weight: 600 !important; text-transform: uppercase !important; letter-spacing: .08em !important; color: #aaa !important; margin-bottom: 2px !important; }
+.bslg-loc-val { font-size: 13px !important; color: #333 !important; word-break: break-word !important; }
+.bslg-loc-long { font-size: 15px !important; line-height: 1.7 !important; color: #222 !important; white-space: pre-wrap !important; }
+.bslg-loc-html { font-size: 15px !important; line-height: 1.55 !important; color: #222 !important; white-space: normal !important; }
+.bslg-loc-html p { margin: 0 0 .5em 0 !important; line-height: 1.55 !important; }
+.bslg-loc-html ul, .bslg-loc-html ol { margin: 0 0 .6em 0 !important; padding-left: 22px !important; }
+.bslg-loc-html li { margin: 0 0 .2em 0 !important; line-height: 1.55 !important; }
+.bslg-loc-html h2, .bslg-loc-html h3 { margin: 1em 0 .4em 0 !important; font-size: 18px !important; line-height: 1.3 !important; color: #111 !important; }
+.bslg-loc-html img { max-width: 100% !important; height: auto !important; }
+.bslg-loc-gal { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)) !important; gap: 8px !important; }
+.bslg-loc-gal img { width: 100% !important; height: 120px !important; object-fit: cover !important; border-radius: 8px !important; display: block !important; cursor: zoom-in !important; }
+#bslg-loc-lb { display: none !important; position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; z-index: 100020 !important; background: rgba(0,0,0,.92) !important; align-items: center !important; justify-content: center !important; cursor: zoom-out !important; }
+#bslg-loc-lb.bslg-open { display: flex !important; }
+#bslg-loc-lb img { max-width: 92vw !important; max-height: 92vh !important; object-fit: contain !important; border-radius: 6px !important; box-shadow: 0 8px 48px rgba(0,0,0,.6) !important; }
+@media (max-width: 600px) {
+  .bslg-loc-hero { height: 200px !important; margin: 10px 10px 0 10px !important; }
+  .bslg-loc-body { padding: 16px !important; gap: 12px !important; }
+  .bslg-loc-body h2 { font-size: 18px !important; }
+}
+/* Contenitore per pillole + barra di navigazione */
+.mag-top-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 15px 0 25px 0;
+  width: 100%;
+}
+
+/* Rimuoviamo i margini interni di default per allinearli bene nel contenitore */
+.mag-top-bar .bsl-loc-wrap {
+  margin: 0 0 10px 0 !important;
+}
+.mag-top-bar .bsl-nav {
+  margin: 0 !important;
+  width: 100%;
+}
+/* =====================================================
+   EFFETTO CARTA STAMPATA (SFONDO GIORNALE)
+   ===================================================== */
+
+/* 1. SFONDO GENERALE DEL SITO (Grigio chiaro pulito) */
+body {
+  background-color: #f0f2f5 !important; 
+  margin: 0;
+  padding: 0;
+}
+
+.mag-layout {
+  background-color: transparent !important;
+}
+
+/* 2. IL FOGLIO BIANCO DELL'ARTICOLO */
+.mag-article-wrapper {
+  background-color: #ffffff !important; /* Bianco purissimo */
+  background-image: none !important; /* Nessuna texture, nessun avorio */
+  padding: 40px 50px !important; /* Margine interno per non far toccare il testo ai bordi */
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); /* Ombra morbida per staccarlo dallo sfondo */
+  border: 1px solid #eaeaea;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* 3. I CONTENITORI DI WEBNODE DEVONO ESSERE INVISIBILI */
+/* Rimuoviamo qualsiasi sfondo, bordo o padding che Webnode inietta */
+.mag-article-wrapper .page, 
+.mag-article-wrapper .mainContainer {
+  background-color: transparent !important; 
+  background-image: none !important;
+  box-shadow: none !important; 
+  border: none !important;
+  padding: 0 !important; 
+  max-width: 100% !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+/* Forza i singoli blocchi a rispettare la larghezza del foglio */
+.mag-article-wrapper div[data-id] {
+  background-color: transparent !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* 4. IMMAGINE CON CORNICE */
+.mag-article-wrapper .ti-img-wrap img, 
+.mag-article-wrapper .page > div[data-id] img {
+  border: 4px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.10);
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+/* Adattamento per mobile: riduciamo i margini del foglio */
+@media (max-width: 768px) {
+  .mag-article-wrapper {
+    padding: 25px 20px !important;
+  }
 }
