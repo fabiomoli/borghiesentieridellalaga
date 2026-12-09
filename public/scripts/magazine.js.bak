@@ -578,3 +578,35 @@ window.addEventListener('popstate', function(e) {
     window.location.reload();
   }
 });
+// =====================================================
+// GESTIONE SCROLL BARRA APPROFONDIMENTI (VERSIONE DEFINITIVA)
+// =====================================================
+document.addEventListener('click', function(e) {
+  var link = e.target.closest('.bsl-nav-menu a');
+  if (!link) return;
+  
+  // 1. Blocca in modo assoluto qualsiasi comportamento nativo del browser
+  e.preventDefault();
+  e.stopPropagation();
+  
+  var targetId = link.getAttribute('href');
+  if (!targetId || targetId.charAt(0) !== '#') return;
+  
+  var dest = document.querySelector(targetId);
+  if (!dest) return;
+  
+  // 2. Esegue lo scroll personalizzato
+  dest.scrollIntoView({ 
+    behavior: 'smooth', 
+    block: 'start' 
+  });
+  
+  // 3. Aggiorna l'URL in modo "silenzioso" SENZA attivare lo scroll nativo.
+  //    Usiamo replaceState invece di pushState per non creare cronologia imprevista.
+  //    Aggiorniamo l'hash DOPO un breve timeout per non interferire con l'animazione.
+  setTimeout(function() {
+    if (history.replaceState) {
+      history.replaceState(null, null, targetId);
+    }
+  }, 300); 
+});

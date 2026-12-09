@@ -546,9 +546,12 @@ async function caricaArticoloAjax(url, pushState) {
 
       // Scrolla dolcemente in cima alla pagina (0 assoluto)
       // Uso un setTimeout per assicurarmi che il browser abbia ridisegnato il nuovo contenuto prima di scorrere
-      setTimeout(function() {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }, 10);
+			setTimeout(function() {
+			  // Scorre in cima solo se non c'è un hash nell'URL
+			  if (!window.location.hash) {
+			    window.scrollTo({ top: 0, behavior: 'smooth' });
+			  }
+			}, 10);
     }
   } catch (err) {
     console.error('[PJAX] Errore nel caricamento:', err);
@@ -579,30 +582,34 @@ window.addEventListener('popstate', function(e) {
   }
 });
 // =====================================================
-// GESTIONE SCROLL BARRA APPROFONDIMENTI
+// GESTIONE SCROLL BARRA APPROFONDIMENTI (VERSIONE DEFINITIVA)
 // =====================================================
 document.addEventListener('click', function(e) {
   var link = e.target.closest('.bsl-nav-menu a');
   if (!link) return;
   
-  e.preventDefault(); // Blocca il salto nativo che causa il ritorno in cima
+  // 1. Blocca in modo assoluto qualsiasi comportamento nativo del browser
+  e.preventDefault();
+  e.stopPropagation();
   
   var targetId = link.getAttribute('href');
   if (!targetId || targetId.charAt(0) !== '#') return;
   
   var dest = document.querySelector(targetId);
-  if (dest) {
-    // Scorre all'elemento con un piccolo margine per l'header
-    var headerOffset = 80; // Regola questo valore se l'header copre il titolo
-    var elementPosition = dest.getBoundingClientRect().top + window.scrollY;
-    var offsetPosition = elementPosition - headerOffset;
-    
-    window.scrollTo({
-      top: offsetPosition,
-      behavior: 'smooth'
-    });
-    
-    // Aggiorna l'URL in modo "silenzioso" senza far saltare la pagina
-    history.pushState(null, null, targetId);
-  }
+  if (!dest) return;
+  
+  // 2. Esegue lo scroll personalizzato
+  dest.scrollIntoView({ 
+    behavior: 'smooth', 
+    block: 'start' 
+  });
+  
+  // 3. Aggiorna l'URL in modo "silenzioso" SENZA attivare lo scroll nativo.
+  //    Usiamo replaceState invece di pushState per non creare cronologia imprevista.
+  //    Aggiorniamo l'hash DOPO un breve timeout per non interferire con l'animazione.
+  setTimeout(function() {
+    if (history.replaceState) {
+      history.replaceState(null, null, targetId);
+    }
+  }, 300); 
 });
