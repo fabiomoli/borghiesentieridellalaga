@@ -373,6 +373,20 @@ export function renderArticolo(p) {
   const { pillsHtml, navHtml, blocksHtml } = generaFooterHtml(link);
   
   let corpoConPilloleENav = parti.corpo;
+
+  // Se non c'è un hero separato (il contenuto ha già <div id="titolo">),
+  // inietta sulla prima <img> del contenuto l'URL canonico del campo `image`,
+  // così il click apre il lightbox con l'immagine originale e non con la thumbnail.
+  if (parti.haTitolo && link.image) {
+    const fullEsc = esc(assoluto(link.image));
+    let fatto = false;
+    corpoConPilloleENav = corpoConPilloleENav.replace(/<img\b([^>]*)>/i, function (m, attrs) {
+      if (fatto) { return m; }
+      fatto = true;
+      if (/\bdata-full=/.test(attrs)) { return m; }
+      return '<img data-full="' + fullEsc + '"' + attrs + '>';
+    });
+  }
   
   // Uniamo pillole e barra in un unico blocco HTML
   let topHtml = '';

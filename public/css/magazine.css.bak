@@ -408,3 +408,95 @@ body {
 #hero[data-full] {
   cursor: zoom-in;
 }
+/* Lightbox: spinner durante il caricamento */
+#bslg-loc-lb .bslg-lb-spinner {
+  display: none;
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: bslg-spin 0.8s linear infinite;
+  pointer-events: none;
+}
+#bslg-loc-lb.bslg-loading .bslg-lb-spinner {
+  display: block;
+}
+@keyframes bslg-spin {
+  to { transform: rotate(360deg); }
+}
+/* =====================================================
+   SIDEBAR VERDE E CARD EDITORIALI (Coerenza col sito)
+   ===================================================== */
+
+/* 1. Sfondo della sidebar */
+.mag-sidebar-left {
+  background: #00838f !important;
+  border: 1px solid #006b75 !important;
+/*  border-top: 4px solid #005f68 !important; */
+  box-shadow: 0 4px 15px rgba(0,0,0,0.15) !important;
+}
+
+/* 2. Titoli delle colonne in bianco */
+.mag-sidebar-title {
+  color: #ffffff !important;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.4) !important;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.3) !important;
+}
+
+/* 3. La Card diventa un riquadro bianco */
+.mag-card {
+  background: #ffffff !important;
+  border-radius: 12px !important;
+  padding: 8px !important; /* Spazio interno per la cornice */
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.mag-card:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3) !important;
+}
+
+/* 4. Immagine con cornice e angoli adattati */
+.mag-card-img {
+  border-radius: 8px !important;
+  border: 2px solid #f0f4f4 !important; /* Piccola cornice interna */
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1) !important;
+}
+
+/* Adatta l'effetto zoom al nuovo stile */
+.mag-card:hover .mag-card-img {
+  transform: scale(1.02) !important; 
+}
+
+/* 5. Testo della card (ora su sfondo bianco) */
+.mag-card-cap {
+  color: #222 !important;
+  margin-top: 10px !important;
+  padding: 0 4px !important;
+  font-weight: 500 !important;
+}
+
+.mag-card-cap b {
+  color: #00838f !important; /* La data torna ad essere verde */
+}
+
+/* 6. Località in fondo alla card */
+.mag-card-loc {
+  border-top: 1px solid #eef2f2 !important;
+  margin-top: 8px !important;
+  padding-top: 8px !important;
+  justify-content: center !important;
+}
+
+/* 7. Adatta le pillole delle località per il nuovo sfondo */
+.mag-card-pin {
+  color: #005f68 !important;
+  background: #e6f2f3 !important;
+  padding: 2px 6px !important;
+  border-radius: 4px !important;
+  text-decoration: none !important;
+}

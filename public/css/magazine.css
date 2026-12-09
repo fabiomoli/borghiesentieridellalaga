@@ -500,3 +500,54 @@ body {
   border-radius: 4px !important;
   text-decoration: none !important;
 }
+/* =====================================================
+   FRECCE DI PAGINAZIONE FEED LATERALI
+   ===================================================== */
+.mag-feed-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.4);
+  margin-bottom: 15px;
+  padding-bottom: 8px;
+}
+.mag-feed-header .mag-sidebar-title {
+  border-bottom: none !important;
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+.mag-feed-arrows {
+  display: flex;
+  gap: 6px;
+}
+.mag-feed-arrow {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  border-radius: 4px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 11px;
+  transition: background 0.2s, transform 0.1s;
+}
+.mag-feed-arrow:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.3);
+}
+.mag-feed-arrow:active:not(:disabled) {
+  transform: scale(0.9);
+}
+.mag-feed-arrow:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+/* Stato di caricamento (opacizza la colonna mentre carica) */
+.mag-feed-col.loading .mag-feed {
+  opacity: 0.4;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
