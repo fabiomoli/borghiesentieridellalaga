@@ -544,9 +544,11 @@ async function caricaArticoloAjax(url, pushState) {
         history.pushState({ url: url }, '', url);
       }
 
-      // Scrolla dolcemente in cima (all'altezza dell'header del magazine)
-      var headerOffset = document.querySelector('.mag-header') ? document.querySelector('.mag-header').offsetHeight : 0;
-      window.scrollTo({ top: headerOffset, behavior: 'smooth' });
+      // Scrolla dolcemente in cima alla pagina (0 assoluto)
+      // Uso un setTimeout per assicurarmi che il browser abbia ridisegnato il nuovo contenuto prima di scorrere
+      setTimeout(function() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 10);
     }
   } catch (err) {
     console.error('[PJAX] Errore nel caricamento:', err);
