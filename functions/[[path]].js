@@ -1,6 +1,6 @@
 import { SITE, TIPI } from '../lib/config.js';
-import { trovaPagina, trovaLink, getFeeds, trovaLinkPerSlug } from '../lib/supabase.js';
-import { renderArticolo, render404, tipoDa, eDinamico } from '../lib/layout.js';
+import { trovaPagina, trovaLink, getFeeds, trovaLinkPerSlug, getLocalitaConPiuOpere } from '../lib/supabase.js';
+import { renderArticolo, render404, tipoDa, eDinamico, renderOsservatorio } from '../lib/layout.js';
 
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
 
@@ -16,6 +16,30 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   const segmenti = url.pathname.split('/').filter(Boolean);
 
+  // ─── ROTTA OSSERVATORIO ───
+  if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
+    const htmlRes = await context.env.ASSETS.fetch(new URL('/osservatorio/index.html', url));
+    if (!htmlRes.ok) {
+      return risposta('<h1>Errore: file osservatorio non trovato</h1>', 404);
+    }
+    const htmlOsservatorio = await htmlRes.text();
+
+    let localita = [];
+    try {
+      localita = await getLocalitaConPiuOpere(15);
+    } catch (e) {
+      console.error('Errore query località:', e);
+    }
+
+    return risposta(renderOsservatorio({
+      htmlOsservatorio: htmlOsservatorio,
+      localita: localita || []
+    }), 200, {
+      'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
+    });
+  }
+
+  // ─── ROTTE MAGAZINE (invariate) ───
   if (segmenti.length === 0 || TIPI.indexOf(segmenti[0]) < 0) {
     if (typeof context.next === 'function') return context.next();
     return risposta(render404(), 404, { 'Cache-Control': 'public, max-age=300' });
@@ -36,7 +60,6 @@ export async function onRequest(context) {
     const pagina = await trovaPagina(slug);
     const link = pagina ? await trovaLink(pagina) : null;
     if (!pagina) {
-      // Contenuto "vecchio" (pagina Webnode statica): rimanda all'indirizzo originale
       const l = await trovaLinkPerSlug(slug);
       const u = l && String(l.url || '').trim();
       if (u && !eDinamico(u)) {
@@ -52,7 +75,6 @@ export async function onRequest(context) {
         return Response.redirect(SITE.magazine + '/' + tipo + '/' + slug, 301);
       }
 
-      // Recupera i feed per le colonne laterali
       const feeds = await getFeeds([
         ['BLOG', 'CRONACHE DALLA LAGA'],
         ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']

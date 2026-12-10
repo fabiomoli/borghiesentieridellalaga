@@ -1,6 +1,6 @@
 import { SITE, TIPI } from '../lib/config.js';
-import { trovaPagina, trovaLink, getFeed } from '../lib/supabase.js';
-import { renderArticolo, render404, tipoDa } from '../lib/layout.js';
+import { trovaPagina, trovaLink, getFeeds, trovaLinkPerSlug } from '../lib/supabase.js';
+import { trovaPagina, trovaLink, getFeeds, trovaLinkPerSlug, getLocalitaConPiuOpere } from '../lib/supabase.js';
 
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
 
@@ -16,6 +16,32 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   const segmenti = url.pathname.split('/').filter(Boolean);
 
+  // ─── ROTTA OSSERVATORIO ───
+  if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
+    const htmlRes = await context.env.ASSETS.fetch(new URL('/osservatorio/index.html', url));
+    if (!htmlRes.ok) {
+      return risposta('<h1>Errore: file osservatorio non trovato</h1>', 404);
+    }
+    const htmlOsservatorio = await htmlRes.text();
+
+    const sb = createClient(context.env.SUPABASE_URL, context.env.SUPABASE_ANON_KEY);
+    const { data: localita, error } = await sb
+      .from('v_opere_count_con_nomi')
+      .select('*')
+      .order('n_opere', { ascending: false })
+      .limit(15);
+      
+    if (error) console.error('Errore query località:', error);
+
+    return risposta(renderOsservatorio({
+      htmlOsservatorio: htmlOsservatorio,
+      localita: localita || []
+    }), 200, {
+      'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
+    });
+  }
+
+  // ─── ROTTE MAGAZINE (invariate) ───
   if (segmenti.length === 0 || TIPI.indexOf(segmenti[0]) < 0) {
     if (typeof context.next === 'function') return context.next();
     return risposta(render404(), 404, { 'Cache-Control': 'public, max-age=300' });
@@ -35,6 +61,15 @@ export async function onRequest(context) {
   try {
     const pagina = await trovaPagina(slug);
     const link = pagina ? await trovaLink(pagina) : null;
+    if (!pagina) {
+      // Contenuto "vecchio" (pagina Webnode statica): rimanda all'indirizzo originale
+      const l = await trovaLinkPerSlug(slug);
+      const u = l && String(l.url || '').trim();
+      if (u && !eDinamico(u)) {
+        const dest = /^https?:\/\//i.test(u) ? u : SITE.base + (u.charAt(0) === '/' ? u : '/' + u);
+        return Response.redirect(dest, 301);
+      }
+    }
     if (!pagina || !link) {
       esito = risposta(render404(), 404, { 'Cache-Control': 'public, max-age=300' });
     } else {
@@ -43,18 +78,20 @@ export async function onRequest(context) {
         return Response.redirect(SITE.magazine + '/' + tipo + '/' + slug, 301);
       }
 
-      // Scarica i due feed in parallelo per riempire le colonne laterali
-      const [feedBlog, feedFestival] = await Promise.all([
-        getFeed(['BLOG', 'CRONACHE DALLA LAGA'], 5),
-        getFeed(['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI'], 5)
-      ]);
+      // Recupera i feed per le colonne laterali
+      const feeds = await getFeeds([
+        ['BLOG', 'CRONACHE DALLA LAGA'],
+        ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
+      ], 5);
+      const feedBlog = feeds[0], feedFestival = feeds[1];
 
       esito = risposta(renderArticolo({ 
         tipo: tipo, 
         pagina: pagina, 
         link: link,
         feedBlog: feedBlog,
-        feedFestival: feedFestival
+        feedFestival: feedFestival,
+        feedDiag: 'feed blog=' + feedBlog.length + ' festival=' + feedFestival.length + (feeds.errori.length ? ' ERR ' + feeds.errori.join(' | ') : '')
       }), 200, {
         'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
       });

@@ -35,22 +35,45 @@ export async function trovaLink(pagina) {
   return perSlug[0] || null;
 }
 
-export async function getFeed(categorie, limite = 5) {
-  try {
-    // Costruisce la query con URLSearchParams per una corretta codifica
-    const params = new URLSearchParams();
-    params.set('select', 'id,titolo,image,dataevento,blog,url');
-    // Sintassi PostgREST per "in": blog=in.("BLOG","CRONACHE DALLA LAGA")
-    const filtro = categorie.map(c => `"${c}"`).join(',');
-    params.set('blog', `in.(${filtro})`);
-    params.set('order', 'dataevento.desc');
-    params.set('limit', limite);
+const NORM = x => String(x || '').trim().toUpperCase();
 
-    const query = params.toString();
-    const data = await leggi('links', query);
-    return data || [];
+// Una richiesta per gruppo, filtrata su Supabase (ilike = senza distinguere maiuscole)
+export async function getFeeds(gruppi, limite = 5) {
+  const errori = [];
+  const liste = await Promise.all(gruppi.map(async g => {
+    const filtro = 'or=(' + g.map(c => 'blog.ilike.' + c).join(',') + ')';
+    try {
+      const righe = await leggi('links', 'select=id,titolo,image,dataevento,blog,url,page_slug,links_localita(ordine,province(id,nome,detail_url),comuni(id,nome,detail_url),frazioni(id,nome,detail_url))&' + encodeURI(filtro)
+        + '&order=dataevento.desc.nullslast&limit=' + limite);
+      return righe.filter(r => r.url || r.page_slug);
+    } catch (e) {
+      errori.push(String(e.message || e).slice(0, 200).replace(/-->/g, '--'));
+      return [];
+    }
+  }));
+  // Pubblicazioni senza immagine propria: usa le immagini dei contenuti che le citano via id_comunicato
+  try {
+    const senza = [];
+    liste.forEach(l => l.forEach(r => { if (NORM(r.blog) === 'PUBBLICAZIONI' && !String(r.image || '').trim() && r.id) senza.push(r); }));
+    if (senza.length) {
+      const ids = Array.from(new Set(senza.map(r => String(r.id).replace(/"/g, '')))).map(x => '"' + x + '"').join(',');
+      const citanti = await leggi('links', 'select=id_comunicato,image&image=not.is.null&id_comunicato=in.(' + encodeURIComponent(ids) + ')&order=dataevento.desc.nullslast');
+      senza.forEach(r => {
+        r.correlati = citanti.filter(c => c.id_comunicato === r.id && String(c.image || '').trim()).map(c => c.image).slice(0, 4);
+      });
+    }
   } catch (e) {
-    console.error('[Feed Exception]', e);
-    return [];
+    errori.push('correlati: ' + String(e.message || e).slice(0, 120).replace(/-->/g, '--'));
   }
+  liste.errori = errori;
+  return liste;
+}
+
+export async function trovaLinkPerSlug(slug) {
+  const r = await leggi('links', 'page_slug=eq.' + encodeURIComponent(slug) + '&select=id,url,blog,page_slug&limit=1');
+  return r[0] || null;
+}
+export async function getOperePerLocalita(limite = 15) {
+  const query = 'select=*&order=n_opere.desc&limit=' + limite;
+  return await leggi('v_opere_count_con_nomi', query);
 }
