@@ -18,7 +18,7 @@ export async function onRequest(context) {
 
   // ─── ROTTA OSSERVATORIO ───
   if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
-    const htmlRes = await context.env.ASSETS.fetch(new URL('/osservatorio/index.html', url));
+    const htmlRes = await context.env.ASSETS.fetch(new URL('/_osservatorio/index.html', url));
     if (!htmlRes.ok) {
       return risposta('<h1>Errore: file osservatorio non trovato</h1>', 404);
     }

@@ -1,6 +1,6 @@
 import { SITE, TIPI } from '../lib/config.js';
-import { trovaPagina, trovaLink, getFeeds, trovaLinkPerSlug } from '../lib/supabase.js';
 import { trovaPagina, trovaLink, getFeeds, trovaLinkPerSlug, getLocalitaConPiuOpere } from '../lib/supabase.js';
+import { renderArticolo, render404, tipoDa, eDinamico, renderOsservatorio } from '../lib/layout.js';
 
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
 
@@ -24,14 +24,12 @@ export async function onRequest(context) {
     }
     const htmlOsservatorio = await htmlRes.text();
 
-    const sb = createClient(context.env.SUPABASE_URL, context.env.SUPABASE_ANON_KEY);
-    const { data: localita, error } = await sb
-      .from('v_opere_count_con_nomi')
-      .select('*')
-      .order('n_opere', { ascending: false })
-      .limit(15);
-      
-    if (error) console.error('Errore query località:', error);
+    let localita = [];
+    try {
+      localita = await getLocalitaConPiuOpere(15);
+    } catch (e) {
+      console.error('Errore query località:', e);
+    }
 
     return risposta(renderOsservatorio({
       htmlOsservatorio: htmlOsservatorio,
@@ -62,7 +60,6 @@ export async function onRequest(context) {
     const pagina = await trovaPagina(slug);
     const link = pagina ? await trovaLink(pagina) : null;
     if (!pagina) {
-      // Contenuto "vecchio" (pagina Webnode statica): rimanda all'indirizzo originale
       const l = await trovaLinkPerSlug(slug);
       const u = l && String(l.url || '').trim();
       if (u && !eDinamico(u)) {
@@ -78,7 +75,6 @@ export async function onRequest(context) {
         return Response.redirect(SITE.magazine + '/' + tipo + '/' + slug, 301);
       }
 
-      // Recupera i feed per le colonne laterali
       const feeds = await getFeeds([
         ['BLOG', 'CRONACHE DALLA LAGA'],
         ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
