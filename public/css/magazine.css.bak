@@ -551,3 +551,7 @@ body {
   pointer-events: none;
   transition: opacity 0.2s;
 }
+/* Margine per le sezioni quando si usano le ancore */
+.bsl-footer-section {
+  scroll-margin-top: 90px; 
+}

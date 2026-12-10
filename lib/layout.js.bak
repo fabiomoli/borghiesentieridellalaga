@@ -69,13 +69,16 @@ export function estraiParti(htmlDoc) {
     return '';
   });
   corpo = corpo.replace(/<div id="pageName"[^>]*>[\s\S]*?<\/div>/i, '');
-  const haTitolo = /id="titolo"/.test(corpo);
+
+  // Riconosce il titolo sia nel vecchio formato Webnode (<div id="titolo">)
+  // sia nel nuovo formato generato dal CRUD (<div data-id="el-1">)
   let titoloTesto = '';
-  corpo = corpo.replace(/(<div id="titolo"[^>]*>\s*)<h2([^>]*)>([\s\S]*?)<\/h2>/i, (m, a, attr, inner) => {
-    titoloTesto = testoPiano(inner);
-    return a + '<h1' + attr + '>' + inner + '</h1>';
-  });
-  return { stili: stili.join('\n'), corpo: corpo.trim(), haTitolo, titoloTesto };
+  const matchTitolo = corpo.match(/<div[^>]+(?:id="titolo"|data-id="el-1")[^>]*>\s*<h[12][^>]*>([\s\S]*?)<\/h[12]>/i);
+  if (matchTitolo) {
+    titoloTesto = testoPiano(matchTitolo[1]);
+  }
+
+  return { stili: stili.join('\n'), corpo: corpo.trim(), titoloTesto };
 }
 
 function menuHtml() {
@@ -186,12 +189,24 @@ function documento(o) {
     
     + '  <aside class="mag-sidebar-left">\n'
     + '    <div class="mag-feed-col">\n'
-    + '      <h3 class="mag-sidebar-title">Dal Blog</h3>\n'
-    + '      <div class="mag-feed">' + feedSinistra + '</div>\n'
+    + '      <div class="mag-feed-header">\n'
+    + '        <h3 class="mag-sidebar-title">Dal Blog</h3>\n'
+    + '        <div class="mag-feed-arrows">\n'
+    + '          <button type="button" class="mag-feed-arrow" data-feed="blog" data-dir="up" disabled>&#9650;</button>\n'
+    + '          <button type="button" class="mag-feed-arrow" data-feed="blog" data-dir="down">&#9660;</button>\n'
+    + '        </div>\n'
+    + '      </div>\n'
+    + '      <div class="mag-feed" id="feed-blog">' + feedSinistra + '</div>\n'
     + '    </div>\n'
     + '    <div class="mag-feed-col">\n'
-    + '      <h3 class="mag-sidebar-title">Dal Festival</h3>\n'
-    + '      <div class="mag-feed">' + feedDestra + '</div>\n'
+    + '      <div class="mag-feed-header">\n'
+    + '        <h3 class="mag-sidebar-title">Dal Festival</h3>\n'
+    + '        <div class="mag-feed-arrows">\n'
+    + '          <button type="button" class="mag-feed-arrow" data-feed="festival" data-dir="up" disabled>&#9650;</button>\n'
+    + '          <button type="button" class="mag-feed-arrow" data-feed="festival" data-dir="down">&#9660;</button>\n'
+    + '        </div>\n'
+    + '      </div>\n'
+    + '      <div class="mag-feed" id="feed-festival">' + feedDestra + '</div>\n'
     + '    </div>\n'
     + '  </aside>\n'
 
@@ -348,16 +363,19 @@ function htmlCardCompatta(articolo) {
 export function renderArticolo(p) {
   const parti = estraiParti(p.pagina.html);
   const link = p.link;
+  
+  // Usa il titolo dal DB o quello estratto dall'HTML
   const titolo = (link.titolo || parti.titoloTesto || 'Senza titolo').trim();
   const tipo = p.tipo;
   const url = SITE.magazine + '/' + tipo + '/' + p.pagina.slug;
-  const desc = tronca(testoPiano(link.content) || testoPiano(parti.corpo.replace(/<h1[\s\S]*?<\/h1>/i, '')), 155)
-    || ('Un contenuto di ' + SITE.nomeBreve + '.');
+  const desc = tronca(testoPiano(link.content) || testoPiano(parti.corpo), 155) || ('Un contenuto di ' + SITE.nomeBreve + '.');
   const img = assoluto(link.image) || (parti.corpo.match(/<img[^>]+src="(https?:[^"]+)"/i) || [])[1] || SITE.immagineDefault;
   const data = dataIso(link.dataevento);
   const autore = (link.autore || '').trim();
   const editore = { '@type': 'Organization', name: SITE.nome, url: SITE.base };
+  
   if (SITE.logo) editore.logo = { '@type': 'ImageObject', url: SITE.logo };
+  
   let ld;
   if (tipo === 'eventi') {
     ld = { '@context': 'https://schema.org', '@type': 'Event', name: titolo, description: desc, image: [img], url: url,
@@ -369,57 +387,42 @@ export function renderArticolo(p) {
     if (data) ld.datePublished = data;
     if (autore) ld.author = { '@type': 'Person', name: autore };
   }
+  
   const titoloTag = tronca(titolo, 70) + ' | ' + SITE.nomeBreve;
   const { pillsHtml, navHtml, blocksHtml } = generaFooterHtml(link);
   
-  let corpoConPilloleENav = parti.corpo;
-
-  // Se non c'è un hero separato (il contenuto ha già <div id="titolo">),
-  // inietta sulla prima <img> del contenuto l'URL canonico del campo `image`,
-  // così il click apre il lightbox con l'immagine originale e non con la thumbnail.
-  if (parti.haTitolo && link.image) {
-    const fullEsc = esc(assoluto(link.image));
-    let fatto = false;
-    corpoConPilloleENav = corpoConPilloleENav.replace(/<img\b([^>]*)>/i, function (m, attrs) {
-      if (fatto) { return m; }
-      fatto = true;
-      if (/\bdata-full=/.test(attrs)) { return m; }
-      return '<img data-full="' + fullEsc + '"' + attrs + '>';
-    });
-  }
+  let corpoFinale = parti.corpo;
   
-  // Uniamo pillole e barra in un unico blocco HTML
   let topHtml = '';
   if (pillsHtml || navHtml) {
       topHtml = '<div class="mag-top-bar">' + pillsHtml + navHtml + '</div>';
   }
 
   if (topHtml) {
-      // Cerchiamo il blocco della data (il div che contiene un h2)
-      const regexData = /(<div[^>]*data-id="[^"]+"[^>]*>\s*<div[^>]*>\s*<h2[^>]*>[\s\S]*?<\/h2>\s*<\/div>\s*<\/div>)/i;
-      // Fallback: se non c'è la data, cerchiamo il titolo (h1)
-      const regexTitolo = /(<h1[^>]*>[\s\S]*?<\/h1>)/i;
+      // Cerca il blocco della data (el-3) e quello del contenuto (el-5)
+      const regexEl3ToEl5 = /(<div[^>]*data-id="el-3"[^>]*>[\s\S]*?)(?=<div[^>]*data-id="el-5")/i;
+      const regexEl5 = /(<div[^>]*data-id="el-5"[^>]*>)/i;
 
-      if (regexData.test(corpoConPilloleENav)) {
-          // Inserisce pillole + barra subito dopo la data
-          corpoConPilloleENav = corpoConPilloleENav.replace(regexData, `$1\n${topHtml}`);
-      } else if (regexTitolo.test(corpoConPilloleENav)) {
-          // Fallback: se non trova la data, mette tutto dopo il titolo
-          corpoConPilloleENav = corpoConPilloleENav.replace(regexTitolo, `$1\n${topHtml}`);
+      if (regexEl3ToEl5.test(corpoFinale)) {
+          // Inserisce la barra e le pillole esattamente dopo la data e prima del testo
+          corpoFinale = corpoFinale.replace(regexEl3ToEl5, `$1\n${topHtml}\n`);
+      } else if (regexEl5.test(corpoFinale)) {
+          // Se non c'è la data, mette prima del contenuto
+          corpoFinale = corpoFinale.replace(regexEl5, `${topHtml}\n$1`);
       } else {
-          // Ultimo fallback: mette tutto all'inizio
-          corpoConPilloleENav = topHtml + corpoConPilloleENav;
+          // Fallback: in cima
+          corpoFinale = topHtml + corpoFinale;
       }
   }
   
-  // Aggiungi i blocchi del footer alla fine
-  const corpoFinale = corpoConPilloleENav + blocksHtml;
+  // Aggiunge i blocchi del footer (testimonianze, ecc.)
+  corpoFinale = corpoFinale + blocksHtml;
 
+  // Nota: NON passiamo più 'hero', quindi non verrà generato il banner enorme.
   return documento({
     title: titoloTag, description: desc, canonical: url, image: img, published: data, ogType: 'article',
-    stili: parti.stili, corpo: corpoFinale, centra: parti.haTitolo, ld: jsonLd(ld),
-    hero: parti.haTitolo ? null : { titolo: titolo, sottotitolo: ETICHETTE[tipo] || '', image: assoluto(link.image) },
-    feedBlog: p.feedBlog,           // <-- AGGIUNTO
+    stili: parti.stili, corpo: corpoFinale, centra: false, ld: jsonLd(ld),
+    feedBlog: p.feedBlog,
     feedFestival: p.feedFestival,
     feedDiag: p.feedDiag
   });

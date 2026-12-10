@@ -555,3 +555,4 @@ body {
 .bsl-footer-section {
   scroll-margin-top: 90px; 
 }
+.mag-article-wrapper [data-full] { cursor: zoom-in; }
