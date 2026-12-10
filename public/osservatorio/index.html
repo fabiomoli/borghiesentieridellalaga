@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Osservatorio Editoriale dei Monti della Laga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<style>
+.oss-wrap * { box-sizing: border-box; margin: 0; padding: 0; }
+.oss-wrap { font-family: 'Segoe UI', system-ui, sans-serif; max-width: 1200px; margin: 0 auto; padding: 0 16px 48px; color: #333; text-align: left !important; }
+.oss-wrap * { text-align: left !important; }
+.oss-header { background: linear-gradient(135deg, #8d7700 0%, #a8940a 100%) !important; color: #fff !important; border-radius: 14px !important; border-top-right-radius: 0 !important; padding: 0 !important; margin-bottom: 24px !important; display: flex !important; flex-direction: column !important; overflow: visible !important; }
+.oss-header-top { padding: 24px 28px 16px 28px !important; display: flex !important; align-items: center !important; justify-content: space-between !important; flex-wrap: wrap !important; gap: 12px !important; width: 100% !important; box-sizing: border-box !important; }
+.oss-header h1 { font-size: 1.2rem !important; font-weight: 700 !important; line-height: 1.3 !important; }
+.oss-header p { font-size: 0.85rem !important; opacity: 0.88 !important; margin-top: 4px !important; }
+.oss-btn-new { padding: 9px 20px !important; border-radius: 8px !important; border: 2px solid rgba(255,255,255,0.7) !important; background: rgba(255,255,255,0.15) !important; color: #fff !important; font-size: 13px !important; font-weight: 700 !important; cursor: pointer !important; white-space: nowrap !important; font-family: inherit !important; }
+.oss-btn-new:hover { background: rgba(255,255,255,0.28) !important; }
+
+/* ── STILE TAB INFERIORI (Opere, Biblioteche, ecc.) ── */
+.oss-tabs-wrapper { width: 100% !important; margin: 0 !important; display: flex !important; justify-content: center !important; padding-top: 10px !important; }
+.oss-tabs-container { display: flex !important; gap: 4px !important; width: 100% !important; max-width: 650px !important; background: transparent !important; padding: 0 !important; }
+.oss-tipo-btn { flex: 1 !important; padding: 12px 20px !important; border: none !important; background: rgba(255,255,255,0.15) !important; font-size: 14px !important; font-weight: 600 !important; color: rgba(255,255,255,0.9) !important; border-radius: 8px 8px 0 0 !important; cursor: pointer !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important; white-space: nowrap !important; margin: 0 !important; }
+.oss-tipo-btn:hover { background: rgba(255,255,255,0.25) !important; color: #fff !important; }
+.oss-tipo-btn.active { background: #fff !important; color: #8d7700 !important; font-weight: 700 !important; }
+
+/* ── STILE TAB VERDE IN ALTO A DESTRA (CON HAMBURGER) ── */
+.oss-top-nav-wrapper { display: flex !important; justify-content: flex-end !important; margin: 0 !important; padding: 0 !important; margin-bottom: -1px !important; }
+.oss-top-navbar { display: inline-flex !important; align-items: center !important; background: transparent !important; padding: 0 !important; position: relative !important; z-index: 1000 !important; }
+.oss-top-logo { display: none !important; }
+.oss-menu-btn { display: none !important; }
+#oss-menu-toggle { display: none !important; }
+.oss-overlay { display: none !important; }
+.oss-top-green-tab { display: inline-flex !important; gap: 16px !important; background-color: #00838f !important; padding: 10px 20px !important; border-radius: 10px 10px 0 0 !important; align-items: center !important; margin: 0 !important; }
+.oss-top-green-tab a { color: #ffffff !important; text-decoration: none !important; font-size: 13px !important; font-weight: 500 !important; white-space: nowrap !important; padding: 0 !important; background: transparent !important; border: none !important; }
+.oss-top-green-tab a:hover { text-decoration: underline !important; opacity: 0.9 !important; }
+
+/* ── ALTRI STILI ── */
+.oss-filters { background: #fff; border: 1px solid #e0e0e0; border-radius: 10px; padding: 14px 18px; margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+.oss-filter-group { display: flex; flex-direction: column; gap: 4px; flex: 1 1 160px; }
+.oss-filter-label { font-size: 10px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.05em; }
+.oss-filter-sel, .oss-filter-input { border: 1px solid #ddd; border-radius: 6px; padding: 7px 10px; font-size: 13px; font-family: inherit; outline: none; background: #fafafa; }
+.oss-btn-reset { padding: 7px 14px; border-radius: 6px; border: 1px solid #ddd; background: #fff; font-size: 12px; cursor: pointer; color: #888; font-family: inherit; align-self: flex-end; }
+.oss-list { display: flex; flex-direction: column; gap: 10px; }
+.oss-card { position: relative; background: #fff; border: 1px solid #d0d0d0; border-radius: 10px; padding: 14px 18px; display: flex; gap: 14px; align-items: stretch; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.09); overflow: hidden; }
+.oss-card:hover { box-shadow: 0 4px 16px rgba(0,131,143,0.12); border-color: #00838f; }
+.oss-card-img { width: 180px; height: 230px; object-fit: contain; border-radius: 6px; flex-shrink: 0; background: #f5f5f5; }
+.oss-card-img-placeholder { width: 180px; height: 230px; border-radius: 6px; flex-shrink: 0; background: #f0e8cc; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+.oss-card-body { flex: 1; min-width: 0; overflow: hidden; }
+.oss-card-title { font-size: 15px; font-weight: 700; color: #3a2e00; margin-bottom: 2px; }
+.oss-card-autori { font-size: 14px; color: #666; margin-bottom: 6px; font-style: italic; }
+.oss-card-sinossi { font-size: 15px; color: #555; line-height: 1.5; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.oss-card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.oss-tag { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; background: #f0e8cc; color: #7a6200; text-transform: uppercase; }
+.oss-tag-arg { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; background: #dcefdc; color: #2e6b3a; text-transform: uppercase; }
+.oss-card-loc { font-size: 14px; color: #aaa; }
+.oss-count { font-size: 12px; color: #aaa; margin-bottom: 10px; font-weight: 600}
+.oss-empty { text-align: center !important; padding: 40px; color: #aaa; font-size: 14px; }
+.oss-loader { text-align: center !important; padding: 30px; color: #aaa; font-size: 14px; }
+.oss-tipo-btn:hover { background: rgba(0,0,0,0.05) !important; }
+.oss-tipo-btn.active:hover { background: #fff !important; }
+.oss-sort-btn.active { background: #f0e8cc; color: #7a6200; }
+.oss-sort-btn { background: #f0f0f0; color: #888; }
+
+/* Modale */
+.oss-modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 99999; display: flex; align-items: center; justify-content: center; }
+.oss-modal { background: #fff; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); width: min(680px,96vw); max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+.oss-modal-header { padding: 16px 20px 12px; border-bottom: 1px solid #eee; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; background: linear-gradient(135deg,#8d7700,#a8940a); color: #fff; }
+.oss-modal-title { font-size: 16px; font-weight: 700; }
+.oss-modal-close { background: rgba(0,131,143,0.2); border: none; font-size: 24px; cursor: pointer; color: #fff; line-height: 1; padding: 0; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.2s; }
+.oss-modal-close:hover { background: rgba(0, 59, 143, 0.2); }
+.oss-modal-body { flex: 1; overflow-y: auto; padding: 20px 24px; }
+.oss-detail-row { margin-bottom: 12px; }
+.oss-detail-label { font-size: 12px; font-weight: 700; color: #B70; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
+.oss-detail-val { font-size: 15px; color: #333; line-height: 1.5; font-family: Verdana !important;}
+#lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85); justify-content: center; align-items: center; z-index: 999999; cursor: pointer; }
+#lightbox.show { display: flex; }
+#lightbox-img { max-width: 95vw; max-height: 95vh; object-fit: contain; }
+
+@media (min-width: 768px) {
+  .oss-modal-wide { width: min(1050px, 96vw); }
+  .oss-modal-wide .oss-modal-body { display: flex; flex-direction: row; padding: 0; overflow: hidden; }
+  .oss-modal-wide #oss-detail-hero { flex: 0 0 38%; margin: 0 !important; overflow: hidden; background: #f3f1e8; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; padding: 12px !important; box-sizing: border-box !important; gap: 6px; }
+  .oss-modal-wide #oss-detail-hero-img { max-width: 100% !important; max-height: calc(100% - 30px) !important; width: auto !important; height: auto !important; object-fit: contain !important; border-radius: 0 !important; margin: 0 !important; flex-shrink: 0; }
+  .oss-modal-wide .oss-modal-info-col { flex: 1; min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px; }
+}
+
+/* ── MODALE "COS'È L'OSSERVATORIO" ── */.my-modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:99999; align-items:center; justify-content:center; padding:20px; box-sizing:border-box; }
+.my-modal-backdrop.open { display:flex; }
+.my-modal { background:#fff; border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,0.3); width:min(860px,96vw); max-height:90vh; display:flex; flex-direction:column; overflow:hidden; }
+
+/* HEADER NUOVO (stile Leggitutto) */
+.my-modal-header { padding:16px 20px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; background:#f8fcfb; border-bottom:2px solid #e0f2f1; border-radius:12px 12px 0 0; }
+.my-modal-title-wrap { display:flex; align-items:center; gap:10px; flex:1; min-width:0; }
+.my-modal-title { margin:0; font-family:'Josefin Sans Flex', sans-serif; font-size:16px; font-weight:600; color:#006470; text-transform:uppercase; letter-spacing:0.05em; line-height:1.3; }
+.my-modal-close { background:rgba(0,131,143,0.1); border:none; font-size:24px; cursor:pointer; color:#00838f; line-height:1; padding:0; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:background 0.2s; }
+.my-modal-close:hover { background:rgba(0,131,143,0.2); }
+
+/* BODY INVARIATO (identico al tuo originale) */
+.my-modal-body { flex:1; overflow-y:auto; padding:24px 28px; font-family:'Segoe UI',system-ui,sans-serif; font-size:15px; line-height:1.7; color:#333; white-space:pre-wrap; text-align: left; }
+
+
+#oss-btn-toggle-filtri:hover { background: #f9f9f9; border-color: #ccc; }
+@media (max-width: 600px) {
+  #oss-btn-toggle-filtri { width: 100%; justify-content: center; margin-bottom: 10px; }
+}
+
+.oss-media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; margin-top: 10px; }
+.oss-media-item { background: #fdfdfd; border: 1px solid #eaeaea; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+.oss-media-preview { width: 100%; height: 120px; background: #222; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+.oss-media-preview img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; transition: transform 0.2s; }
+.oss-media-preview img:hover { transform: scale(1.05); }
+.oss-media-preview video { width: 100%; height: 100%; object-fit: contain; }
+.oss-media-preview audio { width: 90%; }
+.oss-media-doc-icon { font-size: 36px; color: #aaa; display: flex; flex-direction: column; align-items: center; }
+.oss-media-doc-icon span { font-size: 10px; font-weight: 700; color: #fff; background: #c0392b; padding: 2px 6px; border-radius: 4px; margin-top: 4px; }
+.oss-media-caption { padding: 8px 10px; font-size: 12px; font-weight: 600; color: #444; flex: 1; line-height: 1.4; text-align: center !important; }
+.oss-media-actions { padding: 0 10px 10px; }
+.oss-media-btn { display: block; width: 100%; text-align: center; padding: 6px; background: #00838f; color: #fff; text-decoration: none; border-radius: 4px; font-size: 11px; font-weight: 700; transition: background 0.2s; border: none; cursor: pointer; font-family: inherit; }
+.oss-media-btn:hover { background: #006064; }
+
+/* ── RESPONSIVE MOBILE ── */
+@media (max-width: 768px) { 
+  .oss-card { flex-direction: column; align-items: stretch; height: auto; } 
+  .oss-card-img, .oss-card-img-placeholder { width:100%; height:280px; object-fit:contain; background:#f5f5f5; } 
+  
+  /* Navbar Mobile */
+  .oss-top-nav-wrapper { margin-bottom: 0 !important; }
+  .oss-top-navbar { display: flex !important; width: 100% !important; background-color: #00838f !important; padding: 10px 15px !important; border-radius: 10px 10px 0 0 !important; justify-content: space-between !important; }
+  .oss-top-logo { display: block !important; color: #ffffff !important; font-size: 14px !important; font-weight: 600 !important; }
+  .oss-menu-btn { display: block !important; color: white !important; font-size: 22px !important; cursor: pointer !important; margin: 0 !important; }
+  .oss-top-green-tab { display: none !important; position: absolute !important; top: 100% !important; left: 0 !important; width: 100% !important; background-color: #00838f !important; flex-direction: column !important; padding: 0 !important; border-radius: 0 0 10px 10px !important; box-shadow: 0 4px 12px rgba(0,0,0,0.2) !important; z-index: 9999 !important; }
+  #oss-menu-toggle:checked ~ .oss-top-green-tab { display: flex !important; }
+  .oss-top-green-tab a { padding: 12px 15px !important; border-bottom: 1px solid rgba(255,255,255,0.1) !important; white-space: normal !important; font-size: 14px !important; }
+  .oss-top-green-tab a:last-child { border-bottom: none !important; }
+  .oss-overlay { display: none; position: fixed !important; inset: 0 !important; background: rgba(0,0,0,0.4) !important; z-index: 9998 !important; }
+  #oss-menu-toggle:checked ~ .oss-overlay { display: block !important; }
+
+  /* Fix Taglio Tab Inferiori */
+  .oss-header { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; border-bottom-left-radius: 14px !important; border-bottom-right-radius: 14px !important; overflow: hidden !important; padding: 0 !important; }
+  .oss-header-top { padding: 16px 16px 12px 16px !important; }
+  .oss-tabs-wrapper { width: 100% !important; padding: 0 !important; margin-top: 10px !important; }
+  .oss-tabs-container { display: flex !important; width: 100% !important; max-width: 100% !important; gap: 1px !important; padding: 0 !important; margin: 0 !important; }
+  .oss-tipo-btn { flex: 1 1 0% !important; min-width: 0 !important; box-sizing: border-box !important; padding: 10px 2px !important; font-size: 11px !important; white-space: normal !important; word-break: break-word !important; border-radius: 6px 6px 0 0 !important; background: rgba(255,255,255,0.15) !important; color: rgba(255,255,255,0.9) !important; margin: 0 !important; }
+  .oss-tipo-btn.active { background: #fff !important; color: #8d7700 !important; font-weight: 700 !important; }
+  .my-modal-backdrop {
+    align-items: flex-start !important;
+    padding-top: 90px !important;
+  }
+}
+</style>
+
+<div id="oss-debug-bar" style="position:fixed;top:0;left:0;right:0;z-index:999999;background:#000;color:#0f0;font-family:monospace;font-size:12px;padding:4px 10px; display: none;">
+  &#128021; DEV &mdash; Generato: 10/12/2026, 20:08:39
+</div>
+
+<div class="oss-wrap" id="oss-wrap">
+  <div id="oss-list-view">
+
+    <!-- HEADER GROUP (Navbar verde + Header Oro) -->
+    <div style="margin-bottom: 24px;">
+      
+      <!-- NAVBAR VERDE CON HAMBURGER -->
+      <div class="oss-top-nav-wrapper">
+        <div class="oss-top-navbar">
+          <div class="oss-top-logo">Osservatorio Editoriale</div>
+          <label for="oss-menu-toggle" class="oss-menu-btn">☰&nbsp;</label>
+          
+          <input type="checkbox" id="oss-menu-toggle">
+          
+          <div class="oss-top-green-tab" id="oss-menuOp">
+            <a href="javascript:" onclick="document.getElementById('oss-menu-toggle').checked=false; document.getElementById('oss-modal-bd').classList.add('open')">Cos'è l'Osservatorio Editoriale</a>
+            <a href="javascript:" onclick="document.getElementById('oss-menu-toggle').checked=false; window.open('https://www.borghiesentieridellalaga.it/opere-per-localita/', '_blank')">Opere e biblioteche per località</a>
+            <a href="javascript:" onclick="document.getElementById('oss-menu-toggle').checked=false; window.open('https://www.borghiesentieridellalaga.it/visita-le-biblioteche-dei-monti-della-laga/', '_blank')">Visita le biblioteche dei Monti della Laga</a>
+          </div>
+          
+          <label for="oss-menu-toggle" class="oss-overlay"></label>
+        </div>
+      </div>
+
+      <!-- HEADER ORO -->
+      <div class="oss-header">
+        <div class="oss-header-top">
+          <div>
+            <h1>&#128218; Osservatorio Editoriale dei Monti della Laga</h1>
+            <p>Censimento del patrimonio editoriale, storico e documentale del territorio</p>
+          </div>
+          <a href="javascript:void(0)" id="oss-btn-nuova-segn" onclick="window.creaNuovaSegnalazione()" class="oss-btn-new" style="text-decoration:none; display:inline-flex; align-items:center;">&#43; Nuova segnalazione</a>
+        </div>
+        
+        <div class="oss-tabs-wrapper">
+          <div class="oss-tabs-container" id="oss-tipo-toolbar">
+            <button type="button" class="oss-tipo-btn" data-tipo="opera">&#128218; Opere</button>
+            <button type="button" class="oss-tipo-btn" data-tipo="biblioteca">&#128214; Biblioteche</button>
+            <button type="button" class="oss-tipo-btn" data-tipo="testimonianza">&#127908; Testimonianze</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div id="oss-filtri-box" class="oss-filters" style="display:none; margin-bottom:20px;">
+      <div class="oss-filter-group"><div class="oss-filter-label">Provincia</div><select class="oss-filter-sel" id="oss-f-prov"><option value="">Tutte le province</option></select></div>
+      <div class="oss-filter-group"><div class="oss-filter-label">Comune</div><select class="oss-filter-sel" id="oss-f-com" disabled><option value="">Tutti i comuni</option></select></div>
+      <div class="oss-filter-group"><div class="oss-filter-label">Argomento</div><select class="oss-filter-sel" id="oss-f-arg"><option value="">Tutti gli argomenti</option></select></div>
+      <div class="oss-filter-group" style="flex:2 1 200px"><div class="oss-filter-label">Cerca titolo / autore</div><input class="oss-filter-input" id="oss-f-text" type="text" placeholder="Es. Dante, Laga..." autocomplete="off" name="oss_search_query"></div>
+      
+    <div class="oss-filter-group" id="oss-pwd-filter-group" style="flex:0 1 160px">
+      <div class="oss-filter-label" style="display:flex;align-items:center;gap:4px;">La mia password</div>
+      <div style="position:relative;display:flex;align-items:center;">
+        <input class="oss-filter-input" id="oss-f-pwd" type="text" style="-webkit-text-security:disc;text-security:disc;padding-right:34px;" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" name="oss_pwd_field">
+        <button type="button" id="oss-f-pwd-toggle" onclick="const i=document.getElementById('oss-f-pwd');const nascosta=i.style.webkitTextSecurity==='disc'||i.style.textSecurity==='disc';i.style.webkitTextSecurity=nascosta?'none':'disc';i.style.textSecurity=nascosta?'none':'disc';this.innerHTML=nascosta?'&#128064;':'&#128065;';" style="position:absolute;right:0;top:0;bottom:0;width:40px;background:none;border:none;cursor:pointer;font-size:14px;padding:0;display:flex;align-items:center;justify-content:center;">&#128065;</button>
+      </div>
+    </div>
+      <button class="oss-btn-reset" id="oss-btn-reset">&#10007; Reset</button>
+      <button class="oss-btn-reset" id="oss-btn-refresh" style="color:#1a7a45;border-color:#a8d8b8;">&#128260; Aggiorna lista</button>
+    </div>
+    
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:15px;">
+      <div style="display:flex; align-items:center; gap: 12px; flex-wrap: wrap;">
+        <button type="button" id="oss-btn-toggle-filtri" style="display:inline-flex; align-items:center; gap:8px; padding:8px 16px; background:#fff; border:1px solid #ddd; border-radius:8px; font-size:13px; font-weight:600; color:#555; cursor:pointer; transition:all 0.2s; font-family:inherit;">
+          &#9881; Filtri di ricerca
+        </button>
+        <div class="oss-count" id="oss-count" style="margin-bottom:0; min-width: 150px;"></div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="font-size:11px;color:#999;text-transform:uppercase;letter-spacing:0.04em;">Ordina per:</span>
+        <button type="button" class="oss-sort-btn active" data-sort="titolo" style="font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;border:none;cursor:pointer;font-family:inherit;">Titolo</button>
+        <button type="button" class="oss-sort-btn" data-sort="autore" style="font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;border:none;cursor:pointer;font-family:inherit;">Autore</button>
+        <button type="button" class="oss-sort-btn" data-sort="data" style="font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;border:none;cursor:pointer;font-family:inherit;">Data inserimento</button>
+      </div>
+    </div>
+    
+    <div class="oss-list" id="oss-list"><div class="oss-loader">Caricamento...</div></div>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const _ossCfg = {
+  "supabase": {
+    "url": "https://qzmhvuctgjvvqtybxmzo.supabase.co",
+    "anonKey": "sb_publishable_DDJ4rscV8KgwsdYVGFJ2RQ_z1Y_ta2Y"
+  },
+  "cloudinary": {
+    "cloudName": "diqe1lbox",
+    "uploadPreset": "firelist_upload"
+  }
+};
+const URL_GESTIONE = 'https://magazine.borghiesentieridellalaga.it/osservatorio/gestione';
+function vaiA(url) {
+  // Tentiamo con window.open, che aggira i blocchi sandbox di Webnode
+  window.open(url, '_top');
+  
+  // Fallback: se window.open fallisce, proviamo il classico redirect
+  setTimeout(function() {
+    try {
+      if (window.top) window.top.location.href = url;
+      else window.location.href = url;
+    } catch(e) {
+      window.location.href = url;
+    }
+  }, 100);
+}
+const _sbUrl = _ossCfg.supabase.url;
+const _sbKey = _ossCfg.supabase.anonKey;
+const sb = createClient(_sbUrl, _sbKey, { auth: { persistSession: false } });
+
+const COLL = 'v_segnalazioni_unificate';
+let TIPO_RECORD = sessionStorage.getItem('oss_tipo_record_vis') || 'opera';
+let IMG_REF_COLL = 'segnalazioni_opere'; // La nuova tabella core per le immagini
+if (TIPO_RECORD === 'biblioteca') IMG_REF_COLL = 'segnalazioni_biblioteche';
+else if (TIPO_RECORD === 'testimonianza') IMG_REF_COLL = 'segnalazioni_testimonianze';
+//let IMG_REF_COLL = 'segnalazioni_opere';
+const IMG_COLL = 'immagini';
+const PAGE_SIZE = 4;
+
+let _province = [];
+let _argomenti = [];
+let _pwdHash = null;
+let _gradimentiDati = [];
+try { _gradimentiDati = JSON.parse(localStorage.getItem('oss_gradimenti_dati') || '[]'); } catch(e) { _gradimentiDati = []; }
+
+const ossListEl = document.getElementById('oss-list');
+const ossCount = document.getElementById('oss-count');
+const fProv = document.getElementById('oss-f-prov');
+const fCom = document.getElementById('oss-f-com');
+const fArg = document.getElementById('oss-f-arg');
+const fText = document.getElementById('oss-f-text');
+const btnReset = document.getElementById('oss-btn-reset');
+let _ordinamento = 'titolo';
+
+async function sha256(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+window.creaNuovaSegnalazione = function() {
+  localStorage.removeItem('oss_edit_id');
+  localStorage.setItem('oss_is_admin', 'false');
+  localStorage.setItem('oss_tipo_record', TIPO_RECORD);
+  vaiA(URL_GESTIONE);
+//	window.location.href = URL_GESTIONE;
+};
+
+function aggiornaBtnNuovaSegn() {
+    var btn = document.getElementById('oss-btn-nuova-segn');
+    if (!btn) return;
+    
+    // Se siamo nel tab biblioteche e NON siamo admin, nascondi il bottone
+    if (TIPO_RECORD === 'biblioteca' && !_isAdminSession) {
+        btn.style.display = 'none';
+    } else {
+        btn.style.display = 'inline-flex';
+    }
+}
+// Inizializzazione bottoni tipologia
+document.querySelectorAll('.oss-tipo-btn').forEach(btn => {
+  // Applica la classe active in base alla selezione iniziale
+  if (btn.dataset.tipo === TIPO_RECORD) {
+    btn.classList.add('active');
+  } else {
+    btn.classList.remove('active');
+  }
+  
+  btn.addEventListener('click', () => {
+    // Rimuovi active da tutti
+    document.querySelectorAll('.oss-tipo-btn').forEach(b => b.classList.remove('active'));
+    // Aggiungi active a quello cliccato
+    btn.classList.add('active');
+    
+    TIPO_RECORD = btn.dataset.tipo;
+    sessionStorage.setItem('oss_tipo_record_vis', TIPO_RECORD);
+    if (TIPO_RECORD === 'opera') IMG_REF_COLL = 'segnalazioni_opere';
+    else if (TIPO_RECORD === 'biblioteca') IMG_REF_COLL = 'segnalazioni_biblioteche';
+    else if (TIPO_RECORD === 'testimonianza') IMG_REF_COLL = 'segnalazioni_testimonianze';
+
+    aggiornaBtnNuovaSegn();
+    document.getElementById('oss-f-arg').innerHTML = '<option value="">Tutti gli argomenti</option>';
+    caricaArgomenti();
+    caricaLista(true);
+  });
+});
+
+// Filtri e UI
+document.querySelectorAll('.oss-sort-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    _ordinamento = btn.dataset.sort;
+    document.querySelectorAll('.oss-sort-btn').forEach(b => {
+      const attivo = b === btn;
+      b.classList.toggle('active', attivo);
+    });
+    caricaLista(true);
+  });
+});
+
+let _isAdminSession = false;
+const pwdInput = document.getElementById('oss-f-pwd');
+if (pwdInput) {
+  let _pwdDebounce = null;
+  pwdInput.addEventListener('input', () => {
+    clearTimeout(_pwdDebounce);
+    _pwdDebounce = setTimeout(async () => {
+      const val = pwdInput.value.trim();
+      if (!val) {
+        _pwdHash = null;
+        _isAdminSession = false;
+        sessionStorage.removeItem('oss_saved_pwd'); // Svuota la memoria
+      } else {
+        _pwdHash = await sha256(val);
+        sessionStorage.setItem('oss_saved_pwd', val);
+        sessionStorage.setItem('oss_saved_pwd_hash', _pwdHash); // Salva l'hash per il modulo di Gestione
+        // Verifica se la password inserita è quella dell'admin
+        const { data: isAdmin, error: rpcError } = await sb.rpc('verifica_password_admin', { p_pwd_hash: _pwdHash });
+        if (rpcError) {
+            console.error("ERRORE RPC ADMIN:", rpcError);
+            alert("Errore di connessione al server: " + rpcError.message);
+        }
+        _isAdminSession = !!isAdmin;
+        
+        if (_isAdminSession) {
+          pwdInput.style.borderColor = '#8d7700';
+          pwdInput.style.background = '#fffbe6';
+        } else {
+          pwdInput.style.borderColor = '#ddd';
+          pwdInput.style.background = '#fafafa';
+        }
+      }
+      aggiornaBtnNuovaSegn(); // <-- AGGIUNTO QUI
+      caricaLista(true);
+    }, 500);
+  });
+}
+
+fProv.addEventListener('change', async () => {
+  const prov = fProv.value;
+  if (!prov) { fCom.innerHTML = '<option value="">Tutti i comuni</option>'; fCom.disabled = true; }
+  else {
+    const provObj = _province.find(p => p.nome === prov);
+    const sigla = provObj?.sigla || prov;
+    fCom.disabled = true; fCom.innerHTML = '<option value="">Caricamento...</option>';
+    const { data } = await sb.from('comuni').select('id,nome,provincia_id,provincia').eq('provincia', sigla).order('nome');
+    fCom.innerHTML = '<option value="">Tutti i comuni</option>' + (data||[]).map(c => '<option value="' + c.nome + '">' + c.nome + '</option>').join('');
+    fCom.disabled = false;
+  }
+  caricaLista(true);
+});
+fCom.addEventListener('change', () => caricaLista(true));
+fArg.addEventListener('change', () => caricaLista(true));
+fText.addEventListener('input', debounce(() => caricaLista(true), 300));
+function debounce(fn, ms) { let t; return function() { clearTimeout(t); t = setTimeout(() => fn.apply(this, arguments), ms); }; }
+btnReset.addEventListener('click', () => {
+  fProv.value = ''; fCom.innerHTML = '<option value="">Tutti i comuni</option>'; fCom.disabled = true;
+  fArg.value = ''; fText.value = '';
+  if (pwdInput) { pwdInput.value = ''; _pwdHash = null; }
+  _ordinamento = 'titolo';
+  document.querySelectorAll('.oss-sort-btn').forEach(b => b.classList.toggle('active', b.dataset.sort === 'titolo'));
+  caricaLista(true);
+});
+
+const btnRefresh = document.getElementById('oss-btn-refresh');
+if (btnRefresh) {
+  btnRefresh.addEventListener('click', async () => {
+    btnRefresh.disabled = true; const _testoOrig = btnRefresh.innerHTML; btnRefresh.innerHTML = '&#8987; Aggiornamento...';
+    try { await caricaArgomenti(); await caricaLista(true); } finally { btnRefresh.disabled = false; btnRefresh.innerHTML = _testoOrig; }
+  });
+}
+
+// ── GESTIONE TOGGLE FILTRI (INCOLLA QUI) ──
+var btnToggleFiltri = document.getElementById('oss-btn-toggle-filtri');
+var boxFiltri = document.getElementById('oss-filtri-box');
+
+if (btnToggleFiltri && boxFiltri) {
+    btnToggleFiltri.addEventListener('click', function() {
+        var isHidden = boxFiltri.style.display === 'none';
+        boxFiltri.style.display = isHidden ? 'flex' : 'none'; 
+        
+        // Cambia colore al bottone quando è attivo
+        if (isHidden) {
+            btnToggleFiltri.style.background = '#f0f8f9';
+            btnToggleFiltri.style.borderColor = '#00838f';
+            btnToggleFiltri.style.color = '#00838f';
+        } else {
+            btnToggleFiltri.style.background = '#fff';
+            btnToggleFiltri.style.borderColor = '#ddd';
+            btnToggleFiltri.style.color = '#555';
+        }
+    });
+}
+
+function _chiudiBoxFiltri() {
+    var fBox = document.getElementById('oss-filtri-box');
+    var fBtn = document.getElementById('oss-btn-toggle-filtri');
+    if (fBox && fBox.style.display !== 'none') {
+        fBox.style.display = 'none';
+        fBtn.style.background = '#fff';
+        fBtn.style.borderColor = '#ddd';
+        fBtn.style.color = '#555';
+    }
+}
+// ──────────────────────────────────────────
+async function caricaLocalita() {
+  const { data } = await sb.from('province').select('id,nome,sigla').order('nome');
+  _province = data || [];
+  fProv.innerHTML = '<option value="">Tutte le province</option>' + _province.map(p => '<option value="' + p.nome + '">' + p.nome + '</option>').join('');
+}
+
+async function caricaArgomenti() {
+  const { data } = await sb.from(COLL).select('argomenti').eq('tipo_record', TIPO_RECORD).not('argomenti', 'is', null).limit(200);
+  const set = new Set();
+  (data || []).forEach(r => {
+    const arr = Array.isArray(r.argomenti) ? r.argomenti : (r.argomenti||'').split(',').map(v=>v.trim()).filter(Boolean);
+    arr.forEach(a => a && set.add(a));
+  });
+  _argomenti = [...set].sort();
+  fArg.innerHTML = '<option value="">Tutti gli argomenti</option>' + _argomenti.map(a => '<option value="' + a + '">' + a + '</option>').join('');
+}
+async function getImmagineOpera(id, collection) {
+  // Se viene passata una collezione specifica, usa quella. Altrimenti usa quella globale.
+  const targetColl = collection || IMG_REF_COLL; 
+  const { data } = await sb.from(IMG_COLL).select('*').eq('ref_collection', targetColl).eq('ref_id', id).order('ordine').limit(5);
+  if (!data || !data.length) return null;
+  return data.find(d => d.tipo !== 'pdf') || data[0];
+}
+
+let _paginaCorrente = 1;
+let _docsFiltrati = [];
+let _inCaricamento = false;
+let _fineDati = false;
+
+async function caricaLista(reset) {
+  if (reset) { 
+      _paginaCorrente = 1; 
+      _docsFiltrati = []; 
+      _fineDati = false; 
+      ossListEl.innerHTML = '<div class="oss-loader">Caricamento...</div>'; 
+      
+      // Se i filtri sono aperti, chiudili automaticamente quando si aggiorna la lista
+      var fBox = document.getElementById('oss-filtri-box');
+      var fBtn = document.getElementById('oss-btn-toggle-filtri');
+      if (fBox && fBox.style.display !== 'none' && reset === true) {
+          // Li chiudiamo solo se non stiamo aprendo la pagina per la prima volta
+          // (Lo facciamo tramite un piccolo timeout per non far sembrare l'azione brusca)
+      }
+  }
+  if (_inCaricamento || _fineDati) return;
+  _inCaricamento = true;
+  try {
+    let q = sb.from(COLL).select('*', { count: 'exact' }).eq('tipo_record', TIPO_RECORD);
+
+    const prov = fProv.value, com = fCom.value, arg = fArg.value;
+    const txt = fText.value.trim();
+    
+    if (prov) q = q.eq('provincia', prov);
+    if (com) q = q.eq('comune', com);
+    if (arg) q = q.ilike('argomenti', '%' + arg + '%');
+    if (txt) q = q.or('titolo.ilike.%' + txt + '%,autori.ilike.%' + txt + '%,sinossi.ilike.%' + txt + '%');
+
+    // Se è admin, non filtrare per stato (vede tutto). Altrimenti mostra solo accettate o proprie.
+    if (!_isAdminSession) {
+      if (_pwdHash) {
+        q = q.or('stato.eq.accettata,password.eq.' + _pwdHash);
+      } else {
+        q = q.eq('stato', 'accettata');
+      }
+    }
+
+    if (_ordinamento === 'data') q = q.order('data_segnalazione', { ascending: false });
+    else if (_ordinamento === 'autore') q = q.order('autori', { ascending: true });
+    else q = q.order('titolo', { ascending: true });
+
+    const from = (_paginaCorrente - 1) * PAGE_SIZE;
+    const to = from + PAGE_SIZE - 1;
+    q = q.range(from, to);
+
+    const { data, error, count } = await q;
+    if (error) throw error;
+
+    if (reset) { ossListEl.innerHTML = ''; }
+    const rows = data || [];
+
+    // ─── OTTIMIZZAZIONE: Carica tutte le immagini in un'unica query ───
+    const ids = rows.map(r => r.id);
+    let immaginiMap = {};
+    
+    if (ids.length > 0) {
+      let _cardColl = 'segnalazioni_opere';
+      if (TIPO_RECORD === 'biblioteca') _cardColl = 'segnalazioni_biblioteche';
+      else if (TIPO_RECORD === 'testimonianza') _cardColl = 'segnalazioni_testimonianze';
+      
+      const { data: imgs } = await sb.from(IMG_COLL)
+        .select('*')
+        .eq('ref_collection', _cardColl)
+        .in('ref_id', ids) // Chiede le immagini per tutti i 10 ID insieme
+        .order('ordine');
+        
+      if (imgs) {
+        imgs.forEach(img => {
+          if (!immaginiMap[img.ref_id]) immaginiMap[img.ref_id] = [];
+          immaginiMap[img.ref_id].push(img);
+        });
+      }
+    }
+    // ──────────────────────────────────────────────────────────────────
+
+    rows.forEach(r => {
+      _docsFiltrati.push(r);
+      const _imgs = immaginiMap[r.id] || [];
+      const imgDoc = _imgs.find(d => d.tipo !== 'pdf') || _imgs[0] || null;
+      ossListEl.appendChild(costruisciCard(r, r.id, imgDoc));
+    });
+
+    if (rows.length < PAGE_SIZE) _fineDati = true;
+    else _paginaCorrente++;
+
+    let _count = count ?? _docsFiltrati.length;
+    let _label = 'segnalazion';
+    let _suffisso = _count !== 1 ? 'i' : 'e';
+    if (TIPO_RECORD === 'opera') { _label = 'oper'; _suffisso = _count !== 1 ? 'e' : 'a'; }
+    else if (TIPO_RECORD === 'biblioteca') { _label = 'bibliotech'; _suffisso = _count !== 1 ? 'e' : 'a'; }
+    else if (TIPO_RECORD === 'testimonianza') { _label = 'testimonianz'; _suffisso = _count !== 1 ? 'e' : 'a'; }
+    
+    ossCount.textContent = _count + ' ' + _label + _suffisso + ' trovate';
+
+    if (reset && rows.length === 0) ossListEl.innerHTML = '<div class="oss-empty">📚 Nessuna segnalazione trovata.</div>';
+  } catch(e) {
+    ossListEl.innerHTML = '<div class="oss-empty">Errore caricamento: ' + e.message + '</div>';
+  } finally {
+    _inCaricamento = false;
+    aggiornaSentinellaScroll();
+  }
+}
+async function eliminaSegnalazione(id) {
+  try {
+    const { error } = await sb.rpc('admin_delete_segnalazione', { p_pwd_hash: _pwdHash, p_id: id });
+    if (error) throw error;
+    alert('Segnalazione eliminata con successo.');
+    await caricaLista(true); // Ricarica la lista per farla sparire
+  } catch(e) {
+    alert("Errore durante l'eliminazione: " + e.message);
+    
+  }
+}
+function costruisciCard(s, id, imgDoc) {
+  const card = document.createElement('div');
+  card.className = 'oss-card';
+  
+  // L'immagine ora arriva già pronta tramite il parametro imgDoc
+  let urlFinale = (imgDoc && imgDoc.url) ? imgDoc.url : getTipologiaPlaceholder(s);
+  const figWrap = document.createElement('div');
+  figWrap.style.cssText = 'position:relative;';
+  figWrap.className = 'oss-card-img-figwrap';
+  const img = document.createElement('img'); 
+  img.className = 'oss-card-img'; 
+  img.alt = s.titolo||s.biblio_nome||'';
+  img.onerror = () => { img.onerror = null; img.src = getTipologiaPlaceholder(s); };
+  img.src = urlImmagineDaDoc({ 
+    url: urlFinale, 
+    cropX: imgDoc && imgDoc.cropX, 
+    cropY: imgDoc && imgDoc.cropY, 
+    cropW: imgDoc && imgDoc.cropW, 
+    cropH: imgDoc && imgDoc.cropH 
+  }, 200);
+  figWrap.appendChild(img);
+  card.appendChild(figWrap);
+
+  const body = document.createElement('div');
+  body.className = 'oss-card-body';
+  
+  // Gestione del titolo in base al tipo
+  let mainTitle = s.titolo || s.biblio_nome || s.test_titolo || (s.nome_cognome ? ('Segnalazione di ' + s.nome_cognome) : 'Senza titolo');
+  const title = document.createElement('div'); title.className = 'oss-card-title'; title.textContent = mainTitle; body.appendChild(title);
+  
+  if (s.tipo_record === 'biblioteca') {
+    const sub = document.createElement('div'); sub.className = 'oss-card-autori'; sub.textContent = s.biblio_ente_gestore || 'Biblioteca'; body.appendChild(sub);
+    
+    // Indirizzo
+    if (s.biblio_indirizzo) {
+      const ind = document.createElement('div'); 
+      ind.className = 'oss-card-sinossi'; // Usa la stessa classe delle opere
+      ind.style.fontSize = '13px';       // Ma con un font leggermente più piccolo
+      ind.style.marginBottom = '4px';
+      ind.textContent = '📍 ' + s.biblio_indirizzo + (s.biblio_cap ? ', ' + s.biblio_cap : ''); 
+      body.appendChild(ind);
+    }
+
+    if (s.biblio_orario_apertura) {
+      const orario = document.createElement('div'); 
+      orario.className = 'oss-card-sinossi'; 
+      orario.style.fontSize = '13px';
+      orario.style.marginBottom = '8px'; // Un po' di spazio prima del bottone mappa
+      orario.textContent = '🕒 ' + s.biblio_orario_apertura; 
+      body.appendChild(orario);
+    }
+
+    if (s.biblio_patrimonio_note) { 
+      const sin = document.createElement('div'); 
+      sin.className = 'oss-card-sinossi'; 
+      sin.textContent = s.biblio_patrimonio_note; 
+      body.appendChild(sin); 
+    }
+
+    // Bottone Mappa
+    if (s.biblio_latitudine != null && s.biblio_longitudine != null) {
+      const btnMappa = document.createElement('a');
+      btnMappa.href = 'https://www.google.com/maps/search/?api=1&query=' + s.biblio_latitudine + ',' + s.biblio_longitudine;
+      btnMappa.target = '_blank';
+      btnMappa.style.cssText = 'display:inline-block; margin-top:8px; padding:5px 12px; background:#8d7700; color:#fff; border-radius:6px; text-decoration:none; font-size:11px; font-weight:600;';
+      btnMappa.innerHTML = '📍 Apri in Google Maps';
+      
+      // Ferma la propagazione per non far aprire la modale
+      btnMappa.addEventListener('click', e => e.stopPropagation()); 
+      
+      body.appendChild(btnMappa);
+    }
+  } else if (s.tipo_record === 'testimonianza') {
+    const sub = document.createElement('div'); sub.className = 'oss-card-autori'; sub.textContent = s.test_periodo_storico ? ('Periodo: ' + s.test_periodo_storico) : 'Testimonianza'; body.appendChild(sub);
+    if (s.test_descrizione) { const desc = document.createElement('div'); desc.className = 'oss-card-sinossi'; desc.textContent = s.test_descrizione; body.appendChild(desc); }
+  } else {
+    const autori = document.createElement('div'); autori.className = 'oss-card-autori'; autori.textContent = (s.autori||'')+(s.anno?' ('+s.anno+')':''); body.appendChild(autori);
+    if (s.sinossi) { const sinossi = document.createElement('div'); sinossi.className = 'oss-card-sinossi'; sinossi.textContent = s.sinossi; body.appendChild(sinossi); }
+  }
+
+  const loc = document.createElement('div'); loc.className = 'oss-card-loc';
+  loc.innerHTML = '📍 ' + [s.provincia, s.comune, s.frazione].filter(Boolean).join(' <span style="font-size:1.3em;vertical-align:middle;">▸</span> ');
+  body.appendChild(loc);
+
+  // Gradimento
+  const giaMesso = _gradimentiDati.includes(id);
+  const likeWrap = document.createElement('div');
+  likeWrap.style.cssText = 'display:block;text-align:right !important;margin-top:-1px; margin-bottom: -9px';
+  const likeLabel = document.createElement('span');
+  likeLabel.textContent = giaMesso ? 'Hai espresso il tuo gradimento' : 'Ti piace? Clicca la stellina';
+  likeLabel.style.cssText = 'font-size:10px;color:#aaa;white-space:nowrap;margin-right:6px;';
+  const likeBtn = document.createElement('button');
+  likeBtn.type = 'button';
+  likeBtn.disabled = giaMesso;
+  likeBtn.style.cssText = 'display:inline-flex;align-items:center;gap:4px;border:none;background:none;font-size:13px;font-weight:700;padding:2px 6px;border-radius:12px;vertical-align:middle;' + (giaMesso ? 'color:#c9a400;cursor:default;' : 'color:#999;cursor:pointer;');
+  likeBtn.innerHTML = (giaMesso ? '⭐' : '☆') + ' <span>' + (s.gradimento || 0) + '</span>';
+  if (!giaMesso) {
+    likeBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      likeBtn.disabled = true;
+      const nuovoTot = (s.gradimento || 0) + 1;
+      try {
+        const { error } = await sb.rpc('increment_gradimento', { p_id: id });
+        if (error) throw error;
+        _gradimentiDati.push(id);
+        try { localStorage.setItem('oss_gradimenti_dati', JSON.stringify(_gradimentiDati)); } catch(e2) {}
+        likeBtn.innerHTML = '⭐ <span>' + nuovoTot + '</span>';
+        likeBtn.style.color = '#c9a400'; likeBtn.style.cursor = 'default';
+        likeLabel.textContent = 'Hai espresso il tuo gradimento';
+      } catch(err) {
+        likeBtn.disabled = false;
+      }
+    });
+  }
+  likeWrap.appendChild(likeLabel);
+  likeWrap.appendChild(likeBtn);
+  body.appendChild(likeWrap);
+  
+  // Calcoliamo se la segnalazione appartiene all'utente che ha inserito la password
+  const isMia = (_pwdHash && s.password === _pwdHash);
+  const _statiModificabili = ['incompleta', 'in_attesa', 'in_valutazione', 'da_integrare', 'corretta'];
+
+  // ─── BADGE DELLO STATO (visibile ad Admin e al Proprietario) ───
+  if (_isAdminSession || isMia) {
+    const statoMap = { 
+      'incompleta':{bg:'#e0e0e0',color:'#555',label:'Incompleta'}, 
+      'in_attesa':{bg:'#fff3cd',color:'#856404',label:'In attesa'}, 
+      'in_valutazione':{bg:'#cce5ff',color:'#004085',label:'In valutazione'}, 
+      'da_integrare':{bg:'#ffe5b4',color:'#7d4e00',label:'Da integrare'}, 
+      'corretta':{bg:'#e8d5ff',color:'#4a0080',label:'Corretta'}, 
+      'accettata':{bg:'#d4edda',color:'#155724',label:'Accettata'}, 
+      'rifiutata':{bg:'#f8d7da',color:'#721c24',label:'Rifiutata'} 
+    };
+    const st = statoMap[s.stato] || {bg:'#f0f0f0',color:'#555',label:s.stato||'?'};
+    const badge = document.createElement('span');
+    badge.style.cssText = 'font-size:10px;background:' + st.bg + ';color:' + st.color + ';padding:2px 8px;border-radius:10px;font-weight:700;margin-top:8px;display:inline-block;align-self:flex-start;';
+    badge.textContent = 'Stato: ' + st.label; 
+    body.appendChild(badge);
+  }
+
+  // ─── BOTTONI ADMIN (Modifica / Elimina) ───
+  if (_isAdminSession) {
+    const adminBar = document.createElement('div');
+    adminBar.style.cssText = 'display:flex; gap:8px; margin-top:10px; border-top:1px solid #eee; padding-top:10px;';
+    
+    const btnEdit = document.createElement('button');
+    btnEdit.innerHTML = '✎ Modifica';
+    btnEdit.style.cssText = 'padding:5px 10px; border-radius:6px; border:none; font-size:12px; cursor:pointer; background:#f0e8cc; color:#7a6200; font-weight:600;';
+    btnEdit.addEventListener('click', (e) => {
+      e.stopPropagation();
+      localStorage.setItem('oss_edit_id', id);
+      localStorage.setItem('oss_is_admin', 'true');
+      localStorage.setItem('oss_tipo_record', s.tipo_record); 
+      vaiA(URL_GESTIONE);
+//      window.location.href = URL_GESTIONE; 
+    });
+    adminBar.appendChild(btnEdit);
+
+    const btnDel = document.createElement('button');
+    btnDel.innerHTML = '🗑 Elimina';
+    btnDel.style.cssText = 'padding:5px 10px; border-radius:6px; border:none; font-size:12px; cursor:pointer; background:#fde8e8; color:#c0392b; font-weight:600;';
+    btnDel.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const titolo = s.titolo || s.biblio_nome || s.test_titolo || 'questa segnalazione';
+      if (confirm('Sei sicuro di voler eliminare "' + titolo + '"?')) {
+        eliminaSegnalazione(id);
+      }
+    });
+    adminBar.appendChild(btnDel);
+
+    body.appendChild(adminBar);
+  }
+  
+  // ─── BOTTONI UTENTE PUBBLICO (solo Modifica) ───
+  // Blocchiamo la modifica pubblica se il record è una biblioteca
+  if (!_isAdminSession && s.tipo_record !== 'biblioteca' && isMia && _statiModificabili.includes(s.stato)) {
+    const userBar = document.createElement('div');
+    userBar.style.cssText = 'display:flex; gap:8px; margin-top:10px; border-top:1px solid #eee; padding-top:10px;';
+    
+    const btnEditUser = document.createElement('button');
+    btnEditUser.innerHTML = '✎ Modifica';
+    btnEditUser.style.cssText = 'padding:5px 10px; border-radius:6px; border:none; font-size:12px; cursor:pointer; background:#f0e8cc; color:#7a6200; font-weight:600;';
+    btnEditUser.addEventListener('click', (e) => {
+      e.stopPropagation();
+      localStorage.setItem('oss_edit_id', id);
+      localStorage.setItem('oss_is_admin', 'false');
+      localStorage.setItem('oss_tipo_record', s.tipo_record); 
+      vaiA(URL_GESTIONE);
+//      window.location.href = URL_GESTIONE; 
+//      window.location.href = 'osservatorio-gestione.html'; 
+    });
+    userBar.appendChild(btnEditUser);
+
+    body.appendChild(userBar);
+  }
+  
+  card.appendChild(body);
+  card.addEventListener('click', () => apriDettaglio(s, id));
+  return card;
+}
+
+function aggiornaSentinellaScroll() {
+  let sentinella = document.getElementById('oss-scroll-sentinel');
+  if (_fineDati) { if (sentinella) sentinella.remove(); return; }
+  if (!sentinella) {
+    sentinella = document.createElement('div');
+    sentinella.id = 'oss-scroll-sentinel';
+    sentinella.style.cssText = 'height:1px;';
+    ossListEl.appendChild(sentinella);
+  } else { ossListEl.appendChild(sentinella); }
+  if (!_scrollObserver) {
+    _scrollObserver = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) caricaLista(false);
+    }, { rootMargin: '150px' });
+  }
+  _scrollObserver.observe(sentinella);
+}
+let _scrollObserver = null;
+
+async function apriDettaglio(s, docId) {
+  const backdrop = document.createElement('div'); backdrop.className = 'oss-modal-backdrop';
+
+  let rows = [];
+  if (s.tipo_record === 'biblioteca') {
+    rows = [
+      { label: 'Nome', val: s.biblio_nome },
+      { label: 'Indirizzo', val: [s.biblio_indirizzo, s.biblio_cap].filter(Boolean).join(', ') },
+      { label: 'Referente', val: s.biblio_referente },
+      { label: 'Email Referente', val: s.biblio_referente_email },
+      { label: 'Telefono Referente', val: s.biblio_referente_tel },
+      { label: 'Orario di apertura', val: s.biblio_orario_apertura },
+      { label: 'Giorni di chiusura', val: s.biblio_giorni_chiusura },
+      { label: 'Anno di fondazione', val: s.biblio_anno_fondazione },
+      { label: 'Ente gestore', val: s.biblio_ente_gestore },
+      { label: 'Sito web', val: s.biblio_sito_web ? '<a href="' + s.biblio_sito_web + '" target="_blank" style="color:#8d7700">' + s.biblio_sito_web + '</a>' : null },
+      { label: 'Patrimonio (volumi)', val: s.biblio_patrimonio_volumi },
+      { label: 'Note patrimonio', val: s.biblio_patrimonio_note },
+      { label: 'Servizi', val: [ s.biblio_sala_studio ? 'Sala studio' : null, s.biblio_wifi ? 'Wi-Fi' : null, s.biblio_accesso_disabili ? 'Accesso disabili' : null ].filter(Boolean).join(', ') || null },
+      { label: 'Servizi extra', val: s.biblio_servizi_extra },
+      { label: 'Note', val: s.biblio_note },
+      { label: 'Località', val: [s.provincia, s.comune, s.frazione].filter(Boolean).join(' <span style="font-size:1.3em;">▸</span> ') },
+      { label: 'Mappa', val: (s.biblio_latitudine != null && s.biblio_longitudine != null) ? '<a href="https://www.google.com/maps/search/?api=1&query=' + s.biblio_latitudine + ',' + s.biblio_longitudine + '" target="_blank" style="display:inline-block; padding:8px 16px; background:#8d7700; color:#fff; border-radius:6px; text-decoration:none; font-weight:600; font-size:13px;">&#128205; Apri in Google Maps</a>' : null },
+      { label: 'Telefono Biblioteca', val: s.biblio_telefono },
+      { label: 'Email Biblioteca', val: s.biblio_email }
+    ].filter(r => r.val);
+  } else if (s.tipo_record === 'testimonianza') {
+    rows = [
+      { label: 'Titolo Testimonianza', val: s.test_titolo },
+      { label: 'Periodo storico', val: s.test_periodo_storico },
+      { label: 'Descrizione', val: s.test_descrizione },
+      { label: 'Trascrizione', val: s.test_trascrizione },
+      { label: 'Località', val: [s.provincia, s.comune, s.frazione].filter(Boolean).join(' <span style="font-size:1.3em;">▸</span> ') },
+      { label: 'Segnalato da', val: s.nome_cognome },
+    ].filter(r => r.val);
+  } else {
+    rows = [
+      { label: 'Autore/autori', val: s.autori },
+      { label: 'Biografia autore', val: s.biografia_autore },
+      { label: 'Anno', val: s.anno },
+      { label: 'Casa editrice', val: s.casa_editrice },
+      { label: 'ISBN', val: s.isbn },
+      { label: 'Lingua', val: s.lingua },
+      { label: 'Tipologia', val: Array.isArray(s.tipologia) ? s.tipologia.join(', ') : (s.tipologia||'').replace(/,/g,', ') },
+      { label: 'Regioni', val: Array.isArray(s.regioni) ? s.regioni.join(', ') : (s.regioni||'').replace(/,/g,', ') },
+      { label: 'Località', val: [s.provincia, s.comune, s.frazione].filter(Boolean).join(' <span style="font-size:1.3em;">▸</span> ') },
+      { label: 'Aree territoriali', val: Array.isArray(s.aree_territoriali) ? s.aree_territoriali.join(', ') : (s.aree_territoriali||'').replace(/,/g,', ') },
+      { label: 'Sinossi', val: s.sinossi },
+      { label: 'Argomenti', val: Array.isArray(s.argomenti) ? s.argomenti.join(', ') : (s.argomenti||'').replace(/,/g,', ') },
+      { label: 'Reperibilità', val: s.reperibilita },
+      { label: 'Formato digitale', val: s.formato_digitale },
+      { label: 'Link Amazon', val: s.link_amazon ? '<a href="' + s.link_amazon + '" target="_blank" style="color:#8d7700">' + s.link_amazon + '</a>' : null },
+      { label: 'Altro link', val: s.link_altro ? '<a href="' + s.link_altro + '" target="_blank" style="color:#8d7700">' + s.link_altro + '</a>' : null },
+      { label: 'Documento', val: s.link_documento ? '<a href="' + s.link_documento + '" target="_blank" style="color:#8d7700;font-weight:600">&#128196; Scarica documento</a>' : null },
+      { label: 'Sito web', val: s.sito_web ? '<a href="' + s.sito_web + '" target="_blank" style="color:#8d7700">' + s.sito_web + '</a>' : null },
+      { label: 'Facebook', val: s.facebook ? '<a href="' + s.facebook + '" target="_blank" style="color:#8d7700">' + s.facebook + '</a>' : null },
+      { label: 'Instagram', val: s.instagram ? '<a href="' + s.instagram + '" target="_blank" style="color:#8d7700">' + s.instagram + '</a>' : null },
+      { label: 'Segnalato da', val: s.nome_cognome },
+    ].filter(r => r.val);
+  }
+  
+  let correlate = [];
+  if (s.tipo_record === 'biblioteca') {
+    correlate = await getOpereInBiblioteca(docId); // Cerca le opere della biblioteca
+  } else {
+    correlate = await calcolaOpereCorrelate(s, docId); // Logica normale per Opere/Testimonianze
+  }
+
+    const _mediaHtml = s.tipo_record === 'testimonianza' ? '<div id="oss-media-section" style="margin-top:20px;padding-top:16px;border-top:1px solid #eee;display:none;"><div class="oss-detail-label" style="margin-bottom:10px;">📎 Media e Documenti allegati</div><div class="oss-media-grid" id="oss-media-grid"></div></div>' : '';
+  backdrop.innerHTML = '<div class="oss-modal oss-modal-wide"><div class="oss-modal-header"><div class="oss-modal-title">'+
+	'<span style="display:inline-flex;flex-shrink:0;margin-right:8px;vertical-align:middle;width:30px;height:30px;max-width:30px;max-height:30px;">' + getTipologiaIconSvg(s) + '</span>' + (s.titolo || s.biblio_nome || s.test_titolo || '') +
+  '</div><button class="oss-modal-close">&times;</button></div><div class="oss-modal-body"><div id="oss-detail-hero" style="margin-bottom:16px;display:none;position:relative;"><img id="oss-detail-hero-img"  title="Clicca per ingrandire"  style="cursor:pointer;max-width:100%;max-height:200px;object-fit:contain;border-radius:8px;display:block;margin:0 auto;" alt=""><div id="oss-detail-hero-caption" class="oss-card-loc">&#128269; Clicca sulla copertina per vederla a grandezza naturale</div></div><div class="oss-modal-info-col">' + rows.map(r => '<div class="oss-detail-row"><div class="oss-detail-label">' + r.label + '</div><div class="oss-detail-val">' + r.val + '</div></div>').join('') + _mediaHtml + (correlate.length ? '<div style="margin-top:20px;padding-top:16px;border-top:1px solid #eee;"><div class="oss-detail-label" style="margin-bottom:10px;">' + (s.tipo_record === 'biblioteca' ? '📚 Opere presenti in questa biblioteca' : '📚 Potrebbero interessarti anche') + '</div><div id="oss-correlate-list" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap:10px;"></div></div>' : '') + '</div></div></div>';
+  (async () => {
+    try {
+      let _heroColl = 'segnalazioni_opere';
+      if (s.tipo_record === 'biblioteca') _heroColl = 'segnalazioni_biblioteche';
+      else if (s.tipo_record === 'testimonianza') _heroColl = 'segnalazioni_testimonianze';
+      
+      const imgDoc = await getImmagineOpera(docId, _heroColl);
+      
+      // FIX: Per le testimonianze, l'immagine hero deve essere SOLO un'immagine (non audio/video/pdf)
+      let _isValidHero = true;
+      if (s.tipo_record === 'testimonianza' && imgDoc && imgDoc.tipo !== 'image') {
+          _isValidHero = false;
+      }
+
+      if (_isValidHero) {
+          let urlFinale = (imgDoc && imgDoc.url) ? imgDoc.url : getTipologiaPlaceholder(s);
+          const heroEl = backdrop.querySelector('#oss-detail-hero');
+          const heroImg = backdrop.querySelector('#oss-detail-hero-img');
+          heroImg.onerror = () => { heroImg.onerror = null; heroImg.src = getTipologiaPlaceholder(s); };
+          heroImg.dataset.full = urlFinale;
+          const _larghezzaHero = Math.min(800, Math.ceil(window.innerWidth * 0.85 * (window.devicePixelRatio || 1)));
+          heroImg.src = urlImmagineDaDoc({ url: urlFinale, cropX: imgDoc && imgDoc.cropX, cropY: imgDoc && imgDoc.cropY, cropW: imgDoc && imgDoc.cropW, cropH: imgDoc && imgDoc.cropH }, _larghezzaHero);
+          heroEl.style.display = 'block';
+      }
+    } catch(e){}
+  })();
+  document.body.appendChild(backdrop);
+
+  // ─── CARICAMENTO MEDIA TESTIMONIANZE ───
+  if (s.tipo_record === 'testimonianza') {
+    sb.from(IMG_COLL)
+      .select('*')
+      .eq('ref_collection', 'segnalazioni_testimonianze')
+      .eq('ref_id', docId)
+      .order('ordine')
+      .then(({ data: mediaFiles }) => {
+        if (mediaFiles && mediaFiles.length > 0) {
+          const mediaSec = backdrop.querySelector('#oss-media-section');
+          const grid = backdrop.querySelector('#oss-media-grid');
+          if (mediaSec) mediaSec.style.display = 'block';
+          
+          mediaFiles.forEach(m => {
+            const item = document.createElement('div');
+            item.className = 'oss-media-item';
+            
+            const previewWrap = document.createElement('div');
+            previewWrap.className = 'oss-media-preview';
+            
+            // 1. Anteprima
+            if (m.tipo === 'image') {
+              const img = document.createElement('img');
+              img.src = m.url;
+              img.title = 'Clicca per ingrandire';
+              img.onclick = function() { window.open(m.url, '_blank'); };
+              previewWrap.appendChild(img);
+            } else if (m.tipo === 'video') {
+              const video = document.createElement('video');
+              video.src = m.url;
+              video.controls = true;
+              video.preload = 'metadata';
+              previewWrap.appendChild(video);
+            } else if (m.tipo === 'audio') {
+              const audio = document.createElement('audio');
+              audio.src = m.url;
+              audio.controls = true;
+              audio.preload = 'metadata';
+              previewWrap.appendChild(audio);
+            } else {
+              const docIcon = document.createElement('div');
+              docIcon.className = 'oss-media-doc-icon';
+              const ext = m.tipo === 'pdf' ? 'PDF' : 'DOC';
+              docIcon.innerHTML = '&#128196;<span>' + ext + '</span>'; // Usa entità HTML per l'icona
+              previewWrap.appendChild(docIcon);
+            }
+            
+            // 2. Didascalia
+            const caption = document.createElement('div');
+            caption.className = 'oss-media-caption';
+            caption.textContent = m.didascalia || 'File allegato';
+            
+            // 3. Azione
+            const actions = document.createElement('div');
+            actions.className = 'oss-media-actions';
+            const link = document.createElement('a');
+            link.href = m.url;
+            link.target = '_blank';
+            link.className = 'oss-media-btn';
+            
+            if (m.tipo === 'image') link.textContent = 'Ingrandisci';
+            else if (m.tipo === 'pdf' || m.tipo === 'documento') link.textContent = 'Apri Documento';
+            else link.textContent = 'Scarica File';
+            
+            actions.appendChild(link);
+            
+            item.appendChild(previewWrap);
+            item.appendChild(caption);
+            item.appendChild(actions);
+            grid.appendChild(item);
+          });
+        }
+      });
+  }
+
+  if (correlate.length) {
+    const listEl = backdrop.querySelector('#oss-correlate-list');
+    correlate.forEach(c => {
+      const item = document.createElement('div');
+      item.style.cssText = 'width:100%;border:1px solid #eee;border-radius:8px;overflow:hidden;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.06);transition:box-shadow 0.15s;';
+      item.onmouseenter = () => { item.style.boxShadow = '0 4px 12px rgba(141,119,0,0.18)'; };
+      item.onmouseleave = () => { item.style.boxShadow = '0 1px 4px rgba(0,0,0,0.06)'; };
+      const thumb = document.createElement('div');
+      thumb.style.cssText = 'width:100%;height:172px;background:#f0e8cc;display:flex;align-items:center;justify-content:center;font-size:26px;';
+      thumb.textContent = '📚';
+      item.appendChild(thumb);
+      const info = document.createElement('div');
+      info.style.cssText = 'padding:8px 10px;';
+      const isMobile = window.innerWidth <= 768;
+      
+      const titDiv = document.createElement('div'); 
+      titDiv.style.cssText = 'font-weight:700; font-size:' + (isMobile ? '15px' : '13px') + '; color:#3a2e00; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;font-family:Nunito'; 
+      titDiv.textContent = c.data.titolo || c.data.biblio_nome || c.data.test_titolo || 'Senza titolo';
+      
+      const autDiv = document.createElement('div'); 
+      autDiv.style.cssText = 'font-size:' + (isMobile ? '14px' : '12px') + '; color:#888; margin-top:4px;'; 
+      
+      let _sottotitoloCorrelato = c.data.autori || '';
+      if (c.data.tipo_record === 'biblioteca') {
+        _sottotitoloCorrelato = c.data.biblio_ente_gestore || 'Biblioteca';
+      } else if (c.data.tipo_record === 'testimonianza') {
+        _sottotitoloCorrelato = c.data.test_periodo_storico ? ('Periodo: ' + c.data.test_periodo_storico) : 'Testimonianza';
+      }
+      autDiv.textContent = _sottotitoloCorrelato;      info.appendChild(titDiv); info.appendChild(autDiv);
+      item.appendChild(info);
+      item.addEventListener('click', async () => { backdrop.remove(); apriDettaglio(c.data, c.id); });
+      listEl.appendChild(item);
+      
+      (async () => {
+        try {
+          // Determina il tipo di record del correlato per caricare l'immagine giusta
+          let targetColl = 'segnalazioni_opere';
+          if (c.data.tipo_record === 'biblioteca') targetColl = 'segnalazioni_biblioteche';
+          else if (c.data.tipo_record === 'testimonianza') targetColl = 'segnalazioni_testimonianze';
+
+          const imgDoc = await getImmagineOpera(c.id, targetColl);
+          const urlF = (imgDoc && imgDoc.url) ? imgDoc.url : getTipologiaPlaceholder(c.data);
+          thumb.innerHTML = ''; const img = document.createElement('img'); img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+          img.onerror = () => { img.onerror = null; img.src = getTipologiaPlaceholder(c.data); };
+          img.src = urlImmagineDaDoc({ url: urlF, cropX: imgDoc && imgDoc.cropX, cropY: imgDoc && imgDoc.cropY, cropW: imgDoc && imgDoc.cropW, cropH: imgDoc && imgDoc.cropH }, 600);
+          thumb.appendChild(img);
+        } catch(e) {}
+      })();
+    });
+  }
+  
+  const lightboxwrapper = document.createElement('div');
+  lightboxwrapper.innerHTML = '<div id="lightbox"><img id="lightbox-img" alt=""></div>';
+  document.body.appendChild(lightboxwrapper);
+  const heroImgEl = backdrop.querySelector("#oss-detail-hero-img");
+  if (heroImgEl) {
+    heroImgEl.addEventListener("click", () => {
+      const lbImg = document.getElementById("lightbox-img");
+      if (lbImg) lbImg.src = heroImgEl.dataset.full || heroImgEl.src;
+      const lb = document.getElementById("lightbox");
+      if (lb) lb.classList.add("show");
+    });
+  }
+  const lb = document.getElementById("lightbox");
+  if (lb) {
+    lb.addEventListener("click", () => { lb.classList.remove("show"); });
+  }
+  backdrop.querySelector('.oss-modal-close').addEventListener('click', () => backdrop.remove());
+  backdrop.addEventListener('click', e => { if (e.target === backdrop) backdrop.remove(); });
+}
+async function getOpereInBiblioteca(biblioId) {
+  // Cerca tutte le opere accettate che contengono questo ID nel campo biblioteche_osservatorio
+  const { data, error } = await sb.from(COLL)
+    .select('*')
+    .eq('tipo_record', 'opera')
+    .eq('stato', 'accettata')
+    .like('biblioteche_osservatorio', '%' + biblioId + '%');
+    
+  if (error || !data) return [];
+  
+  // Filtro di sicurezza: siccome usiamo 'like', controlliamo che l'ID sia esatto (separato da ;)
+  const filtrate = data.filter(opera => {
+    if (!opera.biblioteche_osservatorio) return false;
+    const ids = opera.biblioteche_osservatorio.split(';').map(id => id.trim());
+    return ids.includes(biblioId);
+  });
+
+  // Restituiamo i dati nel formato che si aspetta la modale
+  return filtrate.map(opera => ({ id: opera.id, data: opera }));
+}
+async function calcolaOpereCorrelate(s, docId) {
+  const autoriArr   = _splitAutori(s.autori);
+  const argArr      = Array.isArray(s.argomenti)  ? s.argomenti  : (s.argomenti||'').split(',').map(v=>v.trim()).filter(Boolean);
+  const tipArr      = Array.isArray(s.tipologia)  ? s.tipologia  : (s.tipologia||'').split(',').map(v=>v.trim()).filter(Boolean);
+  const comuniArr   = (s.comune||'').split(',').map(v=>v.trim()).filter(Boolean);
+  const frazioniArr = (s.frazione||'').split(',').map(v=>v.trim()).filter(Boolean);
+  const provArr     = (s.provincia||'').split(',').map(v=>v.trim()).filter(Boolean);
+
+  if (!autoriArr.length && !argArr.length && !tipArr.length && !comuniArr.length && !frazioniArr.length && !provArr.length) return [];
+
+  const { data } = await sb.from(COLL).select('*').eq('tipo_record', TIPO_RECORD).eq('stato', 'accettata').neq('id', docId).limit(300);
+  const candidates = data || [];
+
+  const PESO_AUTORE = 2, PESO_LOCALITA_COMUNE = 2.5, PESO_LOCALITA_FRAZIONE = 2.5, PESO_LOCALITA_PROVINCIA = 0.5, PESO_ARGOMENTI = 1, PESO_TIPOLOGIA = 1, PESO_LINGUA = 1;
+  const numAutoriVista = autoriArr.length || 1, numArgomentiVista = argArr.length || 1, numTipologieVista = tipArr.length || 1, numComuniVista = comuniArr.length || 1, numFrazioniVista = frazioniArr.length || 1, numProvinciaVista = provArr.length || 1;
+
+  const candidati = candidates.map(o => {
+    let punteggio = 0;
+    const oAutoriArr = _splitAutori(o.autori);
+    const numAutoriCandidata = oAutoriArr.length || 1;
+    if (autoriArr.some(a => oAutoriArr.includes(a))) punteggio += PESO_AUTORE / Math.max(numAutoriVista, numAutoriCandidata);
+    const oProvArr = (o.provincia||'').split(',').map(v=>v.trim()).filter(Boolean);
+    const numProvCand = oProvArr.length || 1;
+    oProvArr.forEach(p => { if (provArr.includes(p)) punteggio += PESO_LOCALITA_PROVINCIA / Math.max(numProvinciaVista, numProvCand); });
+    const oComuniArr = (o.comune||'').split(',').map(v=>v.trim()).filter(Boolean);
+    const numComuniCandidata = oComuniArr.length || 1;
+    oComuniArr.forEach(c => { if (comuniArr.includes(c)) punteggio += PESO_LOCALITA_COMUNE / Math.max(numComuniVista, numComuniCandidata); });
+    const oFrazioniArr = (o.frazione||'').split(',').map(v=>v.trim()).filter(Boolean);
+    const numFrazioniCandidata = oFrazioniArr.length || 1;
+    oFrazioniArr.forEach(f => { if (frazioniArr.includes(f)) punteggio += PESO_LOCALITA_FRAZIONE / Math.max(numFrazioniVista, numFrazioniCandidata); });
+    const oArg = Array.isArray(o.argomenti) ? o.argomenti : (o.argomenti||'').split(',').map(v=>v.trim()).filter(Boolean);
+    const numArgomentiCandidata = oArg.length || 1;
+    oArg.forEach(a => { if (argArr.includes(a)) punteggio += PESO_ARGOMENTI / Math.max(numArgomentiVista, numArgomentiCandidata); });
+    const oTip = Array.isArray(o.tipologia) ? o.tipologia : (o.tipologia||'').split(',').map(v=>v.trim()).filter(Boolean);
+    const numTipologieCandidata = oTip.length || 1;
+    oTip.forEach(t => { if (tipArr.includes(t)) punteggio += PESO_TIPOLOGIA / Math.max(numTipologieVista, numTipologieCandidata); });
+    if (s.lingua && o.lingua && s.lingua === o.lingua) punteggio += PESO_LINGUA;
+    return { id: o.id, data: o, punteggio };
+  });
+
+  candidati.sort((a, b) => b.punteggio - a.punteggio);
+  return candidati.slice(0, 4);
+}
+
+function _splitAutori(str) { return (str || '').split(',').map(a => a.trim().toLowerCase().split(/\s+/).sort().join(' ')).filter(Boolean); }
+
+function getTipologiaPlaceholder(s) {
+  const arr = Array.isArray(s.tipologia) ? s.tipologia : (s.tipologia||'').split(',').map(v=>v.trim()).filter(Boolean);
+  for (const t of arr) { if (TIPOLOGIA_PLACEHOLDER[t]) return TIPOLOGIA_PLACEHOLDER[t]; }
+  return TIPOLOGIA_PLACEHOLDER['__altro__'];
+}
+function getTipologiaIconSvg(s) {
+  const arr = Array.isArray(s.tipologia) ? s.tipologia : (s.tipologia||'').split(',').map(v=>v.trim()).filter(Boolean);
+  for (const t of arr) { if (TIPOLOGIA_ICON_SVG[t]) return TIPOLOGIA_ICON_SVG[t]; }
+  return TIPOLOGIA_ICON_SVG['__altro__'];
+}
+function ottimizzaImmagine(url, larghezza) {
+  if (!url) return url;
+  if (url.indexOf('res.cloudinary.com') !== -1 && url.indexOf('/upload/') !== -1) {
+    var parts = url.split('/upload/');
+    var before = parts[0] + '/upload/';
+    var after = parts[1] || '';
+    var segments = after.split('/');
+    var first = segments[0] || '';
+    var isVersion = first.length > 1 && first.charAt(0) === 'v' && !isNaN(Number(first.substring(1)));
+    var isFilename = first.indexOf('.') !== -1;
+    var hasCrop = first.indexOf('c_crop') !== -1;
+    var transformBlock = hasCrop ? first + ',q_auto,f_auto' : 'w_' + larghezza + ',q_auto,f_auto';
+    if (isVersion || isFilename) return before + transformBlock + '/' + after;
+    else return before + transformBlock + '/' + segments.slice(1).join('/');
+  }
+  return 'https://wsrv.nl/?url=' + encodeURIComponent(url) + '&w=' + larghezza + '&output=webp&q=80&default=' + encodeURIComponent(url);
+}
+function applicaCropCloudinary(url, crop) {
+  if (!url || !crop) return url;
+  if (!url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url;
+  const x = crop.x, y = crop.y, w = crop.w, h = crop.h;
+  if (w == null || h == null || w <= 0 || h <= 0) return url;
+  const t = 'c_crop,x_' + Math.round(x) + ',y_' + Math.round(y) + ',w_' + Math.round(w) + ',h_' + Math.round(h);
+  return url.replace('/upload/', '/upload/' + t + '/');
+}
+function urlImmagineDaDoc(imgDoc, larghezza) {
+  const crop = (imgDoc && imgDoc.cropW && imgDoc.cropH) ? { x: imgDoc.cropX || 0, y: imgDoc.cropY || 0, w: imgDoc.cropW, h: imgDoc.cropH } : null;
+  const urlCroppata = applicaCropCloudinary(imgDoc.url, crop);
+  return ottimizzaImmagine(urlCroppata, larghezza);
+}
+
+const TIPOLOGIA_PLACEHOLDER = {
+  'Saggistica / Tradizioni popolari / Memorie': 'https://res.cloudinary.com/diqe1lbox/image/upload/v1785482940/saggistica-tradizioni-popolari-memorie_d0ybfe.jpg',
+  'Romanzo': 'https://res.cloudinary.com/diqe1lbox/image/upload/v1785482939/romanzo_vqjdpa.jpg',
+  'Guida escursionistica / turistica': 'https://res.cloudinary.com/diqe1lbox/image/upload/v1785482938/guida-escursionistica-turistica_sqghcu.jpg',
+  'Ricerca scientifica': 'https://res.cloudinary.com/diqe1lbox/image/upload/v1785482939/ricerca-scientifica_dnjbxa.jpg',
+  'Tesi di laurea': 'https://res.cloudinary.com/diqe1lbox/image/upload/v1785482940/tesi-di-laurea_u15zig.jpg',
+  'Raccolta fotografica': 'https://res.cloudinary.com/diqe1lbox/image/upload/v1785482939/raccolta-fotografica_jp3abc.jpg',
+  'Poesia': 'https://res.cloudinary.com/diqe1lbox/image/upload/v1785482939/poesia_j4a6x0.jpg',
+  'Pubblicazione periodica': 'https://res.cloudinary.com/diqe1lbox/image/upload/v1785482939/pubblicazione-periodica_jvgp7d.jpg',
+  'Opuscolo': 'https://res.cloudinary.com/diqe1lbox/image/upload/v1785482938/opuscolo_f1iyax.jpg',
+  'Dattiloscritto': 'https://res.cloudinary.com/diqe1lbox/image/upload/v1785482942/dattiloscritto_dvx00z.jpg',
+  'Manoscritto': 'https://res.cloudinary.com/diqe1lbox/image/upload/v1785482938/manoscritto_wlcdff.jpg',
+  'Documento storico': 'https://res.cloudinary.com/diqe1lbox/image/upload/v1785482942/documento-storico_ws4bja.jpg',
+  'Carta o mappa storica': 'https://res.cloudinary.com/diqe1lbox/image/upload/v1785482941/carta-o-mappa-storica_ohwapl.jpg',
+  'Manifesto': 'https://res.cloudinary.com/diqe1lbox/image/upload/v1785482938/manifesto_ahsgb8.jpg',
+  'Carta Escursionistica': 'https://res.cloudinary.com/diqe1lbox/image/upload/v1785482941/carta-escursionistica_egeumg.jpg',
+  'Archivio privato / Raccolta documentale': 'https://res.cloudinary.com/diqe1lbox/image/upload/v1785482941/archivio-privato-raccolta-documentale_fusze5.jpg',
+  '__altro__': 'https://res.cloudinary.com/diqe1lbox/image/upload/v1785482941/altro_xoj7lw.jpg'
+};
+
+const TIPOLOGIA_ICON_SVG = {
+  'Saggistica / Tradizioni popolari / Memorie': '<svg width="30" height="30" viewBox="0 0 24 24"><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="#c8956a" stroke="#fff" stroke-width="1.3"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20v5H6.5A2.5 2.5 0 0 1 4 19.5z" fill="#fff"/></svg>',
+  'Romanzo': '<svg width="30" height="30" viewBox="0 0 24 24"><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="#e85d5d" stroke="#fff" stroke-width="1.3"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20v5H6.5A2.5 2.5 0 0 1 4 19.5z" fill="#fff"/></svg>',
+  'testimonianza': '<svg width="30" height="30" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3" fill="#4a90e2" stroke="#fff" stroke-width="1.3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="19" x2="12" y2="22" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  '__altro__': '<svg width="30" height="30" viewBox="0 0 24 24"><rect x="3" y="16" width="18" height="3" rx="0.6" fill="#7a8a99" stroke="#fff" stroke-width="1"/><rect x="4" y="10" width="6" height="6.3" rx="0.5" fill="#c8956a" stroke="#fff" stroke-width="1"/><rect x="10.5" y="8.5" width="5.5" height="7.8" rx="0.5" fill="#5a9bb0" stroke="#fff" stroke-width="1"/></svg>'
+};
+
+await caricaLocalita();
+await caricaArgomenti();
+aggiornaBtnNuovaSegn(); // <-- AGGIUNTO QUI
+
+// Se c'è una password salvata, la rimette nel campo e ricarica la lista
+const savedPwd = sessionStorage.getItem('oss_saved_pwd');
+if (savedPwd && pwdInput) {
+  pwdInput.value = savedPwd;
+  pwdInput.dispatchEvent(new Event('input')); // Simula la digitazione per far partire il caricamento
+} else {
+  await caricaLista(true);
+}
+
+</script>
+
+<!-- MODALE "COS'È L'OSSERVATORIO" (inclusa nell'HTML generato) -->
+<div class="my-modal-backdrop" id="oss-modal-bd" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="my-modal">
+    <div class="my-modal-header">
+      <div class="my-modal-title">📚 L'Osservatorio Editoriale</div>
+      <button class="my-modal-close" onclick="document.getElementById('oss-modal-bd').classList.remove('open')">×</button>
+    </div>
+    <div class="my-modal-body">
+<b>OSSERVATORIO EDITORIALE DEI MONTI DELLA LAGA E DELLE AREE LIMITROFE</b>
+
+Progetto permanente di censimento, catalogazione e valorizzazione del patrimonio editoriale, storico e documentale
+
+<b>Presentazione</b>
+
+Negli ultimi decenni il patrimonio editoriale dedicato ai Monti della Laga e alle aree limitrofe si è progressivamente arricchito grazie al lavoro di autori, ricercatori, associazioni, enti e comunità locali. Tuttavia, tali pubblicazioni risultano oggi frammentate e difficilmente reperibili all'interno di un unico sistema di consultazione. L'Osservatorio nasce quindi con l'obiettivo di raccogliere e mettere in rete questo patrimonio culturale.
+
+L'Osservatorio Editoriale dei Monti della Laga e delle Aree Limitrofe è un progetto culturale promosso da Borghi e Sentieri della Laga ODV con l'obiettivo di censire, catalogare, conservare e valorizzare il patrimonio editoriale dedicato ai Monti della Laga e ai territori appenninici storicamente e culturalmente connessi, tra cui l'Appennino Acquasantano, i Monti Gemelli, l'Alto Aterno e altri comprensori limitrofi.
+
+Il progetto si inserisce nel percorso culturale e territoriale avviato da Borghi e Sentieri della Laga ODV, insieme alla rete territoriale delle comunità, attraverso le varie edizioni del Festival Culturale dei Borghi Rurali della Laga, iniziativa nata per valorizzare i paesi, le comunità, le tradizioni, i paesaggi e il patrimonio storico, culturale e ambientale di questi territori.
+
+L'Osservatorio realizza e aggiorna un archivio digitale permanente, consultabile attraverso il sito web dell'Associazione, raccogliendo libri, guide escursionistiche e turistiche, saggi, ricerche, tesi di laurea, pubblicazioni fotografiche, opere narrative, raccolte di memorie, atti di convegni, periodici e ogni altra pubblicazione che contribuisca a documentare il patrimonio storico, culturale, ambientale, antropologico e identitario dei Monti della Laga e delle aree limitrofe.
+
+Il progetto intende favorire la conoscenza e la diffusione delle pubblicazioni esistenti, promuovere lo scambio culturale tra comunità, autori, editori, associazioni, biblioteche ed enti locali e contribuire, ove possibile, all'arricchimento delle biblioteche del territorio attraverso la raccolta e l'acquisizione di copie delle opere censite.
+
+L'Osservatorio promuove inoltre la conservazione della memoria editoriale del territorio, sostiene la ricerca storica e scientifica e mette a disposizione uno strumento di consultazione rivolto a cittadini, studiosi, ricercatori, amministrazioni, scuole e a tutti coloro che desiderano approfondire la conoscenza dell'Appennino centrale.
+
+Si tratta di un progetto aperto e in costante aggiornamento che crescerà grazie al contributo di autori, editori, biblioteche, associazioni, istituzioni e cittadini, con l'obiettivo di preservare e trasmettere alle future generazioni la memoria scritta dei Monti della Laga e delle aree limitrofe.
+
+<b>Biblioteca Digitale e Fisica dei Monti della Laga e delle Aree Limitrofe</b>
+
+La Biblioteca Digitale e Fisica dei Monti della Laga e delle Aree Limitrofe rappresenta il patrimonio documentale dell'Osservatorio Editoriale e ne costituisce lo strumento di conservazione e consultazione. La Biblioteca conserva, cataloga e rende consultabili le opere censite, favorendone la conoscenza, la tutela e la diffusione. Attraverso la raccolta delle schede bibliografiche e, ove possibile, di copie fisiche donate o messe a disposizione da autori, editori, enti pubblici, associazioni, biblioteche e cittadini, il progetto intende costituire nel tempo un patrimonio documentale permanente a disposizione della collettività, della ricerca e della valorizzazione culturale del territorio.
+
+<b>Valutazione delle segnalazioni</b>
+
+Le opere segnalate attraverso il presente modulo saranno sottoposte a una valutazione preliminare da parte di Borghi e Sentieri della Laga ODV prima dell'eventuale inserimento nell'Osservatorio Editoriale e nella Biblioteca Digitale e Fisica.
+
+La valutazione avrà lo scopo di verificare l'attinenza dell'opera con le finalità del progetto, la coerenza con l'ambito territoriale di riferimento, la correttezza e la completezza delle informazioni trasmesse, nonché il valore culturale e documentale della pubblicazione.
+
+L'invio della segnalazione non comporta pertanto l'inserimento automatico dell'opera nell'archivio. L'Associazione si riserva la facoltà di richiedere eventuali integrazioni o chiarimenti, nonché di non procedere alla pubblicazione qualora l'opera non risulti coerente con gli obiettivi dell'Osservatorio o non presenti i requisiti necessari per l'inserimento nell'archivio.
+
+Attraverso la collaborazione di autori, editori, biblioteche, istituzioni, associazioni e cittadini, l'Osservatorio Editoriale e la Biblioteca Digitale e Fisica dei Monti della Laga e delle Aree Limitrofe intendono costruire, nel tempo, un patrimonio condiviso di conoscenze e testimonianze, contribuendo alla tutela della memoria editoriale e alla valorizzazione culturale dell'Appennino centrale.
+    </div>
+  </div>
+</div>
+</body>
+</html>

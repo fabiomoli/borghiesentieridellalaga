@@ -1,0 +1,3117 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestione Segnalazione</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<!-- Aggiunta Quill -->
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+<script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+</head>
+<body>
+
+<script>
+const _ossCfg = {
+  "supabase": {
+    "url": "https://qzmhvuctgjvvqtybxmzo.supabase.co",
+    "anonKey": "sb_publishable_DDJ4rscV8KgwsdYVGFJ2RQ_z1Y_ta2Y"
+  },
+  "cloudinary": {
+    "cloudName": "diqe1lbox",
+    "uploadPreset": "firelist_upload"
+  }
+};
+</script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+.oss-wrap * { box-sizing: border-box; margin: 0; padding: 0; }
+/* Ripristinata la larghezza massima originale */
+.oss-wrap { font-family: 'Segoe UI', system-ui, sans-serif; max-width: 1200px; margin: 0 auto; padding: 0 16px 48px; color: #333; text-align: left !important; }
+
+/* Anti-centramento Webnode */
+.oss-wrap, .oss-wrap * { text-align: left !important; }
+
+/* Il form occupa tutta la larghezza disponibile, NON è più centrato e stretto */
+.oss-form-wrap { max-width: 100% !important; margin: 0 !important; width: 100% !important; }
+
+/* Impedisce agli input testuali di allargarsi a dismisura: limite massimo a 800px.
+   Esclude checkbox e radio button che devono mantenere le loro dimensioni native. */
+.oss-form-wrap input:not([type="checkbox"]):not([type="radio"]), 
+.oss-form-wrap textarea, 
+.oss-form-wrap select, 
+.segn-input:not([type="checkbox"]):not([type="radio"]), 
+.segn-select, 
+.segn-textarea {
+  width: 100% !important; 
+  max-width: 800px !important; 
+  box-sizing: border-box !important;
+}
+
+/* Forza le dimensioni corrette per checkbox e radio button */
+.oss-form-wrap input[type="checkbox"], 
+.oss-form-wrap input[type="radio"] {
+  width: 15px !important; 
+  max-width: 15px !important;
+  height: 15px !important;
+  flex-shrink: 0 !important;
+}
+
+/* Mantieni i bottoni del footer centrati */
+.segn-footer, .segn-footer * { text-align: center !important; justify-content: center !important; }
+</style>
+<style>
+
+/* Rimosso display:block forzato per permettere a JS di gestire la visibilità */
+.segn-wrap * { box-sizing: border-box; margin: 0; padding: 0; }
+.segn-section { background: #fff; border: 1px solid #e8e0cc; border-radius: 12px; padding: 22px 26px; margin-bottom: 20px; }
+.segn-section-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #8d7700; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid #f0e8cc; text-align: left !important; }
+.segn-field { margin-bottom: 18px; text-align: left !important; }
+.segn-field:last-child { margin-bottom: 0; }
+.segn-label { display: block; font-size: 12px; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; text-align: left !important; }
+.segn-label .req { color: #c0392b; margin-left: 2px; font-size: 20px;}
+.segn-input, .segn-select, .segn-textarea { width: 100%; border: 1px solid #ddd; border-radius: 7px; padding: 9px 12px; font-size: 14px; font-family: inherit; color: #333; background: #fafafa; outline: none; transition: border-color 0.15s; }
+.segn-input:focus, .segn-select:focus, .segn-textarea:focus { border-color: #8d7700; }
+.segn-input.error, .segn-select.error, .segn-textarea.error { border-color: #c0392b; }
+.segn-textarea { resize: vertical; min-height: 90px; }
+.segn-hint { font-size: 11px; color: #999; margin-top: 4px; text-align: left !important; }
+.segn-cascade { display: flex; gap: 10px; flex-wrap: wrap; }
+.segn-cascade .segn-field { flex: 1 1 160px; margin-bottom: 0; }
+.segn-options { display: flex; flex-direction: column; gap: 8px; }
+.segn-option { display: flex; align-items: flex-start; gap: 9px; cursor: pointer; font-size: 14px; line-height: 1.4; }
+.segn-option input[type=checkbox],.segn-option input[type=radio] { margin-top: 2px; accent-color: #8d7700; width: 15px; height: 15px; flex-shrink: 0; cursor: pointer; }
+.stato-radio-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.stato-pill { position: relative; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; padding: 6px 13px; border-radius: 20px; cursor: pointer; border: 2px solid transparent; opacity: 0.4; transition: opacity 0.15s, border-color 0.15s; }
+.stato-pill:hover { opacity: 0.8; }
+.stato-pill.active { opacity: 1 !important; border-color: currentColor !important; box-shadow: inset 0 0 0 1px currentColor; }
+.stato-pill input[type=radio] { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+.stato-pill-locked { cursor: not-allowed; }
+.segn-other-wrap { margin-top: 6px; margin-left: 24px; display: none; }
+.segn-other-input { width: 100%; border: 1px solid #ddd; border-radius: 6px; padding: 6px 10px; font-size: 13px; font-family: inherit; outline: none; background: #fafafa; }
+.segn-upload-area { border: 2px dashed #ccc; border-radius: 8px; padding: 24px; text-align: center; cursor: pointer; background: #fafafa; }
+.segn-upload-area:hover { border-color: #8d7700; background: #fffbe6; }
+.segn-upload-area.has-file { border-color: #27ae60; background: #f0fff4; }
+.segn-upload-file { display: none; }
+.segn-file-info { font-size: 12px; color: #27ae60; margin-top: 8px; font-weight: 600; }
+.segn-upload-progress { height: 4px; background: #eee; border-radius: 2px; margin-top: 10px; display: none; }
+.segn-upload-progress-bar { height: 100%; background: #8d7700; border-radius: 2px; width: 0; transition: width 0.3s; }
+.segn-preview-img { max-width: 120px; max-height: 120px; border-radius: 6px; margin-top: 10px; object-fit: cover; display: block; margin-left: auto; margin-right: auto; }
+.segn-doc-preview { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 14px; background: #f0f0f0; border-radius: 8px; text-decoration: none; color: #333; font-size: 13px; font-weight: 600; }
+.segn-doc-preview:hover { background: #e0e0e0; }
+.segn-doc-icon { font-size: 28px; line-height: 1; }
+.segn-consent-box { background: #fffbe6; border: 1px solid #e8e0cc; border-radius: 8px; padding: 16px 20px; }
+.segn-footer { margin-top: 24px; text-align: center; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.segn-submit { padding: 13px 40px; border-radius: 8px; border: none; background: #8d7700; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; min-width: 200px; }
+.segn-submit:hover { background: #a08800; }
+.segn-submit:disabled { opacity: 0.5; cursor: default; }
+.segn-btn-cancel { padding: 13px 28px; border-radius: 8px; border: 1px solid #ddd; background: #fff; color: #555; font-size: 15px; cursor: pointer; font-family: inherit; }
+.segn-error-msg { font-size: 11px; color: #c0392b; margin-top: 4px; display: none; }
+.segn-global-error { display:none; }
+.segn-notify { position:fixed; top:20px; left:50%; transform:translateX(-50%); z-index:99999; min-width:280px; max-width:90vw; border-radius:12px; padding:16px 20px; font-size:14px; font-family:inherit; box-shadow:0 8px 32px rgba(0,0,0,0.18); display:flex; align-items:flex-start; gap:12px; animation:segn-slidein 0.3s ease; }
+.segn-notify-icon { font-size:22px; flex-shrink:0; line-height:1.2; }
+.segn-notify-body { flex:1; }
+.segn-notify-title { font-weight:700; margin-bottom:4px; }
+.segn-notify-msg { font-size:13px; opacity:0.9; line-height:1.5; white-space:pre-line; }
+.segn-notify-close { background:none; border:none; cursor:pointer; font-size:18px; opacity:0.6; flex-shrink:0; padding:0; line-height:1; align-self:flex-start; }
+.segn-notify-close:hover { opacity:1; }
+.segn-notify.error { background:#fdf0f0; border:1px solid #e74c3c; color:#c0392b; }
+.segn-notify.success { background:#f0faf4; border:1px solid #27ae60; color:#1a7a45; }
+@keyframes segn-slidein { from { opacity:0; transform:translateX(-50%) translateY(-16px); } to { opacity:1; transform:translateX(-50%) translateY(0); } }
+.segn-form-header { background: linear-gradient(135deg,#8d7700,#a8940a); color: #fff; border-radius: 12px; padding: 18px 24px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; }
+.segn-form-header h2 { font-size: 1.1rem; font-weight: 700; }
+.segn-form-back { background: none; border: 2px solid rgba(255,255,255,0.6); color: #fff; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600; }
+#wizard-stepper, #wizard-stepper-biblio { display: flex; flex-wrap: wrap; gap: 6px; background: #fff; border: 1px solid #e8e0cc; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; }
+.wiz-step { flex: 0 1 130px; min-width: 90px; text-align: center; padding: 8px 6px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: default; background: #f0f0f0; color: #999; border: 2px solid transparent; }
+.wiz-step.done { background: #d4edda; color: #155724; cursor: pointer; }
+.wiz-step.done:hover { border-color: #155724; }
+.wiz-step.current { background: #f0e8cc; color: #7a6200; border-color: #8d7700; }
+.wiz-step.next-available { cursor: pointer; border-style: dashed; border-color: #8d7700; color: #8d7700; }
+.wiz-step.next-available:hover { background: #fffbe6; }
+.wiz-continua-wrap { text-align: center; margin: 24px 0; }
+.wiz-continua-btn { padding: 13px 40px; border-radius: 8px; border: none; background: #8d7700; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; min-width: 200px; }
+.wiz-continua-btn:hover { background: #a08800; }
+.segn-dropdown-wrap { position:relative; }
+.segn-dropdown-btn { width:100%; border:1px solid #ddd; border-radius:7px; padding:9px 12px; font-size:14px; font-family:inherit; color:#333; background:#fafafa; outline:none; cursor:pointer; text-align:left; display:flex; justify-content:space-between; align-items:center; }
+.segn-dropdown-btn:focus { border-color:#8d7700; }
+.segn-dropdown-btn:disabled { opacity:0.5; cursor:default; }
+.segn-dropdown-panel { position:absolute; top:100%; left:0; right:0; z-index:9999; background:#fff; border:1px solid #ddd; border-radius:7px; box-shadow:0 4px 16px rgba(0,0,0,0.12); display:none; max-height:240px; flex-direction:column; }
+.segn-dropdown-panel.open { display:flex; }
+.segn-dropdown-search { padding:8px 10px; border:none; border-bottom:1px solid #eee; font-size:13px; font-family:inherit; outline:none; width:100%; box-sizing:border-box; }
+.segn-dropdown-list { overflow-y:auto; flex:1; }
+.segn-dropdown-item { display:flex; align-items:center; gap:8px; padding:7px 12px; font-size:13px; cursor:pointer; }
+.segn-dropdown-item:hover { background:#fffbe6; }
+.segn-dropdown-item input { accent-color:#8d7700; width:15px; height:15px; flex-shrink:0; cursor:pointer; }
+.segn-dropdown-empty { padding:12px; font-size:13px; color:#aaa; text-align:center; }
+.segn-titolo-simili { position:absolute; top:100%; left:0; right:0; z-index:500; background:#fff; border:1px solid #e8b800; border-radius:8px; box-shadow:0 6px 20px rgba(0,0,0,0.15); margin-top:4px; max-height:220px; overflow-y:auto; }
+.segn-titolo-simili-header { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#8d7700; background:#fffbe6; padding:8px 12px; border-bottom:1px solid #f0e8cc; position:sticky; top:0; }
+.segn-titolo-simile-item { padding:8px 12px; font-size:13px; color:#333; border-bottom:1px solid #f5f5f5; }
+.segn-titolo-simile-item:last-child { border-bottom:none; }
+.segn-titolo-simile-item strong { color:#3a2e00; }
+.segn-titolo-simile-item .segn-titolo-simile-autore { color:#7a6200; font-size:12px; font-weight:600; display:block; margin-top:3px; }
+
+/* FIX: Allinea il contenitore dell'input password alla larghezza massima degli altri campi */
+#pwd-input-row {
+  max-width: 800px !important;
+  width: 100% !important;
+}
+
+</style>
+
+<div class="oss-wrap" id="oss-wrap" style="padding-top: 20px;">
+  
+  <!-- Form inserimento/modifica Opere -->
+  <div class="oss-form-wrap" id="oss-form-view" style="display: none;">
+    <div class="segn-form-header">
+      <h2 id="oss-form-title">Nuova segnalazione</h2>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="segn-form-back" id="oss-btn-wizard-toggle" style="display:none">&#129517; Passa al wizard</button>
+        <button class="segn-form-back" id="oss-btn-back">&#8592; Torna alla lista</button>
+      </div>
+    </div>
+    
+    <div style="text-align:center;margin-bottom:16px;" id="oss-assistenza-wrap">
+      <a href="javascript:void(0)" id="oss-assistenza-link" style="font-size:13px;color:#8d7700;text-decoration:underline;">&#128231; Problemi con la compilazione? Per ricevere assistenza, contattaci via email.</a>
+    <!-- MODALE ASSISTENZA EMAILJS -->
+    <div id="oss-modal-assistenza" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:99999; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;">
+      <div style="background:#fff; border-radius:14px; padding:24px; width:min(500px, 100%); box-shadow:0 20px 60px rgba(0,0,0,0.3); font-family:inherit; text-align:left;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid #eee; padding-bottom:12px;">
+          <h3 style="margin:0; font-size:16px; color:#8d7700;">📧 Richiesta di Assistenza</h3>
+          <button type="button" id="oss-assistenza-close" style="background:none; border:none; font-size:24px; cursor:pointer; color:#999;">&times;</button>
+        </div>
+        
+        <form id="oss-form-assistenza">
+          <div class="segn-field">
+            <label class="segn-label">Il tuo Nome e Cognome</label>
+            <input class="segn-input" type="text" name="user_name" required placeholder="Es. Mario Rossi">
+          </div>
+          <div class="segn-field">
+            <label class="segn-label">La tua Email</label>
+            <input class="segn-input" type="email" name="user_email" required placeholder="mario@email.it">
+          </div>
+          <div class="segn-field">
+            <label class="segn-label">Oggetto</label>
+            <input class="segn-input" type="text" name="subject" required placeholder="Es. Problema con l'inserimento dell'opera">
+          </div>
+          <div class="segn-field">
+            <label class="segn-label">Messaggio</label>
+            <textarea class="segn-textarea" name="message" required placeholder="Descrivi brevemente il problema..." style="min-height:100px;"></textarea>
+          </div>
+          
+          <div class="segn-footer" style="margin-top:20px; padding-top:0; border:none;">
+            <button type="button" class="segn-btn-cancel" id="oss-assistenza-annulla">Annulla</button>
+            <button type="submit" class="segn-submit" id="oss-assistenza-invia" style="min-width:140px;">Invia Messaggio</button>
+          </div>
+        </form>
+      </div>
+    </div>      
+    </div>
+
+    <div id="wizard-stepper" style="display:none"></div>
+    <form id="oss-form" novalidate>
+      <!-- SEZ STATO (solo admin) -->
+      <div class="segn-section" id="oss-stato-sec" style="display:none">
+        <div class="segn-section-title">Stato segnalazione</div>
+        <div class="segn-field"><label class="segn-label">Stato</label>
+          <div class="stato-radio-group" id="s-stato-group">
+            <label class="stato-pill stato-pill-locked" style="background:#e0e0e0;color:#555;"><input type="radio" name="stato" value="incompleta" disabled> Incompleta</label>
+            <label class="stato-pill" style="background:#fff3cd;color:#856404;"><input type="radio" name="stato" value="in_attesa"> In attesa</label>
+            <label class="stato-pill" style="background:#cce5ff;color:#004085;"><input type="radio" name="stato" value="in_valutazione"> In valutazione</label>
+            <label class="stato-pill" style="background:#ffe5b4;color:#7d4e00;"><input type="radio" name="stato" value="da_integrare"> Da integrare</label>
+            <label class="stato-pill stato-pill-locked" style="background:#e8d5ff;color:#4a0080;"><input type="radio" name="stato" value="corretta" disabled> Corretta</label>
+            <label class="stato-pill" style="background:#d4edda;color:#155724;"><input type="radio" name="stato" value="accettata"> Accettata</label>
+            <label class="stato-pill" style="background:#f8d7da;color:#721c24;"><input type="radio" name="stato" value="rifiutata"> Rifiutata</label>
+          </div>
+        </div>
+        <div class="segn-field">
+          <label class="segn-label" for="s-note-integrazione">Note di integrazione</label>
+          <textarea class="segn-textarea" id="s-note-integrazione" style="min-height:80px" placeholder="Inserisci le istruzioni per il segnalatore..."></textarea>
+          <div class="segn-hint">&#9888; Se compili questo campo lo stato verr&agrave; impostato automaticamente a &ldquo;Da integrare&rdquo;.</div>
+        </div>
+      </div>
+      <!-- STATO READ-ONLY (Pubblico) -->
+      <div id="oss-stato-readonly" style="display:none; margin-bottom: 18px;">
+        <span id="oss-stato-readonly-val" style="display:inline-flex; padding:6px 13px; border-radius:20px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.03em; background:#f0f0f0; color:#555; border:1px solid #ddd;margin-top:12px"></span>
+      </div>     
+      <!-- Note integrazione readonly per utente pubblico -->
+      <div class="segn-section" id="oss-note-integrazione-sec" style="display:none;border-left:4px solid #f39c12;background:#fffbe6;">
+        <div class="segn-section-title" style="color:#856404">&#9888; Note di integrazione</div>
+        <div id="oss-note-integrazione-txt" style="font-size:14px;color:#555;line-height:1.6;white-space:pre-wrap;"></div>
+      </div>    
+
+      <!-- SEZ 1 -->
+      <div class="segn-section" id="sez-1">
+        <div class="segn-section-title">Sezione 1 &mdash; Informazioni sul segnalatore</div>
+        <div class="segn-field"><label class="segn-label" for="s-nome">Nome e Cognome <span class="req">*</span></label><input class="segn-input" id="s-nome" type="text" required><div class="segn-error-msg" id="err-nome">Campo obbligatorio</div></div>
+        <div class="segn-field"><label class="segn-label" for="s-email">Email <span class="req">*</span></label><input class="segn-input" id="s-email" type="email"><div class="segn-error-msg" id="err-email">Inserisci almeno uno tra email e telefono (l'email, se inserita, deve essere valida)</div></div>
+        <div class="segn-field"><label class="segn-label" for="s-tel">Telefono</label><input class="segn-input" id="s-tel" type="tel" placeholder="+39 000 0000000"></div>
+        <div class="segn-field" id="oss-pwd-field"><label class="segn-label" for="s-pwd">Password personale <span class="req" id="pwd-req-marker" style="display:none">*</span></label>
+          <div id="pwd-input-row" style="position:relative;display:flex;align-items:center;">
+            <input class="segn-input" id="s-pwd" type="text" placeholder="Scegli una password" style="-webkit-text-security:disc;text-security:disc;padding-right:40px;" autocomplete="new-password">
+            <button type="button" id="s-pwd-toggle" onclick="const i=document.getElementById('s-pwd');const nascosta=i.style.webkitTextSecurity==='disc'||i.style.textSecurity==='disc';i.style.webkitTextSecurity=nascosta?'none':'disc';i.style.textSecurity=nascosta?'none':'disc';this.innerHTML=nascosta?'&#128064;':'&#128065;';" style="position:absolute;right:0;top:0;bottom:0;width:44px;background:none;border:none;cursor:pointer;font-size:16px;padding:0;line-height:1;display:flex;align-items:center;justify-content:center;">&#128065;</button>
+          </div>
+          <div id="pwd-existing-msg" style="display:none;background:#f0f0f0;color:#555;border-radius:7px;padding:9px 12px;font-size:14px;">&#128274; Password già presente, non è possibile modificarla</div>
+          <div class="segn-hint" id="pwd-hint"></div>
+          <div class="segn-error-msg" id="err-pwd">La password è obbligatoria: ti servirà per riprendere e completare la segnalazione in seguito</div>
+        </div>
+        <div class="segn-field"><label class="segn-label">Ruolo <span class="req">*</span></label>
+          <div class="segn-options" id="s-ruolo">
+            <label class="segn-option"><input type="checkbox" name="ruolo" value="Lettore"> Lettore</label>
+            <label class="segn-option"><input type="checkbox" name="ruolo" value="Autore"> Autore</label>
+            <label class="segn-option"><input type="checkbox" name="ruolo" value="Curatore"> Curatore</label>
+            <label class="segn-option"><input type="checkbox" name="ruolo" value="Editore"> Editore</label>
+            <label class="segn-option"><input type="checkbox" name="ruolo" value="Biblioteca"> Biblioteca</label>
+            <label class="segn-option"><input type="checkbox" name="ruolo" value="Associazione"> Associazione</label>
+            <label class="segn-option"><input type="checkbox" name="ruolo" value="Comune"> Comune</label>
+            <label class="segn-option"><input type="checkbox" name="ruolo" value="Familiare dell'autore"> Familiare dell'autore</label>
+            <label class="segn-option"><input type="checkbox" name="ruolo" value="Cittadino/a"> Cittadino/a</label>
+            <label class="segn-option"><input type="checkbox" name="ruolo" value="__altro__"> Altro:</label>
+          </div>
+          <div class="segn-other-wrap" id="ruolo-altro-wrap"><input class="segn-other-input" id="ruolo-altro-txt" type="text" placeholder="Specifica..."></div>
+          <div class="segn-error-msg" id="err-ruolo">Seleziona almeno un ruolo</div>
+        </div>
+      </div>
+      
+      <!-- SEZ 2 -->
+      <div class="segn-section" id="sez-2">
+        <div class="segn-section-title">Sezione 2 &mdash; Informazioni sull'opera</div>
+        <div class="segn-field" style="position:relative"><label class="segn-label" for="s-titolo">Titolo <span class="req">*</span></label><input class="segn-input" id="s-titolo" type="text" required autocomplete="off"><div class="segn-error-msg" id="err-titolo">Campo obbligatorio</div>
+          <div id="titolo-simili-box" class="segn-titolo-simili" style="display:none">
+            <div class="segn-titolo-simili-header">Opere gi&agrave; esistenti in archivio</div>
+            <div id="titolo-simili-list"></div>
+          </div>
+        </div>
+        <div class="segn-field"><label class="segn-label" for="s-sottotitolo">Sottotitolo</label><input class="segn-input" id="s-sottotitolo" type="text"></div>
+        <div class="segn-field"><label class="segn-label" for="s-autori">Autore/autori <span class="req">*</span></label><input class="segn-input" id="s-autori" type="text" required><div class="segn-error-msg" id="err-autori">Campo obbligatorio</div></div>
+        <div class="segn-field"><label class="segn-label" for="s-biografia">Biografia dell'autore</label><textarea class="segn-textarea" id="s-biografia" style="min-height:80px" placeholder="Breve biografia dell'autore..."></textarea></div>
+        <div class="segn-field"><label class="segn-label" for="s-anno">Anno <span class="req">*</span></label><input class="segn-input" id="s-anno" type="text" placeholder="Es. 2023" required><div class="segn-error-msg" id="err-anno">Campo obbligatorio</div></div>
+        <div class="segn-field"><label class="segn-label" for="s-editrice">Casa editrice</label><input class="segn-input" id="s-editrice" type="text"></div>
+        <div class="segn-field"><label class="segn-label" for="s-isbn">ISBN</label><input class="segn-input" id="s-isbn" type="text" placeholder="Es. 978-88-..."></div>
+        <div class="segn-field" style="max-width:200px"><label class="segn-label" for="s-pagine">Numero pagine</label><input class="segn-input" id="s-pagine" type="number" min="1" placeholder="Es. 320"></div>
+        <div class="segn-field"><label class="segn-label">Lingua <span class="req">*</span></label>
+          <div class="segn-options" id="s-lingua">
+            <label class="segn-option"><input type="radio" name="lingua" value="Italiano"> Italiano</label>
+            <label class="segn-option"><input type="radio" name="lingua" value="Inglese"> Inglese</label>
+            <label class="segn-option"><input type="radio" name="lingua" value="__altro__"> Altra lingua:</label>
+          </div>
+          <div class="segn-other-wrap" id="lingua-altro-wrap"><input class="segn-other-input" id="lingua-altro-txt" type="text" placeholder="Specifica..."></div>
+          <div class="segn-error-msg" id="err-lingua">Seleziona una lingua</div>
+        </div>
+      </div>
+
+      <!-- SEZ 3 -->
+      <div class="segn-section" id="sez-3">
+        <div class="segn-section-title">Sezione 3 &mdash; Tipologia</div>
+        <div class="segn-field"><label class="segn-label">Tipologia <span class="req">*</span></label>
+          <div class="segn-options" id="s-tipologia">
+            <label class="segn-option"><input type="checkbox" name="tipologia" value="Saggistica / Tradizioni popolari / Memorie"> Saggistica / Tradizioni popolari / Memorie</label>
+            <label class="segn-option"><input type="checkbox" name="tipologia" value="Romanzo"> Romanzo</label>
+            <label class="segn-option"><input type="checkbox" name="tipologia" value="Guida escursionistica / turistica"> Guida escursionistica / turistica</label>
+            <label class="segn-option"><input type="checkbox" name="tipologia" value="Ricerca scientifica"> Ricerca scientifica</label>
+            <label class="segn-option"><input type="checkbox" name="tipologia" value="Tesi di laurea"> Tesi di laurea</label>
+            <label class="segn-option"><input type="checkbox" name="tipologia" value="Raccolta fotografica"> Raccolta fotografica</label>
+            <label class="segn-option"><input type="checkbox" name="tipologia" value="Poesia"> Poesia</label>
+            <label class="segn-option"><input type="checkbox" name="tipologia" value="Pubblicazione periodica"> Pubblicazione periodica</label>
+            <label class="segn-option"><input type="checkbox" name="tipologia" value="Opuscolo"> Opuscolo</label>
+            <label class="segn-option"><input type="checkbox" name="tipologia" value="Dattiloscritto"> Dattiloscritto</label>
+            <label class="segn-option"><input type="checkbox" name="tipologia" value="Manoscritto"> Manoscritto</label>
+            <label class="segn-option"><input type="checkbox" name="tipologia" value="Documento storico"> Documento storico</label>
+            <label class="segn-option"><input type="checkbox" name="tipologia" value="Carta o mappa storica"> Carta o mappa storica</label>
+            <label class="segn-option"><input type="checkbox" name="tipologia" value="Manifesto"> Manifesto</label>
+            <label class="segn-option"><input type="checkbox" name="tipologia" value="Carta Escursionistica"> Carta Escursionistica</label>
+            <label class="segn-option"><input type="checkbox" name="tipologia" value="Archivio privato / Raccolta documentale"> Archivio privato / Raccolta documentale</label>
+            <label class="segn-option"><input type="checkbox" name="tipologia" value="__altro__"> Altro:</label>
+          </div>
+          <div class="segn-other-wrap" id="tipologia-altro-wrap"><input class="segn-other-input" id="tipologia-altro-txt" type="text" placeholder="Specifica..."></div>
+          <div class="segn-error-msg" id="err-tipologia">Seleziona almeno una tipologia</div>
+        </div>
+        <div class="segn-field"><label class="segn-label" for="s-allegato">Allegato (copia digitale, scansione)</label>
+          <div class="segn-upload-area" id="upload-area" onclick="document.getElementById('s-allegato').click()">
+            <div style="font-size:24px;margin-bottom:6px">&#128206;</div>
+            <div style="font-size:13px;color:#666">Clicca per selezionare &mdash; <strong>PDF, JPG, PNG</strong> &mdash; max 10 MB</div>
+            <div class="segn-file-info" id="file-info"></div>
+            <div class="segn-upload-progress" id="upload-progress"><div class="segn-upload-progress-bar" id="upload-progress-bar"></div></div>
+          </div>
+          <input type="file" id="s-allegato" class="segn-upload-file" accept=".pdf,.jpg,.jpeg,.png">
+        </div>
+      </div>
+
+      <!-- SEZ 4 -->
+      <div class="segn-section" id="sez-4">
+        <div class="segn-section-title">Sezione 4 &mdash; Territorio</div>
+        <div class="segn-field"><label class="segn-label">Regione/i <span class="req">*</span></label>
+          <div class="segn-options" id="s-regioni">
+            <label class="segn-option"><input type="checkbox" name="regioni" value="Abruzzo"> Abruzzo</label>
+            <label class="segn-option"><input type="checkbox" name="regioni" value="Marche"> Marche</label>
+            <label class="segn-option"><input type="checkbox" name="regioni" value="Lazio"> Lazio</label>
+            <label class="segn-option"><input type="checkbox" name="regioni" value="Piu regioni interessate"> Pi&ugrave; regioni interessate</label>
+          </div>
+          <div class="segn-error-msg" id="err-regioni">Seleziona almeno una regione</div>
+        </div>
+        <div class="segn-field"><label class="segn-label">Localit&agrave;</label>
+          <button type="button" id="btn-open-loc-modal" style="padding:10px 20px;border-radius:8px;border:none;background:#5a8a5a;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">&#43; Aggiungi localit&agrave;</button>
+          <div id="loc-list" style="margin-top:10px;display:flex;flex-direction:column;gap:6px"></div>
+          <div class="segn-error-msg" id="err-loc">Aggiungi almeno una localit&agrave;</div>
+        </div>
+
+
+        <div class="segn-field"><label class="segn-label">Aree territoriali</label>
+          <div class="segn-options" id="s-aree">
+            <label class="segn-option"><input type="checkbox" name="aree_territoriali" value="Monti della Laga"> Monti della Laga</label>
+            <label class="segn-option"><input type="checkbox" name="aree_territoriali" value="Appennino Acquasantano"> Appennino Acquasantano</label>
+            <label class="segn-option"><input type="checkbox" name="aree_territoriali" value="Monti Gemelli"> Monti Gemelli</label>
+            <label class="segn-option"><input type="checkbox" name="aree_territoriali" value="Alto Aterno"> Alto Aterno</label>
+            <label class="segn-option"><input type="checkbox" name="aree_territoriali" value="__altro__"> Altro:</label>
+          </div>
+          <div class="segn-other-wrap" id="aree-altro-wrap"><input class="segn-other-input" id="aree-altro-txt" type="text" placeholder="Specifica..."></div>
+        </div>
+      </div>
+
+      <!-- SEZ 5 -->
+      <div class="segn-section" id="sez-5">
+        <div class="segn-section-title">Sezione 5 &mdash; Contenuti</div>
+        <div class="segn-field"><label class="segn-label" for="s-sinossi">Sinossi <span class="req">*</span></label><textarea class="segn-textarea" id="s-sinossi" required></textarea><div class="segn-error-msg" id="err-sinossi">Campo obbligatorio</div></div>
+        <div class="segn-field"><label class="segn-label">Argomenti <span class="req">*</span></label>
+          <div class="segn-options" id="s-argomenti" style="display:flex;flex-wrap:wrap;flex-direction:row;gap:6px 16px">
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Storia"> Storia</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Natura"> Natura</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Escursionismo"> Escursionismo</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Geologia"> Geologia</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Flora"> Flora</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Fauna"> Fauna</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Antropologia"> Antropologia</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Tradizioni"> Tradizioni</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Dialetto"> Dialetto</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Religione"> Religione</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Arte"> Arte</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Architettura"> Architettura</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Fotografia"> Fotografia</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Enogastronomia"> Enogastronomia</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Pastorizia"> Pastorizia</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Agricoltura"> Agricoltura</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Brigantaggio"> Brigantaggio</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Guerra"> Guerra</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Emigrazione"> Emigrazione</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Biografie"> Biografie</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Narrativa"> Narrativa</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="Poesia"> Poesia</label>
+            <label class="segn-option"><input type="checkbox" name="argomenti" value="__altro__"> Altro:</label>
+          </div>
+          <div class="segn-other-wrap" id="argomenti-altro-wrap"><input class="segn-other-input" id="argomenti-altro-txt" type="text" placeholder="Specifica..."></div>
+          <div class="segn-error-msg" id="err-argomenti">Seleziona almeno un argomento</div>
+        </div>
+      </div>
+
+      <!-- SEZ 6 -->
+      <div class="segn-section" id="sez-6">
+        <div class="segn-section-title">Sezione 6 &mdash; Reperibilit&agrave;</div>
+        <div class="segn-field"><label class="segn-label">Dove reperire l'opera</label>
+        <div class="segn-options" id="s-reperibilita" style="display:flex;flex-wrap:wrap;flex-direction:row;gap:6px 16px">
+            <label class="segn-option"><input type="checkbox" name="reperibilita" value="Biblioteca"> Biblioteca</label>
+            <label class="segn-option"><input type="checkbox" name="reperibilita" value="Libreria"> Libreria</label>
+            <label class="segn-option"><input type="checkbox" name="reperibilita" value="Editore"> Editore</label>
+            <label class="segn-option"><input type="checkbox" name="reperibilita" value="Amazon / piattaforme online"> Amazon / piattaforme online</label>
+            <label class="segn-option"><input type="checkbox" name="reperibilita" value="IBS"> IBS</label>
+            <label class="segn-option"><input type="checkbox" name="reperibilita" value="Direttamente dall'autore"> Direttamente dall'autore</label>
+            <label class="segn-option"><input type="checkbox" name="reperibilita" value="Non piu disponibile"> Non pi&ugrave; disponibile</label>
+            <label class="segn-option"><input type="checkbox" name="reperibilita" value="__altro__"> Altro:</label>
+          </div>
+          <div class="segn-other-wrap" id="reperi-altro-wrap"><input class="segn-other-input" id="reperi-altro-txt" type="text" placeholder="Specifica..."></div>
+        </div>
+        <div class="segn-field" style="max-width:200px"><label class="segn-label" for="s-copie">Copie disponibili</label><input class="segn-input" id="s-copie" name="copie_disponibili" type="number" min="0" placeholder="es. 5"></div>
+        <div class="segn-field"><label class="segn-label" for="s-riferimenti">Riferimenti utili</label><textarea class="segn-textarea" id="s-riferimenti" style="min-height:60px"></textarea></div>
+        <div class="segn-field"><label class="segn-label" for="s-link-amazon">Link Amazon</label><input class="segn-input" id="s-link-amazon" type="url" placeholder="https://..."></div>
+        <div class="segn-field"><label class="segn-label" for="s-link-altro">Altro link</label><input class="segn-input" id="s-link-altro" type="url" placeholder="https://..."></div>
+        <div class="segn-field"><label class="segn-label" for="s-link-doc">Link documento (PDF, Word, ecc.)</label><input class="segn-input" id="s-link-doc" type="url" placeholder="https://drive.google.com/..."></div>
+        <div class="segn-field"><label class="segn-label">Formato digitale <span class="req">*</span></label>
+          <div class="segn-options" id="s-digitale" style="display:flex;flex-wrap:wrap;flex-direction:row;gap:6px 16px">
+            <label class="segn-option"><input type="radio" name="formato_digitale" value="PDF"> PDF</label>
+            <label class="segn-option"><input type="radio" name="formato_digitale" value="eBook"> eBook</label>
+            <label class="segn-option"><input type="radio" name="formato_digitale" value="Archivio digitale"> Archivio digitale</label>
+            <label class="segn-option"><input type="radio" name="formato_digitale" value="No"> No</label>
+          </div>
+          <div class="segn-error-msg" id="err-digitale">Seleziona un'opzione</div>
+        </div>
+      </div>
+
+      <!-- SEZ 7 -->
+      <div class="segn-section" id="sez-7">
+        <div class="segn-section-title">Sezione 7 &mdash; Immagine copertina</div>
+        <div id="img-success-msg" style="display:none;text-align:center;background:#eafaf0;color:#1a7a45;border:1px solid #27ae60;border-radius:8px;padding:10px 16px;margin-bottom:16px;font-weight:700;font-size:14px;">&#10003; Immagine caricata con successo</div>
+        <div class="segn-field"><label class="segn-label" for="s-immagine">Immagine (copertina, prima pagina)</label>
+          <div class="segn-upload-area" id="img-upload-area" onclick="document.getElementById('s-immagine').click()">
+            <div style="font-size:24px;margin-bottom:6px">&#128444;</div>
+            <div style="font-size:13px;color:#666">Clicca per selezionare &mdash; <strong>JPG, PNG, WEBP</strong> &mdash; max 5 MB</div>
+            <div class="segn-file-info" id="img-file-info"></div>
+            <div class="segn-upload-progress" id="img-upload-progress"><div class="segn-upload-progress-bar" id="img-upload-progress-bar"></div></div>
+          </div>
+          <input type="file" id="s-immagine" class="segn-upload-file" accept=".jpg,.jpeg,.png,.webp">
+        </div>
+      </div>
+
+      <!-- SEZ 8 -->
+      <div class="segn-section" id="sez-8">
+        <div class="segn-section-title">Sezione 8 &mdash; Contatti autore</div>
+        <div class="segn-field"><label class="segn-label" for="s-sitoWeb">Sito web</label><input class="segn-input" id="s-sitoWeb" type="url" placeholder="https://..."></div>
+        <div class="segn-field"><label class="segn-label" for="s-facebook">Facebook</label><input class="segn-input" id="s-facebook" type="url" placeholder="https://facebook.com/..."></div>
+        <div class="segn-field"><label class="segn-label" for="s-instagram">Instagram</label><input class="segn-input" id="s-instagram" type="url" placeholder="https://instagram.com/..."></div>
+        <div class="segn-field"><label class="segn-label" for="s-emailPub">Email pubblicabile</label><input class="segn-input" id="s-emailPub" type="email" placeholder="email@esempio.it"></div>
+      </div>
+
+      <!-- SEZ 9 -->
+      <div class="segn-section" id="sez-9">
+        <div class="segn-section-title">Sezione 9 &mdash; Biblioteca e diffusione</div>
+        <div class="segn-field"><label class="segn-label">Presente in biblioteca pubblica?</label>
+          <div class="segn-options" style="display:flex;flex-wrap:wrap;flex-direction:row;gap:6px 16px">
+            <label class="segn-option"><input type="radio" name="biblioteca_pubblica" value="Si"> S&igrave;</label>
+            <label class="segn-option"><input type="radio" name="biblioteca_pubblica" value="No"> No</label>
+            <label class="segn-option"><input type="radio" name="biblioteca_pubblica" value="Non lo so"> Non lo so</label>
+          </div>
+        </div>
+        <div class="segn-field"><label class="segn-label" for="s-quale-bib">Quale biblioteca?</label><input class="segn-input" id="s-quale-bib" type="text"></div>
+        
+        <div class="segn-field">
+          <label class="segn-label">Biblioteche dell&#39;Osservatorio</label>
+          <div id="biblio-osservatorio-list" style="display:flex;flex-wrap:wrap;gap:10px 20px;max-height:250px;overflow-y:auto;padding:12px;border:1px solid #ddd;border-radius:7px;background:#fafafa;align-content:flex-start;">
+            <div style="font-size:13px;color:#888;font-style:italic;width:100%;">Caricamento biblioteche in corso...</div>
+          </div>
+        </div>
+
+        <div class="segn-field"><label class="segn-label">Ancora acquistabile?</label>
+          <div class="segn-options" style="display:flex;flex-wrap:wrap;flex-direction:row;gap:6px 16px">
+            <label class="segn-option"><input type="radio" name="acquistabile" value="Si"> S&igrave;</label>
+            <label class="segn-option"><input type="radio" name="acquistabile" value="No"> No</label>
+            <label class="segn-option"><input type="radio" name="acquistabile" value="Non lo so"> Non lo so</label>
+          </div>
+        </div>
+        <div class="segn-field"><label class="segn-label">Sei disponibile a donarne una copia all'Osservatorio editoriale?</label>
+          <div class="segn-options" style="display:flex;flex-wrap:wrap;flex-direction:row;gap:6px 16px">
+            <label class="segn-option"><input type="radio" name="donazione" value="Si"> S&igrave;</label>
+            <label class="segn-option"><input type="radio" name="donazione" value="No"> No</label>
+          </div>
+        </div>
+        <div class="segn-field">
+          <label class="segn-option" style="margin-bottom:6px"><input type="checkbox" name="donazione_biblioteca" value="gia_donato"> Ho gi&agrave; donato alla biblioteca:</label>
+          <input class="segn-input" id="donaz-gia-biblioteca" type="text" placeholder="Nome della biblioteca..." style="margin-top:6px">
+        </div>
+        <div class="segn-field">
+          <label class="segn-option" style="margin-bottom:6px"><input type="checkbox" name="donazione_biblioteca" value="vorrei_donare"> Vorrei donare alla biblioteca:</label>
+          <input class="segn-input" id="donaz-vorrei-biblioteca" type="text" placeholder="Nome della biblioteca..." style="margin-top:6px">
+        </div>
+      </div>
+
+      <!-- SEZ CONSENSI (solo inserimento pubblico) -->
+      <div class="segn-section" id="oss-consensi-sec">
+        <div class="segn-section-title">Sezione 10 &mdash; Autorizzazioni</div>
+        <div class="segn-consent-box">
+          <div class="segn-options" id="s-consensi">
+            <label class="segn-option"><input type="checkbox" name="consenso" value="veritiero"> Dichiaro che le informazioni sono corrette e veritiere. <span class="req">*</span></label>
+            <label class="segn-option"><input type="checkbox" name="consenso" value="pubblicazione"> Autorizzo la pubblicazione delle informazioni sul sito web. <span class="req">*</span></label>
+            <label class="segn-option"><input type="checkbox" name="consenso" value="valutazione"> Prendo atto che la pubblicazione non &egrave; automatica. <span class="req">*</span></label>
+          </div>
+          <div class="segn-error-msg" id="err-consensi">Devi spuntare tutte le caselle per procedere</div>
+        </div>
+      </div>
+      <div class="segn-footer" id="oss-footer">
+        <button type="button" class="segn-btn-cancel" id="oss-btn-cancel">Annulla</button>
+        <button type="submit" class="segn-submit" id="oss-submit">Salva segnalazione</button>
+        <button type="button" class="segn-submit" id="oss-btn-conferma" style="display:none;background:#27ae60;">&#10003; Conferma correzioni</button>
+      </div>
+      <div class="segn-global-error" id="oss-global-err"></div>
+    </form>
+  </div>
+
+  <!-- FORM BIBLIOTECHE -->
+  <div class="oss-form-wrap" id="oss-form-biblio-view" style="display: none;">
+    <div class="segn-form-header">
+      <h2 id="oss-form-biblio-title">Nuova Biblioteca</h2>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="segn-form-back" id="oss-btn-biblio-wizard-toggle" style="display:none">&#129517; Passa al wizard</button>
+        <button class="segn-form-back" id="oss-btn-biblio-back">&#8592; Torna alla lista</button>
+      </div>
+    </div>
+
+    <div id="wizard-stepper-biblio" style="display:none"></div>
+
+    <form id="oss-form-biblio" novalidate>
+      
+      <!-- SEZ STATO (solo admin) -->
+      <div class="segn-section" id="b-stato-sec" style="display:none">
+        <div class="segn-section-title">Stato segnalazione</div>
+        <div class="segn-field"><label class="segn-label">Stato</label>
+          <div class="stato-radio-group" id="b-stato-group">
+            <label class="stato-pill stato-pill-locked" style="background:#e0e0e0;color:#555;"><input type="radio" name="b_stato" value="incompleta" disabled> Incompleta</label>
+            <label class="stato-pill" style="background:#fff3cd;color:#856404;"><input type="radio" name="b_stato" value="in_attesa"> In attesa</label>
+            <label class="stato-pill" style="background:#cce5ff;color:#004085;"><input type="radio" name="b_stato" value="in_valutazione"> In valutazione</label>
+            <label class="stato-pill" style="background:#ffe5b4;color:#7d4e00;"><input type="radio" name="b_stato" value="da_integrare"> Da integrare</label>
+            <label class="stato-pill" style="background:#d4edda;color:#155724;"><input type="radio" name="b_stato" value="accettata"> Accettata</label>
+            <label class="stato-pill" style="background:#f8d7da;color:#721c24;"><input type="radio" name="b_stato" value="rifiutata"> Rifiutata</label>
+          </div>
+        </div>
+      </div>
+      <!-- STATO READ-ONLY (Pubblico) -->
+      <div id="b-stato-readonly" style="display:none; margin-bottom: 18px;">
+        <span id="b-stato-readonly-val" style="display:inline-flex; padding:6px 13px; border-radius:20px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.03em; background:#f0f0f0; color:#555; border:1px solid #ddd;;margin-top:12px"></span>
+      </div>
+      <!-- STEP 1 -->
+      <div class="segn-section" id="b-sez-1">
+        <div class="segn-section-title">Informazioni Segnalatore</div>
+        <div class="segn-field"><label class="segn-label">Nome e Cognome <span class="req">*</span></label><input class="segn-input" id="b-nome" type="text" required></div>
+        <div class="segn-field"><label class="segn-label">Email <span class="req">*</span></label><input class="segn-input" id="b-email" type="email" required></div>
+        <div class="segn-field"><label class="segn-label">Telefono</label><input class="segn-input" id="b-tel" type="tel"></div>
+        <div class="segn-field" id="b-pwd-field"><label class="segn-label">Password personale <span class="req">*</span></label>
+          <input class="segn-input" id="b-pwd" type="text" style="-webkit-text-security:disc;text-security:disc;" placeholder="Scegli una password" required>
+          <div class="segn-hint">Ti servirà per riprendere e completare la segnalazione in seguito.</div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="segn-section" id="b-sez-2">
+        <div class="segn-section-title">Dati Biblioteca</div>
+        <div class="segn-field"><label class="segn-label">Nome Biblioteca <span class="req">*</span></label><input class="segn-input" id="b-nome-bib" type="text" required></div>
+        <div class="segn-field"><label class="segn-label">Indirizzo</label><input class="segn-input" id="b-indirizzo" type="text"></div>
+        <div class="segn-field"><label class="segn-label">CAP</label><input class="segn-input" id="b-cap" type="text"></div>
+        <div class="segn-field"><label class="segn-label">Referente</label><input class="segn-input" id="b-referente" type="text"></div>
+        <div class="segn-field"><label class="segn-label">Email Referente</label><input class="segn-input" id="b-ref-email" type="email"></div>
+        <div class="segn-field"><label class="segn-label">Telefono Referente</label><input class="segn-input" id="b-ref-tel" type="tel"></div>
+        
+        <div class="segn-row" style="display:flex; gap:16px;">
+          <div class="segn-field" style="flex:1;"><label class="segn-label">Latitudine</label><input class="segn-input" id="b-latitudine" type="text" placeholder="Es. 42.621019"></div>
+          <div class="segn-field" style="flex:1;"><label class="segn-label">Longitudine</label><input class="segn-input" id="b-longitudine" type="text" placeholder="Es. 13.648861"></div>
+        </div>
+        <div style="font-size: 11px; color: #888; margin-top: 4px; line-height: 1.4;">
+          &#128161; <strong>Come trovarle:</strong> su Google Maps, clicca col tasto destro sul segnaposto rosso e scegli "Copia coordinate". Incolla il primo numero nella Latitudine e il secondo nella Longitudine.
+        </div>
+        <div style="margin-top: 8px;">
+          <button type="button" style="padding: 8px 16px; border-radius: 6px; border: 1px solid #8d7700; background: #fffbe6; color: #8d7700; cursor: pointer; font-size: 13px; font-weight: 600; font-family: inherit;" onclick="var nome=document.getElementById('b-nome-bib').value.trim(); var ind=document.getElementById('b-indirizzo').value.trim(); var cap=document.getElementById('b-cap').value.trim(); var q=[nome,ind,cap].filter(Boolean).join(' '); if(!q) { alert('Inserisci almeno il nome della biblioteca per cercarla su Google Maps.'); return; } window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q), '_blank');">&#128205; Cerca su Google Maps</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="segn-section" id="b-sez-3">
+        <div class="segn-section-title">Servizi e Patrimonio</div>
+        <div class="segn-field"><label class="segn-label">Orario di apertura</label><input class="segn-input" id="b-orario" type="text" placeholder="Es. Lun-Ven 9:00-18:00"></div>
+        <div class="segn-field"><label class="segn-label">Anno di fondazione</label><input class="segn-input" id="b-anno" type="text"></div>
+        <div class="segn-field"><label class="segn-label">Ente gestore</label><input class="segn-input" id="b-ente" type="text"></div>
+        <div class="segn-field"><label class="segn-label">Sito web</label><input class="segn-input" id="b-sito" type="url" placeholder="https://..."></div>
+        <div class="segn-field"><label class="segn-label">Patrimonio (numero volumi)</label><input class="segn-input" id="b-volumi" type="number"></div>
+        <div class="segn-field"><label class="segn-label">Note Patrimonio</label><textarea class="segn-textarea" id="b-note-patrimonio" style="min-height:60px"></textarea></div>
+        <div class="segn-field"><label class="segn-label">Servizi disponibili</label>
+          <div class="segn-options" style="display:flex;flex-direction:row;gap:16px;">
+            <label class="segn-option"><input type="checkbox" id="b-sala-studio"> Sala studio</label>
+            <label class="segn-option"><input type="checkbox" id="b-wifi"> Wi-Fi</label>
+            <label class="segn-option"><input type="checkbox" id="b-disabili"> Accesso disabili</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4 (Località e Consensi) -->
+      <div class="segn-section" id="b-sez-4">
+        <div class="segn-section-title">Località e Consensi</div>
+        <div class="segn-field">
+          <label class="segn-label">Località</label>
+          <button type="button" id="b-btn-open-loc-modal" style="padding:10px 20px;border-radius:8px;border:none;background:#5a8a5a;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">&#43; Aggiungi località</button>
+          <div id="b-loc-list" style="margin-top:10px;display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+        <div class="segn-consent-box" style="margin-top:16px;">
+          <div class="segn-options" id="b-consensi">
+            <label class="segn-option"><input type="checkbox" name="b_consenso" value="veritiero" id="b-consenso-1"> Dichiaro che le informazioni sono corrette. <span class="req">*</span></label>
+            <label class="segn-option"><input type="checkbox" name="b_consenso" value="pubblicazione" id="b-consenso-2"> Autorizzo la pubblicazione. <span class="req">*</span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOTO BIBLIOTECA -->
+      <div class="segn-section" id="b-sez-img">
+        <div class="segn-section-title">Foto della Biblioteca</div>
+        <div class="segn-field">
+          <label class="segn-label" for="b-immagine">Immagine principale</label>
+          <div class="segn-upload-area" id="b-img-upload-area" onclick="document.getElementById('b-immagine').click()">
+            <div style="font-size:24px;margin-bottom:6px">&#128444;</div>
+            <div style="font-size:13px;color:#666">Clicca per selezionare &mdash; <strong>JPG, PNG, WEBP</strong> &mdash; max 5 MB</div>
+            <div class="segn-file-info" id="b-img-file-info"></div>
+            <div class="segn-upload-progress" id="b-img-upload-progress"><div class="segn-upload-progress-bar" id="b-img-upload-progress-bar"></div></div>
+          </div>
+          <input type="file" id="b-immagine" class="segn-upload-file" accept=".jpg,.jpeg,.png,.webp">
+        </div>
+      </div>
+
+      <div class="segn-footer" id="oss-biblio-footer">
+        <button type="button" class="segn-btn-cancel" id="oss-btn-biblio-cancel">Annulla</button>
+        <button type="submit" class="segn-submit" id="oss-biblio-submit">Salva Biblioteca</button>
+      </div>
+    </form>
+  </div>
+  </div>
+    <!-- MODALE LOCALITÀ -->
+    <div id="loc-modal-backdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:99999;align-items:center;justify-content:center;">
+     <div style="background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,0.3);width:min(760px,96vw);overflow:visible;padding:24px 26px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <div style="font-size:16px;font-weight:700;color:#3a2e00;">&#128205; Aggiungi localit&agrave;</div>
+          <button type="button" id="btn-close-loc-modal" style="background:none;border:none;font-size:22px;cursor:pointer;color:#999;line-height:1;">&times;</button>
+        </div>
+        <div class="segn-cascade" style="margin-bottom:14px;">
+          <div class="segn-field"><label class="segn-label">Provincia</label><div class="segn-dropdown-wrap" id="prov-wrap"><button type="button" class="segn-dropdown-btn" id="prov-btn"><span id="prov-label">&mdash; Seleziona provincia &mdash;</span><span>&#9660;</span></button><div class="segn-dropdown-panel" id="prov-panel"><input class="segn-dropdown-search" id="prov-search" type="text" placeholder="Cerca provincia..."><div class="segn-dropdown-list" id="prov-list"></div></div></div></div>
+          <div class="segn-field"><label class="segn-label">Comune</label><div class="segn-dropdown-wrap" id="com-wrap"><button type="button" class="segn-dropdown-btn" id="com-btn" disabled><span id="com-label">&mdash; seleziona comune &mdash;</span><span>&#9660;</span></button><div class="segn-dropdown-panel" id="com-panel"><input class="segn-dropdown-search" id="com-search" type="text" placeholder="Cerca comune..."><div class="segn-dropdown-list" id="com-list"></div></div></div></div>
+          <div class="segn-field"><label class="segn-label">Frazione</label><div class="segn-dropdown-wrap" id="fraz-wrap"><button type="button" class="segn-dropdown-btn" id="fraz-btn" disabled><span id="fraz-label">&mdash; seleziona frazione &mdash;</span><span>&#9660;</span></button><div class="segn-dropdown-panel" id="fraz-panel"><input class="segn-dropdown-search" id="fraz-search" type="text" placeholder="Cerca frazione..."><div class="segn-dropdown-list" id="fraz-list"></div></div></div></div>
+        </div>
+        <button type="button" id="btn-add-loc" style="width:100%;padding:10px 18px;border-radius:6px;border:none;background:#5a8a5a;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit" disabled>&#43; Aggiungi questa localit&agrave;</button>
+        <div id="loc-list-modal" style="margin-top:16px;display:flex;flex-direction:column;gap:6px;"></div>
+       </div>
+    </div>
+  <!-- FORM TESTIMONIANZE -->
+  <div class="oss-form-wrap" id="oss-form-test-view" style="display: none;">
+    <div class="segn-form-header">
+      <h2 id="oss-form-test-title">Nuova Testimonianza</h2>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="segn-form-back" id="oss-btn-test-wizard-toggle" style="display:none">&#129517; Passa al wizard</button>
+        <button class="segn-form-back" id="oss-btn-test-back">&#8592; Torna alla lista</button>
+      </div>
+    </div>
+
+    <div id="wizard-stepper-test" style="display:none"></div>
+
+    <form id="oss-form-test" novalidate>
+      
+      <!-- SEZ STATO (solo admin) -->
+      <div class="segn-section" id="t-stato-sec" style="display:none">
+        <div class="segn-section-title">Stato segnalazione</div>
+        <div class="segn-field"><label class="segn-label">Stato</label>
+          <div class="stato-radio-group" id="t-stato-group">
+            <label class="stato-pill stato-pill-locked" style="background:#e0e0e0;color:#555;"><input type="radio" name="t_stato" value="incompleta" disabled> Incompleta</label>
+            <label class="stato-pill" style="background:#fff3cd;color:#856404;"><input type="radio" name="t_stato" value="in_attesa"> In attesa</label>
+            <label class="stato-pill" style="background:#cce5ff;color:#004085;"><input type="radio" name="t_stato" value="in_valutazione"> In valutazione</label>
+            <label class="stato-pill" style="background:#ffe5b4;color:#7d4e00;"><input type="radio" name="t_stato" value="da_integrare"> Da integrare</label>
+            <label class="stato-pill" style="background:#d4edda;color:#155724;"><input type="radio" name="t_stato" value="accettata"> Accettata</label>
+            <label class="stato-pill" style="background:#f8d7da;color:#721c24;"><input type="radio" name="t_stato" value="rifiutata"> Rifiutata</label>
+          </div>
+        </div>
+      </div>
+      <!-- STATO READ-ONLY (Pubblico) -->
+      <div id="t-stato-readonly" style="display:none; margin-bottom: 18px;">
+        <span id="t-stato-readonly-val" style="display:inline-flex; padding:6px 13px; border-radius:20px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.03em; background:#f0f0f0; color:#555; border:1px solid #ddd;;margin-top:12px"></span>
+      </div>
+      <!-- STEP 1 -->
+      <div class="segn-section" id="t-sez-1">
+        <div class="segn-section-title">Segnalatore</div>
+        <div class="segn-field"><label class="segn-label">Nome e Cognome <span class="req">*</span></label><input class="segn-input" id="t-nome" type="text" required></div>
+        <div class="segn-field"><label class="segn-label">Email <span class="req">*</span></label><input class="segn-input" id="t-email" type="email" required></div>
+        <div class="segn-field"><label class="segn-label">Telefono</label><input class="segn-input" id="t-tel" type="tel"></div>
+        <div class="segn-field" id="t-pwd-field"><label class="segn-label">Password personale <span class="req">*</span></label>
+          <input class="segn-input" id="t-pwd" type="text" style="-webkit-text-security:disc;text-security:disc;" placeholder="Scegli una password" required>
+          <div class="segn-hint">Ti servirà per riprendere e completare la segnalazione in seguito.</div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="segn-section" id="t-sez-2">
+        <div class="segn-section-title">Dati Testimonianza</div>
+        <div class="segn-field"><label class="segn-label">Titolo <span class="req">*</span></label><input class="segn-input" id="t-titolo" type="text" required></div>
+        <div class="segn-field"><label class="segn-label">Periodo storico</label><input class="segn-input" id="t-periodo" type="text" placeholder="Es. Anni '50, Prima Guerra Mondiale..."></div>
+        <div class="segn-field"><label class="segn-label">Descrizione</label><textarea class="segn-textarea" id="t-descrizione"></textarea></div>
+        <div class="segn-field">
+          <label class="segn-label">Trascrizione</label>
+          <div id="t-trascrizione-editor" style="min-height:150px; background:#fff; border:1px solid #ddd; border-radius:7px; font-family: inherit; font-size: 14px;"></div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <!-- STEP 3 -->
+      <div class="segn-section" id="t-sez-3">
+        <div class="segn-section-title">Media e Località</div>
+        <div class="segn-field"><label class="segn-label">Carica Foto, Video, Audio o Documenti</label>
+          <div class="segn-upload-area" id="t-media-upload-area" onclick="document.getElementById('t-media-input').click()">
+            <div style="font-size:24px;margin-bottom:6px">&#127916;</div>
+            <div style="font-size:13px;color:#666">Clicca per selezionare i file &mdash; <strong>Immagini, Video, Audio, PDF</strong> &mdash; max 10 MB ciascuno</div>
+            <div class="segn-file-info" id="t-media-file-info"></div>
+            <div class="segn-upload-progress" id="t-media-upload-progress"><div class="segn-upload-progress-bar" id="t-media-upload-progress-bar"></div></div>
+          </div>
+          <input type="file" id="t-media-input" class="segn-upload-file" accept="image/*,video/*,audio/*,.pdf,.txt,.doc,.docx" multiple>
+        </div>
+        
+        <!-- Contenitore per le anteprime -->
+        <div id="t-media-list" style="display:flex; flex-direction:column; gap:8px; margin-bottom: 18px;"></div>
+        
+        <div class="segn-field">
+          <label class="segn-label">Località</label>
+          <button type="button" id="t-btn-open-loc-modal" style="padding:10px 20px;border-radius:8px;border:none;background:#5a8a5a;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">&#43; Aggiungi località</button>
+          <div id="t-loc-list" style="margin-top:10px;display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="segn-section" id="t-sez-4">
+        <div class="segn-section-title">Autorizzazioni</div>
+        <div class="segn-consent-box">
+          <div class="segn-options" id="t-consensi">
+            <label class="segn-option"><input type="checkbox" name="t_consenso" value="veritiero" id="t-consenso-1"> Dichiaro che le informazioni sono corrette. <span class="req">*</span></label>
+            <label class="segn-option"><input type="checkbox" name="t_consenso" value="pubblicazione" id="t-consenso-2"> Autorizzo la pubblicazione. <span class="req">*</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="segn-footer" id="oss-test-footer">
+        <button type="button" class="segn-btn-cancel" id="oss-btn-test-cancel">Annulla</button>
+        <button type="submit" class="segn-submit" id="oss-test-submit">Salva Testimonianza</button>
+      </div>
+    </form>
+  </div>
+  
+</div>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const URL_VISUALIZZAZIONE = 'https://magazine.borghiesentieridellalaga.it/osservatorio/';
+function vaiA(url) {
+  // Tentiamo con window.open, che aggira i blocchi sandbox di Webnode
+  window.open(url, '_top');
+  
+  // Fallback: se window.open fallisce, proviamo il classico redirect
+  setTimeout(function() {
+    try {
+      if (window.top) window.top.location.href = url;
+      else window.location.href = url;
+    } catch(e) {
+      window.location.href = url;
+    }
+  }, 100);
+}
+// ─── Bootstrap Supabase ──────────────────────────────────────────
+const _sbUrl = _ossCfg.supabase.url;
+const _sbKey = _ossCfg.supabase.anonKey;
+const sb = createClient(_sbUrl, _sbKey, { auth: { persistSession: false } });
+
+const COLL = 'v_segnalazioni_unificate';
+const IMG_COLL = 'immagini';
+
+// ─── RECUPERO DATI DAL LOCALSTORAGE ───
+let _editingId = localStorage.getItem('oss_edit_id') || null;
+const IS_ADMIN = localStorage.getItem('oss_is_admin') === 'true';
+let TIPO_RECORD = localStorage.getItem('oss_tipo_record') || 'opera';
+const _adminPwdHash = sessionStorage.getItem('oss_saved_pwd_hash'); // Recupera l'hash dell'admin
+let IMG_REF_COLL = 'segnalazioni_opere';
+if (TIPO_RECORD === 'biblioteca') IMG_REF_COLL = 'segnalazioni_biblioteche';
+else if (TIPO_RECORD === 'testimonianza') IMG_REF_COLL = 'segnalazioni_testimonianze';
+
+// ─── Variabili di Stato ───
+let _province = [];
+let _argomenti = [];
+let _localita = [];
+let _localita_biblio = [];
+let _target_loc_list = 'opera';
+let _selProvince = [], _selComuni = [], _selFrazioni = [];
+let _uploadedAllegato = null;
+let _uploadedImmagine = null;
+let _uploadedImmagineBiblio = null;
+let _wizardMode = false;
+let _wizardIndice = 0;
+let _wizardProgresso = -1;
+let _wizardLiberoMode = false;
+let _wizardContinuaBtn = null;
+let _hasExistingPassword = false;
+let _datiApertura = null;
+let _pwdHashSegnalazione = null;
+
+// ─── Riferimenti DOM ───
+const formView = document.getElementById('oss-form-view');
+const biblioView = document.getElementById('oss-form-biblio-view');
+const testView = document.getElementById('oss-form-test-view');
+const testForm = document.getElementById('oss-form-test');
+const testSubmit = document.getElementById('oss-test-submit');
+
+// Inizializza Quill per la trascrizione
+let quillTest = null;
+if (document.getElementById('t-trascrizione-editor')) {
+  quillTest = new Quill('#t-trascrizione-editor', {
+    theme: 'snow',
+    placeholder: 'Scrivi la trascrizione completa qui...',
+    modules: {
+      toolbar: [
+        ['bold', 'italic', 'underline'],
+        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+        ['link'],
+        ['clean']
+      ]
+    }
+  });
+}
+const formTitle = document.getElementById('oss-form-title');
+const consensiSec = document.getElementById('oss-consensi-sec');
+const ossForm = document.getElementById('oss-form');
+const ossSubmit = document.getElementById('oss-submit');
+const ossGlobalErr = document.getElementById('oss-global-err');
+const biblioForm = document.getElementById('oss-form-biblio');
+const biblioSubmit = document.getElementById('oss-biblio-submit');
+
+const SEZIONI_WIZARD = [
+  {sez:1, id:'sez-1', label:'Segnalatore'}, {sez:2, id:'sez-2', label:'Opera e autore'},
+  {sez:3, id:'sez-3', label:'Tipologia'}, {sez:4, id:'sez-4', label:'Territorio'},
+  {sez:5, id:'sez-5', label:'Contenuti'}, {sez:6, id:'sez-6', label:'Reperibilità'},
+  {sez:7, id:'sez-7', label:'Copertina'}, {sez:8, id:'sez-8', label:'Contatti'},
+  {sez:9, id:'sez-9', label:'Biblioteca'}, {sez:10, id:'oss-consensi-sec', label:'Autorizzazioni'}
+];
+const SEZIONI_WIZARD_BIBLIO = [
+  {sez:1, id:'b-sez-1', label:'Segnalatore'}, {sez:2, id:'b-sez-2', label:'Dati Biblioteca'},
+  {sez:3, id:'b-sez-3', label:'Servizi'}, {sez:4, id:'b-sez-img', label:'Immagine'},
+  {sez:5, id:'b-sez-4', label:'Località e Consensi'}
+];
+let _wizardBiblioIndice = 0;
+let _wizardBiblioProgresso = -1;
+let _wizardBiblioContinuaBtn = null;
+// ─── Variabili Testimonianze ───
+let _localita_test = [];
+let _uploadedMediaTest = [];
+let _wizardTestIndice = 0;
+let _wizardTestProgresso = -1;
+let _wizardTestContinuaBtn = null;
+let _bibliotecheDaSpuntare = [];
+const SEZIONI_WIZARD_TEST = [
+  {sez:1, id:'t-sez-1', label:'Segnalatore'}, 
+  {sez:2, id:'t-sez-2', label:'Testimonianza'},
+  {sez:3, id:'t-sez-3', label:'Media e Località'}, 
+  {sez:4, id:'t-sez-4', label:'Autorizzazioni'}
+];
+
+async function sha256(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+function syncPillole(nomeInput) {
+  document.querySelectorAll('input[name="' + nomeInput + '"]').forEach(inp => {
+    const pill = inp.closest('.stato-pill');
+    if (pill) {
+      if (inp.checked) pill.classList.add('active');
+      else pill.classList.remove('active');
+    }
+  });
+}
+
+// Listener unico per tutti i cambi di stato
+['stato', 'b_stato', 't_stato'].forEach(nome => {
+  document.querySelectorAll('input[name="' + nome + '"]').forEach(inp => {
+    inp.addEventListener('change', () => syncPillole(nome));
+  });
+});
+function showNotify(type, title, msg, autohide) {
+  document.querySelectorAll('.segn-notify').forEach(el => el.remove());
+  const n = document.createElement('div'); n.className = 'segn-notify ' + type;
+  n.innerHTML = '<span class="segn-notify-icon">' + (type==='success'?'✅':'⚠️') + '</span><div class="segn-notify-body"><div class="segn-notify-title">' + title + '</div><div class="segn-notify-msg">' + (msg||'') + '</div></div><button class="segn-notify-close">&times;</button>';
+  n.querySelector('.segn-notify-close').onclick = () => n.remove();
+  document.body.appendChild(n);
+  if(autohide) setTimeout(()=>n.remove(), autohide);
+}
+
+function tornaAllaLista() {
+  localStorage.removeItem('oss_edit_id');
+  localStorage.removeItem('oss_is_admin');
+  localStorage.removeItem('oss_tipo_record');
+  vaiA(URL_VISUALIZZAZIONE);
+}
+
+document.getElementById('oss-btn-back').addEventListener('click', tornaAllaLista);
+document.getElementById('oss-btn-cancel').addEventListener('click', tornaAllaLista);
+document.getElementById('oss-btn-biblio-back').addEventListener('click', tornaAllaLista);
+document.getElementById('oss-btn-biblio-cancel').addEventListener('click', tornaAllaLista);
+document.getElementById('oss-btn-test-back').addEventListener('click', tornaAllaLista);
+document.getElementById('oss-btn-test-cancel').addEventListener('click', tornaAllaLista);
+
+async function precompilaTest(data) {
+  document.getElementById('t-nome').value = data.nome_cognome || '';
+  document.getElementById('t-email').value = data.email || '';
+  document.getElementById('t-tel').value = data.telefono || '';
+  document.getElementById('t-titolo').value = data.test_titolo || '';
+  document.getElementById('t-periodo').value = data.test_periodo_storico || '';
+  document.getElementById('t-descrizione').value = data.test_descrizione || '';
+  
+  if (quillTest) quillTest.root.innerHTML = data.test_trascrizione || '';
+
+  if (data.password) {
+    const pwdField = document.getElementById('t-pwd-field');
+    if (pwdField) pwdField.style.display = 'none';
+    _hasExistingPassword = true;
+  }
+
+  if (data.consensi && Array.isArray(data.consensi)) {
+    document.querySelectorAll('[name="t_consenso"]').forEach(c => {
+      c.checked = data.consensi.includes(c.value);
+    });
+  }
+
+  _localita_test = [];
+  if (data.provincia) {
+    _localita_test.push({
+      key: (data.provincia||'') + '|' + (data.comune||'') + '|' + (data.frazione||''),
+      provincia: data.provincia,
+      comune: data.comune || null,
+      frazione: data.frazione || null
+    });
+  }
+  renderLocListTest();
+
+  // Carica media esistenti
+  try {
+    const { data: imgs } = await sb.from(IMG_COLL).select('*').eq('ref_collection', 'segnalazioni_testimonianze').eq('ref_id', data.id).order('ordine');
+    if (imgs && imgs.length > 0) {
+      const listEl = document.getElementById('t-media-list');
+      listEl.innerHTML = ''; 
+      _uploadedMediaTest = imgs.map(img => ({ id: img.id, url: img.url, tipo: img.tipo, didascalia: img.didascalia, cropX: img.cropX, cropY: img.cropY, cropW: img.cropW, cropH: img.cropH }));
+      
+      let _firstImageIndex = -1;
+      for (let _i = 0; _i < imgs.length; _i++) {
+        if (imgs[_i].tipo === 'image') { _firstImageIndex = _i; break; }
+      }
+
+      imgs.forEach((img, index) => {
+        // Prendiamo il riferimento esatto dell'oggetto dentro _uploadedMediaTest, non creiamo una copia
+        const mediaObj = _uploadedMediaTest.find(m => m.id === img.id) || { id: img.id, url: img.url, tipo: img.tipo, didascalia: img.didascalia, cropX: img.cropX, cropY: img.cropY, cropW: img.cropW, cropH: img.cropH };
+        const { wrapper, btn } = creaRigaMedia(mediaObj, img.didascalia || 'File allegato');
+        
+        if (IS_ADMIN && index === _firstImageIndex) {
+          const btnCrop = document.createElement('button');
+          btnCrop.type = 'button';
+          btnCrop.innerHTML = '✂';
+          btnCrop.title = 'Ritaglia copertina';
+          btnCrop.style.cssText = 'color:#8d7700; background:none; border:none; cursor:pointer; font-size:16px; padding:0 4px; line-height:1; margin-right:4px;';
+          
+          btnCrop.addEventListener('click', (e) => {
+            e.stopPropagation();
+            apriModaleCrop(img.url, img.id, { cropX: img.cropX, cropY: img.cropY, cropW: img.cropW, cropH: img.cropH }, (nuovoCrop) => {
+              img.cropX = nuovoCrop.cropX;
+              img.cropY = nuovoCrop.cropY;
+              img.cropW = nuovoCrop.cropW;
+              img.cropH = nuovoCrop.cropH;
+              mediaObj.cropX = nuovoCrop.cropX;
+              mediaObj.cropY = nuovoCrop.cropY;
+              mediaObj.cropW = nuovoCrop.cropW;
+              mediaObj.cropH = nuovoCrop.cropH;
+              const _memMedia = _uploadedMediaTest.find(m => m.id === img.id);
+              if (_memMedia) {
+                _memMedia.cropX = nuovoCrop.cropX;
+                _memMedia.cropY = nuovoCrop.cropY;
+                _memMedia.cropW = nuovoCrop.cropW;
+                _memMedia.cropH = nuovoCrop.cropH;
+              }
+              const oldImg = wrapper.querySelector('img');
+              if (oldImg) {
+                oldImg.src = urlImmagineDaDoc({ url: img.url, cropX: nuovoCrop.cropX, cropY: nuovoCrop.cropY, cropW: nuovoCrop.cropW, cropH: nuovoCrop.cropH }, 100);
+              }
+            });
+          });
+          
+          wrapper.insertBefore(btnCrop, btn);
+        }
+
+        btn.addEventListener('click', async () => {
+          if (!confirm('Rimuovere questo file?')) return;
+          btn.disabled = true;
+          btn.innerHTML = '...';
+          await cancellaDaCloudinary(img.url);
+          await sb.rpc('delete_immagine_admin', { p_id: img.id });
+          _uploadedMediaTest = _uploadedMediaTest.filter(m => m.id !== img.id);
+          wrapper.remove();
+        });
+        
+        listEl.appendChild(wrapper);
+      });
+    }
+  } catch(e) { console.warn('Errore caricamento media', e); }
+}
+
+async function salvaFormTest(isFinal) {
+  const payload = {
+    id: _editingId || null,
+    nome_cognome: document.getElementById('t-nome').value.trim(),
+    email: document.getElementById('t-email').value.trim(),
+    telefono: document.getElementById('t-tel').value.trim() || null,
+    test_titolo: document.getElementById('t-titolo').value.trim(),
+    test_periodo_storico: document.getElementById('t-periodo').value.trim() || null,
+    test_descrizione: document.getElementById('t-descrizione').value.trim() || null,
+    test_trascrizione: quillTest ? (quillTest.getText().trim() ? quillTest.root.innerHTML : null) : null,
+  };
+
+  // Località
+  if (_localita_test.length > 0) {
+    const provs = _localita_test.map(l => l.provincia).filter(Boolean);
+    const coms = _localita_test.map(l => l.comune).filter(Boolean);
+    const frazs = _localita_test.map(l => l.frazione).filter(Boolean);
+    payload.provincia = [...new Set(provs)].join(', ') || null;
+    payload.comune = [...new Set(coms)].join(', ') || null;
+    payload.frazione = [...new Set(frazs)].join(', ') || null;
+  }
+
+  // Consensi e Stato
+  const tConsensiChecked = [...document.querySelectorAll('[name="t_consenso"]')].filter(c=>c.checked).map(c=>c.value);
+  if (tConsensiChecked.length > 0) payload.consensi = tConsensiChecked;
+  
+  if (isFinal) {
+    if (IS_ADMIN) {
+      const tStatoEl = document.querySelector('input[name="t_stato"]:checked');
+      // Se l'Admin ha selezionato uno stato attivo (es. Accettata), usa quello
+      if (tStatoEl && tStatoEl.value !== 'incompleta') {
+        payload.stato = tStatoEl.value;
+      } else {
+        // Se è 'incompleta' (pre-selezionato) e siamo nel wizard, forziamo 'in_attesa'
+        if (_wizardMode) {
+          payload.stato = 'in_attesa';
+        } else {
+          payload.stato = 'incompleta'; // Salvataggio da vista unica
+        }
+      }
+    } else {
+      payload.stato = 'in_attesa'; // Pubblico
+    }
+    payload.progresso_sezione = null;
+  } else {
+    payload.stato = 'incompleta';
+    payload.progresso_sezione = _wizardTestIndice;
+  }
+
+  // Password
+  if (!IS_ADMIN) {
+    const pwdVal = document.getElementById('t-pwd')?.value.trim();
+    if (pwdVal) payload.password = await sha256(pwdVal);
+    else if (_datiApertura && _datiApertura.password) payload.password = _datiApertura.password;
+  } else {
+    payload.password = _datiApertura ? _datiApertura.password : null;
+  }
+
+  // Calcola gli ID strutturati delle località per segnalazioni_localita
+  let _localitaPerRpcTest = [];
+  if (_localita_test.length > 0) {
+    const _calcolateTest = await calcolaLocalitaIdsEDipendenze(_localita_test);
+    _localitaPerRpcTest = _calcolateTest.localitaJoin.rows || [];
+  }
+
+  const { data: newId, error } = await sb.rpc('salva_segnalazione_testimonianza', { payload: payload, p_localita: _localitaPerRpcTest });
+  if (error) throw error;
+  _editingId = newId;
+
+  // Salvataggio Media Multipli (solo i file NUOVI, senza ID)
+  const mediaDaSalvare = _uploadedMediaTest.filter(m => !m.id);
+  
+  if (mediaDaSalvare.length > 0) {
+    const righeImmagini = mediaDaSalvare.map((m, idx) => ({
+      url: m.url,
+      ref_collection: 'segnalazioni_testimonianze',
+      ref_id: newId,
+      copertina: idx === 0,
+      tipo: m.tipo,
+      ruolo: idx === 0 ? 'copertina' : 'allegato',
+      didascalia: m.didascalia || '',
+      ordine: idx
+    }));
+    
+    await sb.from(IMG_COLL).insert(righeImmagini);
+    
+    // Ricarica i media dal DB per avere gli ID aggiornati
+    const { data: newImgs } = await sb.from(IMG_COLL).select('*').eq('ref_collection', 'segnalazioni_testimonianze').eq('ref_id', newId);
+    if (newImgs) {
+      // Salviamo le didascalie che l'utente ha digitato per i file esistenti prima di sovrascrivere l'array
+      const didascalieAttuali = {};
+      _uploadedMediaTest.forEach(m => { if(m.id) didascalieAttuali[m.id] = m.didascalia; });
+
+      _uploadedMediaTest = newImgs.map(img => ({ 
+        id: img.id, 
+        url: img.url, 
+        tipo: img.tipo, 
+        didascalia: didascalieAttuali[img.id] !== undefined ? didascalieAttuali[img.id] : img.didascalia,
+        cropX: img.cropX, cropY: img.cropY, cropW: img.cropW, cropH: img.cropH
+      }));
+    }
+  }
+
+  // Aggiorna le didascalie dei file esistenti tramite la nuova funzione universale
+  const mediaEsistenti = _uploadedMediaTest.filter(m => m.id);
+  const pwdPerImmagine = _adminPwdHash || _pwdHashSegnalazione || (_datiApertura ? _datiApertura.password : null) || payload.password;
+  
+  for (const m of mediaEsistenti) {
+    const { error: upErr } = await sb.rpc('update_immagine_secure', { 
+      p_id: m.id, 
+      p_pwd_hash: pwdPerImmagine,
+      p_data: { didascalia: m.didascalia || '' }
+    });
+    if (upErr) console.warn('Errore aggiornamento didascalia:', upErr);
+  }
+}
+// ─── PRECOMPILA BIBLIOTECA ───
+async function precompilaBiblio(data) {
+  document.getElementById('b-nome').value = data.nome_cognome || '';
+  document.getElementById('b-email').value = data.email || '';
+  document.getElementById('b-tel').value = data.telefono || '';
+
+  const pwdField = document.getElementById('b-pwd-field');
+  if (data.password) {
+    if (pwdField) pwdField.style.display = 'none';
+    _hasExistingPassword = true;
+  }
+
+  document.getElementById('b-nome-bib').value = data.biblio_nome || '';
+  document.getElementById('b-indirizzo').value = data.biblio_indirizzo || '';
+  document.getElementById('b-cap').value = data.biblio_cap || '';
+  document.getElementById('b-referente').value = data.biblio_referente || '';
+  document.getElementById('b-ref-email').value = data.biblio_referente_email || '';
+  document.getElementById('b-ref-tel').value = data.biblio_referente_tel || '';
+  document.getElementById('b-latitudine').value = data.biblio_latitudine !== null && data.biblio_latitudine !== undefined ? data.biblio_latitudine : '';
+  document.getElementById('b-longitudine').value = data.biblio_longitudine !== null && data.biblio_longitudine !== undefined ? data.biblio_longitudine : '';
+  document.getElementById('b-orario').value = data.biblio_orario_apertura || '';
+  document.getElementById('b-anno').value = data.biblio_anno_fondazione || '';
+  document.getElementById('b-ente').value = data.biblio_ente_gestore || '';
+  document.getElementById('b-sito').value = data.biblio_sito_web || '';
+  document.getElementById('b-volumi').value = data.biblio_patrimonio_volumi !== null && data.biblio_patrimonio_volumi !== undefined ? data.biblio_patrimonio_volumi : '';
+  document.getElementById('b-note-patrimonio').value = data.biblio_patrimonio_note || '';
+
+  document.getElementById('b-sala-studio').checked = !!data.biblio_sala_studio;
+  document.getElementById('b-wifi').checked = !!data.biblio_wifi;
+  document.getElementById('b-disabili').checked = !!data.biblio_accesso_disabili;
+
+  const consensiSalvati = Array.isArray(data.consensi) ? data.consensi : [];
+  if(document.getElementById('b-consenso-1')) document.getElementById('b-consenso-1').checked = consensiSalvati.includes('veritiero');
+  if(document.getElementById('b-consenso-2')) document.getElementById('b-consenso-2').checked = consensiSalvati.includes('pubblicazione');
+  
+  _localita_biblio = [];
+  if (data.provincia) {
+    _localita_biblio.push({
+      key: (data.provincia||'') + '|' + (data.comune||'') + '|' + (data.frazione||''),
+      provincia: data.provincia,
+      comune: data.comune || null,
+      frazione: data.frazione || null
+    });
+  }
+  renderLocListBiblio();  
+
+  // Carica e mostra l'immagine esistente
+  try {
+    const { data: imgs } = await sb.from(IMG_COLL).select('*').eq('ref_collection', 'segnalazioni_biblioteche').eq('ref_id', data.id).order('ordine');
+    if (imgs && imgs.length > 0) {
+      const img = imgs[0];
+      _uploadedImmagineBiblio = { url: img.url, firestoreId: img.id };
+      const area = document.getElementById('b-img-upload-area');
+      area.classList.add('has-file');
+      
+      area.querySelectorAll('.segn-preview-img, .btn-rimuovi-img').forEach(el => el.remove());
+      
+      const imgEl = document.createElement('img');
+      imgEl.src = ottimizzaImmagine(img.url, 300);
+      imgEl.className = 'segn-preview-img';
+      area.appendChild(imgEl);
+      
+      const btnRow = document.createElement('div');
+      btnRow.style.cssText = 'display:flex; gap:8px; justify-content:center; margin-top:8px;';
+
+      if (IS_ADMIN) {
+        const btnRitaglia = document.createElement('button');
+        btnRitaglia.type = 'button';
+        btnRitaglia.innerHTML = '✂ Ritaglia';
+        btnRitaglia.style.cssText = 'padding:4px 10px; border-radius:6px; border:1px solid #8d7700; background:#fffbe6; color:#8d7700; font-size:12px; cursor:pointer; font-family:inherit; font-weight:600;';
+        
+        btnRitaglia.addEventListener('click', (e) => {
+          e.stopPropagation();
+          apriModaleCrop(img.url, img.id, { cropX: img.cropX, cropY: img.cropY, cropW: img.cropW, cropH: img.cropH }, (nuovoCrop) => {
+            area.querySelectorAll('.segn-preview-img').forEach(el => el.remove());
+            const imgNuova = document.createElement('img');
+            imgNuova.src = urlImmagineDaDoc({ url: img.url, cropX: nuovoCrop.cropX, cropY: nuovoCrop.cropY, cropW: nuovoCrop.cropW, cropH: nuovoCrop.cropH }, 300);
+            imgNuova.className = 'segn-preview-img';
+            area.insertBefore(imgNuova, btnRow);
+          });
+        });
+        btnRow.appendChild(btnRitaglia);
+      }
+
+      const btnRim = document.createElement('button');
+      btnRim.type = 'button';
+      btnRim.className = 'btn-rimuovi-img';
+      btnRim.innerHTML = '&#10060; Rimuovi immagine';
+      btnRim.style.cssText = 'padding:4px 10px; border-radius:6px; border:1px solid #c0392b; background:#fde8e8; color:#c0392b; font-size:12px; cursor:pointer; font-family:inherit;';
+      
+      btnRim.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (!confirm("Rimuovere l'immagine?")) return;
+        btnRim.disabled = true; btnRim.innerHTML = '...';
+        await cancellaDaCloudinary(img.url);
+        await sb.rpc('delete_immagine_admin', { p_id: img.id });
+        _uploadedImmagineBiblio = null;
+        area.classList.remove('has-file');
+        area.querySelectorAll('.segn-preview-img, .btn-rimuovi-img').forEach(el => el.remove());
+      });
+      
+      btnRow.appendChild(btnRim);
+      area.appendChild(btnRow);
+    }
+  } catch(e) { console.warn('Errore caricamento immagine', e); }  
+}
+
+
+// ─── GESTIONE LOCALITÀ (Modale e Dropdown) ───
+let _comuniCacheBySigla = {};
+let _frazioniCacheByComune = {};
+
+async function caricaComuniDiProvincia(sigla, provinciaNome) {
+  if (_comuniCacheBySigla[sigla]) return _comuniCacheBySigla[sigla];
+  const { data, error } = await sb.from('comuni').select('id, nome').eq('provincia_id', sigla).order('nome');
+  if (error) throw error;
+  const comuni = (data || []).map(c => ({ id: c.id, nome: c.nome || "", provinciaNome }));
+  _comuniCacheBySigla[sigla] = comuni;
+  return comuni;
+}
+
+async function caricaFrazioniDiComune(comuneId) {
+  if (_frazioniCacheByComune[comuneId]) return _frazioniCacheByComune[comuneId];
+  const { data, error } = await sb.from('frazioni').select('id, nome').eq('comune_id', comuneId).order('nome');
+  if (error) throw error;
+  const frazioni = (data || []).map(f => ({ id: f.id, nome: f.nome || "", comuneId }));
+  _frazioniCacheByComune[comuneId] = frazioni;
+  return frazioni;
+}
+
+function buildDropdown(btnId, panelId, searchId, listId, items, labelId, onSelect) {
+  const btn = document.getElementById(btnId);
+  const panel = document.getElementById(panelId);
+  const search = document.getElementById(searchId);
+  const list = document.getElementById(listId);
+  const labelEl = document.getElementById(labelId);
+  if (!btn || !panel || !list) return null;
+  
+  function renderItems(filter) {
+    list.innerHTML = '';
+    const filtered = filter ? items.filter(i => i.toLowerCase().includes(filter.toLowerCase())) : items;
+    if (!filtered.length) { list.innerHTML = '<div class="segn-dropdown-empty">Nessun risultato</div>'; return; }
+    filtered.forEach(item => {
+      const row = document.createElement('label');
+      row.className = 'segn-dropdown-item';
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = item;
+      cb.addEventListener('change', () => { onSelect(item, cb.checked); updateLabel(); });
+      row.appendChild(cb); row.appendChild(document.createTextNode(item));
+      list.appendChild(row);
+    });
+  }
+  function updateLabel() {
+    const checked = [...list.querySelectorAll('input:checked')].map(c => c.value);
+    labelEl.textContent = checked.length ? checked.join(', ') : (btn.dataset.placeholder || '— Seleziona —');
+  }
+  function syncChecks(selected) {
+    list.querySelectorAll('input').forEach(cb => { cb.checked = selected.includes(cb.value); });
+    updateLabel();
+  }
+  btn.onclick = (e) => {
+    e.stopPropagation(); e.preventDefault();
+    if (btn.disabled) return;
+    const isOpen = panel.classList.contains('open');
+    document.querySelectorAll('.segn-dropdown-panel').forEach(p => p.classList.remove('open'));
+    if (!isOpen) panel.classList.add('open');
+  };
+  panel.onclick = e => e.stopPropagation();
+  if (search) search.oninput = () => renderItems(search.value);
+  if (!document._dropdownListenerAdded) {
+    document._dropdownListenerAdded = true;
+    document.addEventListener('click', () => { document.querySelectorAll('.segn-dropdown-panel').forEach(p => p.classList.remove('open')); });
+  }
+  renderItems('');
+  return { syncChecks, updateLabel, renderItems };
+}
+
+let provDropdown, comDropdown, frazDropdown;
+
+function initProvDropdown() {
+  const items = _province.map(p => p.nome);
+  document.getElementById('prov-btn').dataset.placeholder = '— Seleziona provincia —';
+  provDropdown = buildDropdown('prov-btn','prov-panel','prov-search','prov-list', items, 'prov-label', async (nome, checked) => {
+    if (checked) { if (!_selProvince.includes(nome)) _selProvince.push(nome); }
+    else { _selProvince = _selProvince.filter(v => v !== nome); }
+    _selComuni = []; _selFrazioni = [];
+    resetComDropdown(); resetFrazDropdown();
+    if (_selProvince.length === 1) {
+      const sigla = _province.find(p => p.nome === _selProvince[0])?.sigla || _selProvince[0];
+      document.getElementById('com-list').innerHTML = '<div class="segn-dropdown-empty">Caricamento...</div>';
+      const comuniCaricati = await caricaComuniDiProvincia(sigla);
+      const comuniDisp = comuniCaricati.map(c => c.nome);
+      initComDropdown(comuniDisp, sigla); // <-- Aggiunta la sigla
+      document.getElementById('com-btn').disabled = false;
+    }
+    document.getElementById('btn-add-loc').disabled = _selProvince.length === 0;
+  });
+}
+function initComDropdown(items, sigla) {
+  document.getElementById('com-list').innerHTML = '';
+  document.getElementById('com-btn').dataset.placeholder = '— Seleziona comune —';
+  comDropdown = buildDropdown('com-btn','com-panel','com-search','com-list', items, 'com-label', async (nome, checked) => {
+    if (checked) { if (!_selComuni.includes(nome)) _selComuni.push(nome); }
+    else { _selComuni = _selComuni.filter(v => v !== nome); }
+    _selFrazioni = [];
+    resetFrazDropdown();
+    
+    if (_selComuni.length === 1) {
+      document.getElementById('fraz-list').innerHTML = '<div class="segn-dropdown-empty">Caricamento...</div>';
+      
+      // Recupera l'ID del comune dalla cache usando il nome
+      const comuniCache = _comuniCacheBySigla[sigla] || [];
+      const comObj = comuniCache.find(c => c.nome === _selComuni[0]);
+      
+      if (comObj) {
+        const frazioniCaricate = await caricaFrazioniDiComune(comObj.id);
+        const frazioniDisp = frazioniCaricate.map(f => f.nome);
+        initFrazDropdown(frazioniDisp);
+        document.getElementById('fraz-btn').disabled = false;
+      }
+    }
+  });
+}
+
+function initFrazDropdown(items) {
+  document.getElementById('fraz-list').innerHTML = '';
+  document.getElementById('fraz-btn').dataset.placeholder = '— Seleziona frazione —';
+  frazDropdown = buildDropdown('fraz-btn','fraz-panel','fraz-search','fraz-list', items, 'fraz-label', (nome, checked) => {
+    if (checked) { if (!_selFrazioni.includes(nome)) _selFrazioni.push(nome); }
+    else { _selFrazioni = _selFrazioni.filter(v => v !== nome); }
+  });
+}
+
+function resetComDropdown() {
+  document.getElementById('com-list').innerHTML = '';
+  document.getElementById('com-label').textContent = '— seleziona comune —';
+  document.getElementById('com-btn').disabled = true;
+}
+function resetFrazDropdown() {
+  document.getElementById('fraz-list').innerHTML = '';
+  document.getElementById('fraz-label').textContent = '— seleziona frazione —';
+  document.getElementById('fraz-btn').disabled = true;
+}
+
+function renderLocList() {
+  const containers = [document.getElementById('loc-list'), document.getElementById('loc-list-modal')].filter(Boolean);
+  containers.forEach(container => {
+    container.innerHTML = '';
+    _localita.forEach((loc, i) => {
+      const el = document.createElement('div');
+      el.style.cssText = 'display:flex;align-items:center;gap:8px;background:#f8f5e8;border:1px solid #e8e0cc;border-radius:6px;padding:7px 12px;font-size:13px;';
+      el.innerHTML = '<span style="flex:1">📍 ' + [loc.provincia,loc.comune,loc.frazione].filter(Boolean).join(' > ') + '</span><button type="button" style="background:none;border:none;cursor:pointer;color:#c0392b;font-size:16px" data-idx="' + i + '">&times;</button>';
+      el.querySelector('button').addEventListener('click', () => { _localita.splice(i,1); renderLocList(); });
+      container.appendChild(el);
+    });
+  });
+}
+function renderLocListBiblio() {
+  const container = document.getElementById('b-loc-list');
+  if (!container) return;
+  container.innerHTML = '';
+  _localita_biblio.forEach((loc, i) => {
+    const el = document.createElement('div');
+    el.style.cssText = 'display:flex;align-items:center;gap:8px;background:#f8f5e8;border:1px solid #e8e0cc;border-radius:6px;padding:7px 12px;font-size:13px;';
+    el.innerHTML = '<span style="flex:1">📍 ' + [loc.provincia,loc.comune,loc.frazione].filter(Boolean).join(' > ') + '</span><button type="button" style="background:none;border:none;cursor:pointer;color:#c0392b;font-size:16px" data-idx="' + i + '">&times;</button>';
+    el.querySelector('button').addEventListener('click', () => { _localita_biblio.splice(i,1); renderLocListBiblio(); });
+    container.appendChild(el);
+  });
+}
+function renderLocListTest() {
+  const container = document.getElementById('t-loc-list');
+  if (!container) return;
+  container.innerHTML = '';
+  _localita_test.forEach((loc, i) => {
+    const el = document.createElement('div');
+    el.style.cssText = 'display:flex;align-items:center;gap:8px;background:#f8f5e8;border:1px solid #e8e0cc;border-radius:6px;padding:7px 12px;font-size:13px;';
+    el.innerHTML = '<span style="flex:1">📍 ' + [loc.provincia,loc.comune,loc.frazione].filter(Boolean).join(' > ') + '</span><button type="button" style="background:none;border:none;cursor:pointer;color:#c0392b;font-size:16px" data-idx="' + i + '">&times;</button>';
+    el.querySelector('button').addEventListener('click', () => { _localita_test.splice(i,1); renderLocListTest(); });
+    container.appendChild(el);
+  });
+}
+function chiudiLocModal() { document.getElementById('loc-modal-backdrop').style.display = 'none'; }
+
+// Inizializza i bottoni della modale all'avvio
+const btnOpenLocModal = document.getElementById('btn-open-loc-modal');
+const btnCloseLocModal = document.getElementById('btn-close-loc-modal');
+const locModalBackdrop = document.getElementById('loc-modal-backdrop');
+const btnAddLoc = document.getElementById('btn-add-loc');
+
+if (btnOpenLocModal) btnOpenLocModal.addEventListener('click', () => {
+  _target_loc_list = 'opera';
+  _selProvince = []; _selComuni = []; _selFrazioni = [];
+  initProvDropdown();
+  resetComDropdown(); resetFrazDropdown();
+  btnAddLoc.disabled = true;
+  locModalBackdrop.style.display = 'flex';
+});
+
+// Aggiungi il listener per il bottone "Aggiungi località" del form Biblioteche
+const bBtnOpenLocModal = document.getElementById('b-btn-open-loc-modal');
+const tBtnOpenLocModal = document.getElementById('t-btn-open-loc-modal');
+if (tBtnOpenLocModal) {
+  tBtnOpenLocModal.addEventListener('click', () => {
+    _target_loc_list = 'test';
+    _selProvince = []; _selComuni = []; _selFrazioni = [];
+    initProvDropdown();
+    resetComDropdown(); resetFrazDropdown();
+    btnAddLoc.disabled = true;
+    locModalBackdrop.style.display = 'flex';
+  });
+}
+if (bBtnOpenLocModal) {
+  bBtnOpenLocModal.addEventListener('click', () => {
+    _target_loc_list = 'biblio';
+    _selProvince = []; _selComuni = []; _selFrazioni = [];
+    initProvDropdown();
+    resetComDropdown(); resetFrazDropdown();
+    btnAddLoc.disabled = true;
+    locModalBackdrop.style.display = 'flex';
+  });
+}
+if (btnCloseLocModal) btnCloseLocModal.addEventListener('click', chiudiLocModal);
+if (locModalBackdrop) locModalBackdrop.addEventListener('click', e => { if (e.target === locModalBackdrop) chiudiLocModal(); });
+
+if (btnAddLoc) btnAddLoc.addEventListener('click', () => {
+  if (_selProvince.length === 0) return;
+  const key = _selProvince.join(',') + '|' + _selComuni.join(',') + '|' + _selFrazioni.join(',');
+  
+  let targetList = _localita;
+  if (_target_loc_list === 'biblio') targetList = _localita_biblio;
+  if (_target_loc_list === 'test') targetList = _localita_test;
+
+  if (targetList.find(l => l.key === key)) { alert('Località già aggiunta.'); return; }
+  
+  targetList.push({
+    key,
+    provincia: _selProvince.join(','),
+    comune: _selComuni.join(','),
+    frazione: _selFrazioni.join(',')
+  });
+  
+  if (_target_loc_list === 'biblio') renderLocListBiblio();
+  else if (_target_loc_list === 'test') renderLocListTest();
+  else renderLocList();
+  
+  chiudiLocModal();
+});
+
+// Aggiungi anche l'evento per il cambio provincia/comune
+document.getElementById('sel-provincia')?.addEventListener("change", async () => {
+  const cache = { province: _province }; 
+  const selP = document.getElementById("sel-provincia");
+  const selC = document.getElementById("sel-comune");
+  const selF = document.getElementById("sel-frazione");
+  selF.innerHTML = '<option value="">Frazione (facolt.)...</option>'; selF.disabled = true;
+  if (!selP.value) { selC.innerHTML = '<option value="">Comune...</option>'; selC.disabled = true; return; }
+  const provinciaNome = selP.selectedOptions[0]?.textContent || "";
+  const provinciaObj = _province.find(p => p.id === selP.value);
+  const sigla = provinciaObj?.sigla || selP.value;
+  selC.innerHTML = '<option value="">Caricamento...</option>'; selC.disabled = true;
+  const comuniFiltrati = (await caricaComuniDiProvincia(sigla, provinciaNome)).slice().sort((a, b) => a.nome.localeCompare(b.nome));
+  selC.innerHTML = '<option value="">Comune...</option>' + comuniFiltrati.map(c => '<option value="' + c.id + '">' + c.nome + '</option>').join("");
+  selC.disabled = false;
+});
+
+document.getElementById('sel-comune')?.addEventListener("change", async () => {
+  const selC = document.getElementById("sel-comune");
+  const selF = document.getElementById("sel-frazione");
+  if (!selC.value) { selF.innerHTML = '<option value="">Frazione (facolt.)...</option>'; selF.disabled = true; return; }
+  const comuneId = selC.value;
+  selF.innerHTML = '<option value="">Caricamento...</option>'; selF.disabled = true;
+  const frazioniFiltrate = (await caricaFrazioniDiComune(comuneId)).slice().sort((a, b) => a.nome.localeCompare(b.nome));
+  selF.innerHTML = '<option value="">Frazione (facolt.)...</option>' + frazioniFiltrate.map(f => '<option value="' + f.id + '">' + f.nome + '</option>').join("");
+  selF.disabled = false;
+});
+
+const CLD_NAME   = 'diqe1lbox';
+const CLD_API_KEY    = '678227964333966';
+// La firma Cloudinary è calcolata dal Worker Cloudflare (endpoint POST /api/cloudinary-sign)
+// Il secret vive solo nel caveau di Cloudflare, mai nel browser.
+
+async function cancellaDaCloudinary(url) {
+  if (!url || url.indexOf('res.cloudinary.com') === -1) return false;
+
+  var cleanUrl = url.split('?')[0];
+  var resourceType = 'image';
+  var splitUrl = '/upload/';
+  if (cleanUrl.indexOf('/raw/upload/') !== -1) { resourceType = 'raw'; splitUrl = '/raw/upload/'; }
+  else if (cleanUrl.indexOf('/video/upload/') !== -1) { resourceType = 'video'; splitUrl = '/video/upload/'; }
+  else if (cleanUrl.indexOf('/image/upload/') !== -1) { resourceType = 'image'; splitUrl = '/image/upload/'; }
+
+  var parts = cleanUrl.split(splitUrl);
+  if (parts.length < 2) return false;
+  var path = parts[1];
+  if (path.charAt(0) === 'v') {
+    var slashIdx = path.indexOf('/');
+    if (slashIdx !== -1) path = path.substring(slashIdx + 1);
+  }
+  if (resourceType !== 'raw') {
+    var dotIdx = path.lastIndexOf('.');
+    if (dotIdx !== -1) path = path.substring(0, dotIdx);
+  }
+  var publicId = path.trim().replace(/'/g, '').replace(/"/g, '');
+
+  // La firma arriva dal Worker Cloudflare
+  try {
+    var signRes = await fetch('/api/cloudinary-sign', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ public_id: publicId })
+    });
+    if (!signRes.ok) {
+      console.error('[cloudinary] firma Worker non disponibile:', signRes.status);
+      return false;
+    }
+    var signJson = await signRes.json();
+    var signature = signJson.signature;
+    var ts = signJson.timestamp;
+    var apiKey = signJson.api_key;
+
+    var body = new URLSearchParams({
+      public_id: publicId,
+      timestamp: String(ts),
+      api_key: apiKey,
+      signature: signature
+    });
+
+    var res = await fetch('https://api.cloudinary.com/v1_1/' + CLD_NAME + '/' + resourceType + '/destroy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body.toString()
+    });
+    var json = await res.json();
+    if (json.result === 'ok') {
+      console.log('[cloudinary] File eliminato:', publicId);
+      return true;
+    }
+    console.error('[cloudinary] Errore eliminazione:', json);
+    return false;
+  } catch (e) {
+    console.error('[cloudinary] Errore fetch:', e);
+    return false;
+  }
+}
+// ─── UPLOAD CLOUDINARY (Opzioni e Biblioteche) ───
+async function uploadCloudinary(file, isImage) {
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('upload_preset', _ossCfg.cloudinary.uploadPreset);
+  fd.append('folder', 'segnalazioni');
+  const rType = isImage ? 'image' : 'raw';
+  const resp = await fetch('https://api.cloudinary.com/v1_1/' + _ossCfg.cloudinary.cloudName + '/' + rType + '/upload', { method:'POST', body:fd });
+  if (!resp.ok) throw new Error('Errore upload Cloudinary');
+  return await resp.json();
+}
+function creaRigaMedia(media, nomeFile) {
+  const wrapper = document.createElement('div');
+  wrapper.style.cssText = 'display:flex; justify-content:space-between; align-items:flex-start; background:#f8f5e8; padding:8px 12px; border-radius:6px; border:1px solid #e8e0cc; font-size:13px; gap:12px;';
+  
+  const infoWrap = document.createElement('div');
+  infoWrap.style.cssText = 'display:flex; align-items:flex-start; gap:10px; flex:1; min-width:0;';
+  
+  let iconHtml = '📎';
+  if (media.tipo === 'image') {
+    iconHtml = '<img src="' + ottimizzaImmagine(media.url, 100) + '" style="width:40px; height:40px; object-fit:cover; border-radius:4px; border:1px solid #ddd; flex-shrink:0;">';
+  } else if (media.tipo === 'video') {
+    iconHtml = '<div style="width:40px; height:40px; background:#000; border-radius:4px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:18px; flex-shrink:0;">▶</div>';
+  } else if (media.tipo === 'audio') {
+    iconHtml = '<div style="width:40px; height:40px; background:#cce5ff; border-radius:4px; display:flex; align-items:center; justify-content:center; color:#004085; font-size:18px; flex-shrink:0;">🎵</div>';
+  } else if (media.tipo === 'pdf') {
+    iconHtml = '<div style="width:40px; height:40px; background:#f8d7da; border-radius:4px; display:flex; align-items:center; justify-content:center; color:#c0392b; font-weight:bold; font-size:12px; flex-shrink:0;">PDF</div>';
+  } else {
+    iconHtml = '<div style="width:40px; height:40px; background:#e0e0e0; border-radius:4px; display:flex; align-items:center; justify-content:center; color:#555; font-size:18px; flex-shrink:0;">📄</div>';
+  }
+  
+  const imgDiv = document.createElement('div');
+  imgDiv.innerHTML = iconHtml;
+  
+  const textDiv = document.createElement('div');
+  textDiv.style.cssText = 'flex:1; display:flex; flex-direction:column; gap:4px; min-width:0;';
+  
+  // Etichetta del nome file originale (per capire cos'è)
+  const fileLabel = document.createElement('div');
+  fileLabel.textContent = nomeFile || 'File allegato';
+  fileLabel.style.cssText = 'font-size:10px; color:#888; font-style:italic; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+  
+  // Input per la didascalia personalizzata
+  const captionInput = document.createElement('input');
+  captionInput.type = 'text';
+  captionInput.placeholder = 'Scrivi una didascalia o un titolo...';
+  captionInput.value = media.didascalia || '';
+  captionInput.style.cssText = 'padding:6px 8px; font-size:12px; border:1px solid #ddd; border-radius:4px; width:100%; box-sizing:border-box; outline:none; transition:border-color 0.15s; font-family:inherit; color:#333; background:#fff;';
+  
+  captionInput.addEventListener('focus', () => captionInput.style.borderColor = '#8d7700');
+  captionInput.addEventListener('blur', () => captionInput.style.borderColor = '#ddd');
+  
+  // Aggiorna l'oggetto media in memoria ad ogni digitazione
+  captionInput.addEventListener('input', (e) => {
+    media.didascalia = e.target.value;
+  });
+  
+  textDiv.appendChild(fileLabel);
+  textDiv.appendChild(captionInput);
+  
+  infoWrap.appendChild(imgDiv);
+  infoWrap.appendChild(textDiv);
+  
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.innerHTML = '&times;';
+  btn.style.cssText = 'color:#c0392b; background:none; border:none; cursor:pointer; font-size:20px; padding:0 8px; line-height:1; flex-shrink:0; margin-top:2px;';
+  
+  wrapper.appendChild(infoWrap);
+  wrapper.appendChild(btn);
+  
+  return { wrapper, btn };
+}
+function ottimizzaImmagine(url, larghezza) {
+  if (!url) return url;
+  if (url.indexOf('res.cloudinary.com') !== -1 && url.indexOf('/upload/') !== -1) {
+    var parts = url.split('/upload/');
+    var before = parts[0] + '/upload/';
+    var after = parts[1] || '';
+    var segments = after.split('/');
+    var first = segments[0] || '';
+    var isVersion = first.length > 1 && first.charAt(0) === 'v' && !isNaN(Number(first.substring(1)));
+    var isFilename = first.indexOf('.') !== -1;
+    var hasCrop = first.indexOf('c_crop') !== -1;
+    var transformBlock = hasCrop ? first + ',q_auto,f_auto' : 'w_' + larghezza + ',q_auto,f_auto';
+    if (isVersion || isFilename) return before + transformBlock + '/' + after;
+    else return before + transformBlock + '/' + segments.slice(1).join('/');
+  }
+  return 'https://wsrv.nl/?url=' + encodeURIComponent(url) + '&w=' + larghezza + '&output=webp&q=80&default=' + encodeURIComponent(url);
+}
+function applicaCropCloudinary(url, crop) {
+  if (!url || !crop) return url;
+  if (url.indexOf('res.cloudinary.com') === -1 || url.indexOf('/upload/') === -1) return url;
+  const x = crop.x, y = crop.y, w = crop.w, h = crop.h;
+  if (w == null || h == null || w <= 0 || h <= 0) return url;
+  const t = 'c_crop,x_' + Math.round(x) + ',y_' + Math.round(y) + ',w_' + Math.round(w) + ',h_' + Math.round(h);
+  return url.replace('/upload/', '/upload/' + t + '/');
+}
+
+function urlImmagineDaDoc(imgDoc, larghezza) {
+  const crop = (imgDoc && imgDoc.cropW && imgDoc.cropH) ? { x: imgDoc.cropX || 0, y: imgDoc.cropY || 0, w: imgDoc.cropW, h: imgDoc.cropH } : null;
+  const urlCroppata = applicaCropCloudinary(imgDoc.url, crop);
+  return ottimizzaImmagine(urlCroppata, larghezza);
+}
+// ─── LISTENER UPLOAD IMMAGINE (Opere) ───
+const imgInput = document.getElementById('s-immagine');
+if (imgInput) {
+  imgInput.addEventListener('change', async () => {
+    const file = imgInput.files[0]; if (!file) return;
+    if (file.size > 5*1024*1024) { alert('Immagine troppo grande (max 5 MB)'); imgInput.value=''; return; }
+    const fi=document.getElementById('img-file-info'), pb=document.getElementById('img-upload-progress'), bar=document.getElementById('img-upload-progress-bar');
+    const area=document.getElementById('img-upload-area');
+    fi.textContent=file.name+' — caricamento...'; pb.style.display='block'; bar.style.width='30%';
+    try {
+      const res = await uploadCloudinary(file, true); bar.style.width='100%';
+      _uploadedImmagine = { url: String(res.secure_url||'').trim() };
+      fi.textContent=''; area.classList.add('has-file');
+      area.querySelectorAll('.segn-preview-img').forEach(el=>el.remove());
+      const img=document.createElement('img'); img.src=ottimizzaImmagine(_uploadedImmagine.url, 300); img.className='segn-preview-img'; area.appendChild(img);
+    } catch(e) { fi.textContent='❌ Errore caricamento'; _uploadedImmagine=null; }
+    setTimeout(()=>{ pb.style.display='none'; bar.style.width='0'; },800);
+  });
+}
+
+// ─── LISTENER UPLOAD IMMAGINE (Biblioteche) ───
+const bImgInput = document.getElementById('b-immagine');
+if (bImgInput) {
+  bImgInput.addEventListener('change', async () => {
+    const file = bImgInput.files[0]; if (!file) return;
+    if (file.size > 5*1024*1024) { alert('Immagine troppo grande (max 5 MB)'); bImgInput.value=''; return; }
+    const fi=document.getElementById('b-img-file-info'), pb=document.getElementById('b-img-upload-progress'), bar=document.getElementById('b-img-upload-progress-bar');
+    const area=document.getElementById('b-img-upload-area');
+    fi.textContent=file.name+' — caricamento...'; pb.style.display='block'; bar.style.width='30%';
+    try {
+      const res = await uploadCloudinary(file, true); bar.style.width='100%';
+      _uploadedImmagineBiblio = { url: String(res.secure_url||'').trim(), firestoreId: null }; // Forza il salvataggio
+      fi.textContent=''; area.classList.add('has-file');
+      area.querySelectorAll('.segn-preview-img, .btn-rimuovi-img').forEach(el=>el.remove()); // Rimuove anche la vecchia X
+      const img=document.createElement('img'); img.src=ottimizzaImmagine(_uploadedImmagineBiblio.url, 300); img.className='segn-preview-img'; area.appendChild(img);
+    } catch(e) { fi.textContent='❌ Errore caricamento'; _uploadedImmagineBiblio=null; }
+    setTimeout(()=>{ pb.style.display='none'; bar.style.width='0'; },800);
+  });
+}
+// ─── LISTENER UPLOAD IMMAGINE TESTIMONIANZE ───
+// ─── UPLOAD MULTIMEDIALE TESTIMONIANZE ───
+const tMediaInput = document.getElementById('t-media-input');
+if (tMediaInput) {
+  tMediaInput.addEventListener('change', async () => {
+    const files = tMediaInput.files;
+    if (!files.length) return;
+    
+    const area = document.getElementById('t-media-upload-area');
+    const fi = document.getElementById('t-media-file-info');
+    const pb = document.getElementById('t-media-upload-progress');
+    const bar = document.getElementById('t-media-upload-progress-bar');
+    
+    pb.style.display = 'block';
+    area.classList.add('has-file');
+    
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      if (file.size > 10 * 1024 * 1024) { alert('File troppo grande (max 10 MB): ' + file.name); continue; }
+      
+      fi.textContent = 'Caricamento ' + (i+1) + ' di ' + files.length + '...';
+      bar.style.width = ((i) / files.length * 100) + '%';
+      
+      try {
+        // Determina se è image, video o raw
+        let rType = 'raw';
+        if (file.type.startsWith('image/')) rType = 'image';
+        else if (file.type.startsWith('video/')) rType = 'video';
+        
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('upload_preset', _ossCfg.cloudinary.uploadPreset);
+        
+        const resp = await fetch('https://api.cloudinary.com/v1_1/' + _ossCfg.cloudinary.cloudName + '/' + rType + '/upload', { method:'POST', body:fd });
+        if (!resp.ok) throw new Error('Errore upload');
+        const res = await resp.json();
+        
+        // Salva i dati nell'array
+        _uploadedMediaTest.push({
+          url: String(res.secure_url||'').trim(),
+          tipo: rType === 'raw' ? (file.type.includes('pdf') ? 'pdf' : 'documento') : rType,
+          didascalia: file.name
+        });
+        
+        // Crea l'anteprima con la nuova funzione
+        const mediaObj = _uploadedMediaTest[_uploadedMediaTest.length - 1];
+        const { wrapper, btn } = creaRigaMedia(mediaObj, file.name);
+        
+        const idx = _uploadedMediaTest.length - 1;
+        btn.addEventListener('click', async () => {
+          if (!confirm('Rimuovere questo file?')) return;
+          btn.disabled = true;
+          btn.innerHTML = '...';
+          
+          // Rimuove da Cloudinary (i nuovi file non hanno ancora un ID nel DB)
+          await cancellaDaCloudinary(mediaObj.url);
+          
+          _uploadedMediaTest.splice(idx, 1);
+          wrapper.remove();
+        });
+        
+        document.getElementById('t-media-list').appendChild(wrapper);
+        
+      } catch (e) {
+        alert('Errore durante il caricamento di ' + file.name);
+      }
+    }
+    
+    bar.style.width = '100%';
+    setTimeout(() => { pb.style.display = 'none'; bar.style.width = '0'; fi.textContent = ''; }, 800);
+  });
+}
+// ─── INIZIALIZZAZIONE ───
+async function init() {
+  console.log("1. Init partito");
+  // ── GESTIONE ASSISTENZA EMAILJS ──
+  if (window.emailjs) {
+    // INCOLLA QUI LA TUA PUBLIC KEY
+    emailjs.init("cHNULHQYLzr5j2Wdh"); 
+  }
+
+  const btnAssistenza = document.getElementById('oss-assistenza-link');
+  const modalAssistenza = document.getElementById('oss-modal-assistenza');
+  const btnCloseAssistenza = document.getElementById('oss-assistenza-close');
+  const btnAnnullaAssistenza = document.getElementById('oss-assistenza-annulla');
+  const formAssistenza = document.getElementById('oss-form-assistenza');
+  const btnInviaAssistenza = document.getElementById('oss-assistenza-invia');
+
+  if (btnAssistenza && modalAssistenza) {
+    btnAssistenza.addEventListener('click', (e) => {
+      e.preventDefault();
+      modalAssistenza.style.display = 'flex';
+    });
+
+    const chiudiModaleAssistenza = () => {
+      modalAssistenza.style.display = 'none';
+      formAssistenza.reset();
+    };
+
+    btnCloseAssistenza.addEventListener('click', chiudiModaleAssistenza);
+    btnAnnullaAssistenza.addEventListener('click', chiudiModaleAssistenza);
+    modalAssistenza.addEventListener('click', (e) => { if (e.target === modalAssistenza) chiudiModaleAssistenza(); });
+
+    formAssistenza.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      btnInviaAssistenza.disabled = true;
+      btnInviaAssistenza.textContent = 'Invio in corso...';
+
+      try {
+        // INCOLLA QUI IL TUO SERVICE ID E TEMPLATE ID
+        await emailjs.sendForm('service_noph80f', 'template_xkxm0o9', formAssistenza);
+        
+        showNotify('success', 'Messaggio inviato!', 'Ti risponderemo il prima possibile.', 4000);
+        chiudiModaleAssistenza();
+      } catch (err) {
+        console.error('Errore invio email:', err);
+        alert("Si è verificato un errore durante l'invio. Riprova più tardi.");
+      } finally {
+        btnInviaAssistenza.disabled = false;
+        btnInviaAssistenza.textContent = 'Invia Messaggio';
+      }
+    });
+  }
+  // ──────────────────────────────────  
+  await caricaLocalita();
+  console.log("2. Località caricate");
+  
+  if (_editingId) {
+    const { data, error } = await sb.from(COLL).select('*').eq('id', _editingId).single();
+    if (error || !data) { alert('Errore caricamento dati: ' + (error?.message || 'non trovato')); tornaAllaLista(); return; }
+    
+    _datiApertura = data;
+    _hasExistingPassword = !!data.password;
+    _pwdHashSegnalazione = data.password;
+    TIPO_RECORD = data.tipo_record;
+    
+    if (TIPO_RECORD === 'biblioteca') {
+      formView.style.display = 'none';
+      testView.style.display = 'none';
+      biblioView.style.display = 'block';
+      const _nomeBib = (data && data.biblio_nome) ? data.biblio_nome : '';
+      document.getElementById('oss-form-biblio-title').textContent = _nomeBib ? ('Modifica segnalazione biblioteca "' + _nomeBib + '"') : 'Modifica segnalazione biblioteca';
+      
+      if (IS_ADMIN) {
+        _wizardBiblioProgresso = SEZIONI_WIZARD_BIBLIO.length - 1;
+        document.getElementById('b-stato-sec').style.display = 'block';
+        let _statoBib = (data.stato === 'incompleta' || !data.stato) ? 'in_attesa' : data.stato;
+        document.querySelectorAll('input[name="b_stato"]').forEach(inp => { inp.checked = (inp.value === _statoBib); });
+        syncPillole('b_stato');
+
+        const btnWizBib = document.getElementById('oss-btn-biblio-wizard-toggle');
+        if (btnWizBib) {
+          btnWizBib.style.display = 'inline-block';
+          btnWizBib.innerHTML = '&#129517; Passa al wizard';
+          btnWizBib.onclick = () => {
+            _wizardMode = !_wizardMode;
+            if (_wizardMode) {
+              mostraSezioneWizardBiblio(0);
+              btnWizBib.innerHTML = '&#128203; Torna a vista unica';
+            } else {
+              SEZIONI_WIZARD_BIBLIO.forEach(s => { const el = document.getElementById(s.id); if (el) el.style.display = ''; });
+              document.getElementById('wizard-stepper-biblio').style.display = 'none';
+              if (_wizardBiblioContinuaBtn) _wizardBiblioContinuaBtn.remove();
+              document.getElementById('oss-biblio-footer').style.display = 'flex';
+              btnWizBib.innerHTML = '&#129517; Passa al wizard';
+            }
+          };
+        }
+      } else {
+        document.getElementById('b-stato-sec').style.display = 'none';
+        document.getElementById('b-stato-readonly').style.display = 'block';
+        const _map = { 'incompleta':'Incompleta', 'in_attesa':'In attesa', 'in_valutazione':'In valutazione', 'da_integrare':'Da integrare', 'corretta':'Corretta', 'accettata':'Accettata', 'rifiutata':'Rifiutata' };
+        document.getElementById('b-stato-readonly-val').textContent = _map[data.stato] || data.stato || 'In attesa';
+        if (data.stato === 'incompleta') {
+          _wizardBiblioProgresso = data.progresso_sezione !== null && data.progresso_sezione !== undefined ? data.progresso_sezione : -1;
+        } else {
+          _wizardBiblioProgresso = SEZIONI_WIZARD_BIBLIO.length - 1;
+        }
+      }
+      
+      await precompilaBiblio(data);
+      if (!IS_ADMIN) mostraSezioneWizardBiblio(Math.min(_wizardBiblioProgresso + 1, SEZIONI_WIZARD_BIBLIO.length - 1));
+
+    } else if (TIPO_RECORD === 'testimonianza') {
+      formView.style.display = 'none';
+      biblioView.style.display = 'none';
+      testView.style.display = 'block';
+      const _titTest = (data && data.test_titolo) ? data.test_titolo : '';
+      document.getElementById('oss-form-test-title').textContent = _titTest ? ('Modifica segnalazione testimonianza "' + _titTest + '"') : 'Modifica segnalazione testimonianza';
+      
+      if (IS_ADMIN) {
+        _wizardTestProgresso = SEZIONI_WIZARD_TEST.length - 1;
+        document.getElementById('t-stato-sec').style.display = 'block';
+        let _statoTest = (data.stato === 'incompleta' || !data.stato) ? 'in_attesa' : data.stato;
+        document.querySelectorAll('input[name="t_stato"]').forEach(inp => { inp.checked = (inp.value === _statoTest); });
+        syncPillole('t_stato');
+
+        const btnWizTest = document.getElementById('oss-btn-test-wizard-toggle');
+        if (btnWizTest) {
+          btnWizTest.style.display = 'inline-block';
+          btnWizTest.innerHTML = '&#129517; Passa al wizard';
+          btnWizTest.onclick = () => {
+            _wizardMode = !_wizardMode;
+            if (_wizardMode) {
+              mostraSezioneWizardTest(0);
+              btnWizTest.innerHTML = '&#128203; Torna a vista unica';
+            } else {
+              SEZIONI_WIZARD_TEST.forEach(s => { const el = document.getElementById(s.id); if (el) el.style.display = ''; });
+              document.getElementById('wizard-stepper-test').style.display = 'none';
+              if (_wizardTestContinuaBtn) _wizardTestContinuaBtn.remove();
+              document.getElementById('oss-test-footer').style.display = 'flex';
+              btnWizTest.innerHTML = '&#129517; Passa al wizard';
+            }
+          };
+        }
+      } else {
+        document.getElementById('t-stato-sec').style.display = 'none';
+        document.getElementById('t-stato-readonly').style.display = 'block';
+        const _map = { 'incompleta':'Incompleta', 'in_attesa':'In attesa', 'in_valutazione':'In valutazione', 'da_integrare':'Da integrare', 'corretta':'Corretta', 'accettata':'Accettata', 'rifiutata':'Rifiutata' };
+        document.getElementById('t-stato-readonly-val').textContent = _map[data.stato] || data.stato || 'In attesa';
+        if (data.stato === 'incompleta') {
+          _wizardTestProgresso = data.progresso_sezione !== null && data.progresso_sezione !== undefined ? data.progresso_sezione : -1;
+        } else {
+          _wizardTestProgresso = SEZIONI_WIZARD_TEST.length - 1;
+        }
+      }
+      
+      await precompilaTest(data);
+      if (!IS_ADMIN) mostraSezioneWizardTest(Math.min(_wizardTestProgresso + 1, SEZIONI_WIZARD_TEST.length - 1));
+
+    } else {
+      // Modifica Opera
+      biblioView.style.display = 'none';
+      testView.style.display = 'none';
+      formView.style.display = 'block';
+      const _titOpera = (data && data.titolo) ? data.titolo : '';
+      formTitle.textContent = _titOpera ? ('Modifica segnalazione opera "' + _titOpera + '"') : 'Modifica segnalazione opera';
+      
+      if (IS_ADMIN) {
+        const btnWiz = document.getElementById('oss-btn-wizard-toggle');
+        if (btnWiz) {
+          btnWiz.style.display = 'inline-block';
+          btnWiz.innerHTML = '&#129517; Passa al wizard';
+          btnWiz.onclick = () => {
+            _wizardMode = !_wizardMode;
+            if (_wizardMode) {
+              _wizardLiberoMode = true;
+              mostraSezioneWizard(0);
+              btnWiz.innerHTML = '&#128203; Torna a vista unica';
+            } else {
+              disattivaWizardUI();
+              btnWiz.innerHTML = '&#129517; Passa al wizard';
+            }
+          };
+        }
+        document.getElementById('oss-stato-sec').style.display = 'block';
+        consensiSec.style.display = 'block';
+        
+        let _statoOp = (data.stato === 'incompleta' || !data.stato) ? 'in_attesa' : data.stato;
+        document.querySelectorAll('input[name="stato"]').forEach(inp => {
+          inp.checked = (inp.value === _statoOp);
+        });
+        syncPillole('stato');
+      } else {
+        document.getElementById('oss-stato-sec').style.display = 'none';
+        document.getElementById('oss-stato-readonly').style.display = 'block';
+        const _map = { 'incompleta':'Incompleta', 'in_attesa':'In attesa', 'in_valutazione':'In valutazione', 'da_integrare':'Da integrare', 'corretta':'Corretta', 'accettata':'Accettata', 'rifiutata':'Rifiutata' };
+        document.getElementById('oss-stato-readonly-val').textContent = _map[data.stato] || data.stato || 'In attesa';
+      }
+      
+      await precompilaOpera(data);
+      caricaBibliotecheOsservatorio();
+    }
+    
+  } else {
+    // Nuovo inserimento
+    if (TIPO_RECORD === 'biblioteca') {
+      formView.style.display = 'none';
+      testView.style.display = 'none';
+      biblioView.style.display = 'block';
+      const _nomeBib = (data && data.biblio_nome) ? data.biblio_nome : '';
+      document.getElementById('oss-form-biblio-title').textContent = _nomeBib ? ('Modifica segnalazione biblioteca "' + _nomeBib + '"') : 'Modifica segnalazione biblioteca';
+      if (!IS_ADMIN) mostraSezioneWizardBiblio(0);
+      else document.getElementById('b-stato-sec').style.display = 'block';
+    } else if (TIPO_RECORD === 'testimonianza') {
+      formView.style.display = 'none';
+      biblioView.style.display = 'none';
+      testView.style.display = 'block';
+      document.getElementById('oss-form-test-title').textContent = 'Nuova Testimonianza';
+      
+      if (IS_ADMIN) {
+        document.getElementById('t-stato-sec').style.display = 'block';
+        document.querySelectorAll('input[name="t_stato"]').forEach(inp => {
+          inp.checked = (inp.value === 'in_attesa');
+          if(inp.closest('.stato-pill')) inp.closest('.stato-pill').classList.toggle('active', inp.checked);
+        });
+      } else {
+        mostraSezioneWizardTest(0);
+      }
+    } else {
+      biblioView.style.display = 'none';
+      testView.style.display = 'none';
+      formView.style.display = 'block';
+      formTitle.textContent = 'Nuova Segnalazione';
+      
+      if (!IS_ADMIN) {
+         _wizardMode = true;
+         mostraSezioneWizard(0);
+      } else {
+         document.getElementById('oss-stato-sec').style.display = 'block';
+      }
+      caricaBibliotecheOsservatorio();
+    }
+  }
+}
+
+// ─── LOGICA WIZARD OPERE ───
+function renderStepper() {
+  const stepper = document.getElementById('wizard-stepper');
+  if (!stepper) return;
+  if (!_wizardMode) { stepper.style.display = 'none'; return; }
+  stepper.style.display = 'flex'; stepper.innerHTML = '';
+  SEZIONI_WIZARD.forEach((s, idx) => {
+    const el = document.createElement('div');
+    let cls = 'wiz-step';
+    const cliccabile = _wizardLiberoMode || idx <= _wizardProgresso + 1;
+    if (idx === _wizardIndice) cls += ' current';
+    else if (_wizardLiberoMode || idx <= _wizardProgresso) cls += ' done';
+    else if (cliccabile) cls += ' next-available';
+    el.className = cls; el.textContent = (idx+1) + '. ' + s.label;
+    if (cliccabile && idx !== _wizardIndice) el.addEventListener('click', () => mostraSezioneWizard(idx));
+    stepper.appendChild(el);
+  });
+}
+
+function mostraSezioneWizard(idx) {
+  _wizardIndice = idx;
+  SEZIONI_WIZARD.forEach((s, i) => {
+    const el = document.getElementById(s.id);
+    if (el) el.style.display = (i === idx) ? '' : 'none';
+  });
+  const footer = document.getElementById('oss-footer');
+  if (footer) footer.style.display = (_wizardLiberoMode || idx === SEZIONI_WIZARD.length - 1) ? 'flex' : 'none';
+  
+  if (!_wizardContinuaBtn) {
+    _wizardContinuaBtn = document.createElement('div');
+    _wizardContinuaBtn.className = 'wiz-continua-wrap';
+    _wizardContinuaBtn.innerHTML = '<button type="button" class="wiz-continua-btn">Continua &rarr;</button>';
+    _wizardContinuaBtn.querySelector('button').addEventListener('click', continuaWizard);
+  }
+  _wizardContinuaBtn.remove();
+  if (!_wizardLiberoMode && idx < SEZIONI_WIZARD.length - 1) {
+    const el = document.getElementById(SEZIONI_WIZARD[idx].id);
+    if (el) el.after(_wizardContinuaBtn);
+  }
+  renderStepper(); window.scrollTo(0,0);
+}
+
+function disattivaWizardUI() {
+  _wizardMode = false; _wizardLiberoMode = false;
+  SEZIONI_WIZARD.forEach(s => { const el = document.getElementById(s.id); if (el) el.style.display = ''; });
+  document.getElementById('wizard-stepper').style.display = 'none';
+  if (_wizardContinuaBtn) _wizardContinuaBtn.remove();
+  document.getElementById('oss-footer').style.display = 'flex';
+}
+// ── FUNZIONI DI VALIDAZIONE WIZARD ──
+function validaSezioneOpera(idx) {
+  const sez = document.getElementById(SEZIONI_WIZARD[idx].id);
+  if (!sez) return true;
+  
+  let isValid = true;
+  let errMsg = '';
+
+  const setErr = (id, show) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = show ? 'block' : 'none';
+    if (show) isValid = false;
+  };
+
+  // Reset errori precedenti
+  sez.querySelectorAll('.segn-error-msg').forEach(el => el.style.display = 'none');
+
+  if (idx === 0) { // Step 1: Segnalatore
+    if (!document.getElementById('s-nome').value.trim()) setErr('err-nome', true);
+    const email = document.getElementById('s-email').value.trim();
+    const tel = document.getElementById('s-tel').value.trim();
+    if (!email && !tel) { setErr('err-email', true); errMsg = 'Inserisci almeno uno tra email e telefono'; }
+    else if (email && !/^[^s@]+@[^s@]+.[^s@]+$/.test(email)) { setErr('err-email', true); errMsg = 'Email non valida'; }
+    
+    if (!_editingId && !_hasExistingPassword) {
+      if (!document.getElementById('s-pwd').value.trim()) setErr('err-pwd', true);
+    }
+    if ([...sez.querySelectorAll('input[name="ruolo"]:checked')].length === 0) setErr('err-ruolo', true);
+  }
+  
+  if (idx === 1) { // Step 2: Opera
+    if (!document.getElementById('s-titolo').value.trim()) setErr('err-titolo', true);
+    if (!document.getElementById('s-autori').value.trim()) setErr('err-autori', true);
+    if (!document.getElementById('s-anno').value.trim()) setErr('err-anno', true);
+    if (!sez.querySelector('input[name="lingua"]:checked')) setErr('err-lingua', true);
+  }
+  
+  if (idx === 2) { // Step 3: Tipologia
+    if ([...sez.querySelectorAll('input[name="tipologia"]:checked')].length === 0) setErr('err-tipologia', true);
+  }
+  
+  if (idx === 3) { // Step 4: Territorio
+    if ([...sez.querySelectorAll('input[name="regioni"]:checked')].length === 0) setErr('err-regioni', true);
+    if (_localita.length === 0) setErr('err-loc', true);
+  }
+  
+  if (idx === 4) { // Step 5: Contenuti
+    if (!document.getElementById('s-sinossi').value.trim()) setErr('err-sinossi', true);
+    if ([...sez.querySelectorAll('input[name="argomenti"]:checked')].length === 0) setErr('err-argomenti', true);
+  }
+  
+  if (idx === 5) { // Step 6: Reperibilità
+    if (!sez.querySelector('input[name="formato_digitale"]:checked')) setErr('err-digitale', true);
+  }
+
+  if (idx === 9) { // Step 10: Autorizzazioni
+    if ([...sez.querySelectorAll('input[name="consenso"]:checked')].length < 3) setErr('err-consensi', true);
+  }
+
+  if (!isValid) {
+    alert(errMsg || 'Per favore, compila tutti i campi obbligatori (*) prima di procedere.');
+    const firstErr = sez.querySelector('.segn-error-msg[style*="block"]');
+    if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  return isValid;
+}
+
+function validaSezioneBiblio(idx) {
+  const sez = document.getElementById(SEZIONI_WIZARD_BIBLIO[idx].id);
+  if (!sez) return true;
+  let isValid = true;
+  let errMsg = '';
+  
+  sez.querySelectorAll('.segn-input').forEach(el => el.classList.remove('error'));
+  const markErr = (id) => { const el = document.getElementById(id); if(el) el.classList.add('error'); isValid = false; };
+
+  if (idx === 0) {
+    if (!document.getElementById('b-nome').value.trim()) markErr('b-nome');
+    if (!document.getElementById('b-email').value.trim()) markErr('b-email');
+    if (!_editingId && !_hasExistingPassword) {
+      if (!document.getElementById('b-pwd').value.trim()) markErr('b-pwd');
+    }
+  }
+  if (idx === 1) {
+    if (!document.getElementById('b-nome-bib').value.trim()) markErr('b-nome-bib');
+  }
+  if (idx === 4) {
+     if (document.getElementById('b-loc-list').children.length === 0) { isValid = false; errMsg = 'Aggiungi almeno una località.'; }
+     if (!document.getElementById('b-consenso-1').checked) isValid = false;
+     if (!document.getElementById('b-consenso-2').checked) isValid = false;
+  }
+
+  if (!isValid) {
+    alert(errMsg || 'Per favore, compila tutti i campi obbligatori (*) prima di procedere.');
+    const firstErr = sez.querySelector('.error');
+    if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  return isValid;
+}
+
+function validaSezioneTest(idx) {
+  const sez = document.getElementById(SEZIONI_WIZARD_TEST[idx].id);
+  if (!sez) return true;
+  let isValid = true;
+  let errMsg = '';
+  
+  sez.querySelectorAll('.segn-input').forEach(el => el.classList.remove('error'));
+  const markErr = (id) => { const el = document.getElementById(id); if(el) el.classList.add('error'); isValid = false; };
+
+  if (idx === 0) {
+    if (!document.getElementById('t-nome').value.trim()) markErr('t-nome');
+    if (!document.getElementById('t-email').value.trim()) markErr('t-email');
+    if (!_editingId && !_hasExistingPassword) {
+      if (!document.getElementById('t-pwd').value.trim()) markErr('t-pwd');
+    }
+  }
+  if (idx === 1) {
+    if (!document.getElementById('t-titolo').value.trim()) markErr('t-titolo');
+  }
+  if (idx === 3) {
+     if (!document.getElementById('t-consenso-1').checked) isValid = false;
+     if (!document.getElementById('t-consenso-2').checked) isValid = false;
+  }
+
+  if (!isValid) {
+    alert(errMsg || 'Per favore, compila tutti i campi obbligatori (*) prima di procedere.');
+    const firstErr = sez.querySelector('.error');
+    if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  return isValid;
+}
+// ─────────────────────────────────────
+async function continuaWizard() {
+  // FERMA IL WIZARD SE I CAMPI OBBLIGATORI NON SONO COMPILATI
+  if (!validaSezioneOpera(_wizardIndice)) return;
+
+  const btn = _wizardContinuaBtn.querySelector('button');
+  btn.disabled = true; btn.textContent = 'Salvataggio...';
+  try {
+    await salvaForm(false); // Salva come incompleta
+    _wizardProgresso = Math.max(_wizardProgresso, _wizardIndice);
+    mostraSezioneWizard(_wizardIndice + 1);
+    showNotify('success', 'Sezione salvata con successo', null, 2500);
+  } catch(e) { showNotify('error', 'Errore durante il salvataggio', e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Continua →'; }
+}
+
+// ─── LOGICA WIZARD BIBLIOTECHE ───
+function renderStepperBiblio() {
+  const stepper = document.getElementById('wizard-stepper-biblio');
+  if (!stepper) return;
+  stepper.style.display = 'flex'; stepper.innerHTML = '';
+  SEZIONI_WIZARD_BIBLIO.forEach((s, idx) => {
+    const el = document.createElement('div');
+    let cls = 'wiz-step';
+    const cliccabile = idx <= _wizardBiblioProgresso;
+    if (idx === _wizardBiblioIndice) cls += ' current';
+    else if (cliccabile) cls += ' done';
+    else cls += ' next-available';
+    el.className = cls; 
+    el.textContent = (idx+1) + '. ' + s.label;
+    if (cliccabile && idx !== _wizardBiblioIndice) {
+      el.style.cursor = 'pointer';
+      el.addEventListener('click', () => mostraSezioneWizardBiblio(idx));
+    }
+    stepper.appendChild(el);
+  });
+}
+
+function mostraSezioneWizardBiblio(idx) {
+  _wizardBiblioIndice = idx;
+  SEZIONI_WIZARD_BIBLIO.forEach((s, i) => {
+    const el = document.getElementById(s.id);
+    if (el) el.style.display = (i === idx) ? '' : 'none';
+  });
+  const footer = document.getElementById('oss-biblio-footer');
+  if (footer) footer.style.display = (idx === SEZIONI_WIZARD_BIBLIO.length - 1) ? 'flex' : 'none';
+  
+  if (!_wizardBiblioContinuaBtn) {
+    _wizardBiblioContinuaBtn = document.createElement('div');
+    _wizardBiblioContinuaBtn.className = 'wiz-continua-wrap';
+    _wizardBiblioContinuaBtn.innerHTML = '<button type="button" class="wiz-continua-btn">Continua &rarr;</button>';
+    _wizardBiblioContinuaBtn.querySelector('button').addEventListener('click', continuaWizardBiblio);
+  }
+  _wizardBiblioContinuaBtn.remove();
+  if (idx < SEZIONI_WIZARD_BIBLIO.length - 1) {
+    const el = document.getElementById(SEZIONI_WIZARD_BIBLIO[idx].id);
+    if (el) el.after(_wizardBiblioContinuaBtn);
+  }
+  renderStepperBiblio(); window.scrollTo(0,0);
+}
+
+async function continuaWizardBiblio() {
+  // FERMA IL WIZARD SE I CAMPI OBBLIGATORI NON SONO COMPILATI
+  if (!validaSezioneBiblio(_wizardBiblioIndice)) return;
+
+  const btn = _wizardBiblioContinuaBtn.querySelector('button');
+  btn.disabled = true; btn.textContent = 'Salvataggio...';
+  try {
+    await salvaFormBiblio(false);
+    _wizardBiblioProgresso = Math.max(_wizardBiblioProgresso, _wizardBiblioIndice);
+    mostraSezioneWizardBiblio(_wizardBiblioIndice + 1);
+    showNotify('success', 'Sezione salvata', null, 2000);
+  } catch(e) { showNotify('error', 'Errore', e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Continua →'; }
+}
+// ─── LOGICA WIZARD TESTIMONIANZE ───
+function renderStepperTest() {
+  const stepper = document.getElementById('wizard-stepper-test');
+  if (!stepper) return;
+  stepper.style.display = 'flex'; stepper.innerHTML = '';
+  SEZIONI_WIZARD_TEST.forEach((s, idx) => {
+    const el = document.createElement('div');
+    let cls = 'wiz-step';
+    const cliccabile = idx <= _wizardTestProgresso;
+    if (idx === _wizardTestIndice) cls += ' current';
+    else if (cliccabile) cls += ' done';
+    else cls += ' next-available';
+    el.className = cls; el.textContent = (idx+1) + '. ' + s.label;
+    if (cliccabile && idx !== _wizardTestIndice) {
+      el.style.cursor = 'pointer';
+      el.addEventListener('click', () => mostraSezioneWizardTest(idx));
+    }
+    stepper.appendChild(el);
+  });
+}
+
+function mostraSezioneWizardTest(idx) {
+  _wizardTestIndice = idx;
+  SEZIONI_WIZARD_TEST.forEach((s, i) => {
+    const el = document.getElementById(s.id);
+    if (el) el.style.display = (i === idx) ? '' : 'none';
+  });
+  const footer = document.getElementById('oss-test-footer');
+  if (footer) footer.style.display = (idx === SEZIONI_WIZARD_TEST.length - 1) ? 'flex' : 'none';
+  
+  if (!_wizardTestContinuaBtn) {
+    _wizardTestContinuaBtn = document.createElement('div');
+    _wizardTestContinuaBtn.className = 'wiz-continua-wrap';
+    _wizardTestContinuaBtn.innerHTML = '<button type="button" class="wiz-continua-btn">Continua &rarr;</button>';
+    _wizardTestContinuaBtn.querySelector('button').addEventListener('click', continuaWizardTest);
+  }
+  _wizardTestContinuaBtn.remove();
+  if (idx < SEZIONI_WIZARD_TEST.length - 1) {
+    const el = document.getElementById(SEZIONI_WIZARD_TEST[idx].id);
+    if (el) el.after(_wizardTestContinuaBtn);
+  }
+  renderStepperTest(); window.scrollTo(0,0);
+}
+
+async function continuaWizardTest() {
+  // FERMA IL WIZARD SE I CAMPI OBBLIGATORI NON SONO COMPILATI
+  if (!validaSezioneTest(_wizardTestIndice)) return;
+
+  const btn = _wizardTestContinuaBtn.querySelector('button');
+  btn.disabled = true; btn.textContent = 'Salvataggio...';
+  try {
+    await salvaFormTest(false);
+    _wizardTestProgresso = Math.max(_wizardTestProgresso, _wizardTestIndice);
+    mostraSezioneWizardTest(_wizardTestIndice + 1);
+    showNotify('success', 'Sezione salvata', null, 2000);
+  } catch(e) { showNotify('error', 'Errore', e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Continua →'; }
+}
+// ─── SALVATAGGIO ───
+async function salvaForm(isFinal) {
+  const payload = await costruisciDocData();
+  if (_editingId) payload.id = _editingId;
+  
+  // Salvataggio dei consensi (se presenti)
+  const consensiChecked = [...document.querySelectorAll('[name="consenso"]')].filter(c=>c.checked).map(c=>c.value);
+  if (consensiChecked.length > 0) payload.consensi = consensiChecked;
+
+  if (isFinal) {
+    payload.stato = IS_ADMIN ? getStatoVal() : 'in_attesa';
+    payload.progresso_sezione = null;
+    // Note integrazione admin
+    const noteVal = document.getElementById('s-note-integrazione').value.trim();
+    if (getStatoVal() === 'da_integrare' && !noteVal) throw new Error('Le note sono obbligatorie per lo stato Da Integrare.');
+    payload.note_integrazione = noteVal || null;
+  } else {
+    payload.stato = 'incompleta';
+    payload.progresso_sezione = _wizardIndice;
+  }
+  
+  if (!IS_ADMIN) {
+    const pwdVal = document.getElementById('s-pwd')?.value.trim();
+    if (pwdVal) payload.password = await sha256(pwdVal);
+    else if (_datiApertura && _datiApertura.password) payload.password = _datiApertura.password;
+  } else {
+    payload.password = _datiApertura ? _datiApertura.password : null;
+    if (isFinal) {
+      const noteVal = document.getElementById('s-note-integrazione').value.trim();
+      if (payload.stato === 'da_integrare' && !noteVal) throw new Error('Le note sono obbligatorie per lo stato Da Integrare.');
+      payload.note_integrazione = noteVal || null;
+    }
+  }
+
+  // Assicurati che le località siano passate correttamente
+  const localitaPerRpc = payload._localita_per_rpc || [];
+  delete payload._localita_per_rpc; // Rimuoviamo il campo temporaneo dal JSON inviato a Postgres
+
+  // Chiamata unica alla RPC
+  const { data: newId, error } = await sb.rpc('salva_segnalazione_opera', { 
+    payload: payload, 
+    p_localita: localitaPerRpc 
+  });
+  
+  if (error) throw error;
+  _editingId = newId;
+  
+  // Salvataggio Immagine (Copertina e Allegato) - ora salva sempre, non solo a fine wizard
+  if (_uploadedImmagine && !_uploadedImmagine.firestoreId) {
+    await sb.from(IMG_COLL).delete().eq('ref_collection', IMG_REF_COLL).eq('ref_id', newId).eq('ruolo', 'copertina');
+    await sb.from(IMG_COLL).insert({ url: _uploadedImmagine.url, ref_collection: IMG_REF_COLL, ref_id: newId, copertina:true, tipo:'image', ruolo:'copertina', didascalia: payload.titolo||'', ordine:0 });
+    _uploadedImmagine.firestoreId = true;
+  }
+  
+  if (_uploadedAllegato && !_uploadedAllegato.firestoreId) {
+    await sb.from(IMG_COLL).delete().eq('ref_collection', IMG_REF_COLL).eq('ref_id', newId).eq('ruolo', 'allegato');
+    const isAllegPdf=_uploadedAllegato.resource_type==='raw';
+    await sb.from(IMG_COLL).insert({ url: _uploadedAllegato.url, ref_collection: IMG_REF_COLL, ref_id: newId, copertina:false, tipo: isAllegPdf?'pdf':'image', ruolo:'allegato', didascalia:(isAllegPdf?'Copia digitale: ':'Allegato: ')+payload.titolo, ordine:1 });
+    _uploadedAllegato.firestoreId = true;
+  }
+}
+
+async function salvaFormBiblio(isFinal) {
+  const payload = {
+    id: _editingId || null,
+    nome_cognome: document.getElementById('b-nome').value.trim(),
+    email: document.getElementById('b-email').value.trim(),
+    telefono: document.getElementById('b-tel').value.trim() || null,
+    stato: isFinal ? (IS_ADMIN ? 'accettata' : 'in_attesa') : 'incompleta',
+    progresso_sezione: isFinal ? null : _wizardBiblioIndice,
+    biblio_nome: document.getElementById('b-nome-bib').value.trim(),
+    biblio_indirizzo: document.getElementById('b-indirizzo').value.trim() || null,
+    biblio_cap: document.getElementById('b-cap').value.trim() || null,
+    biblio_referente: document.getElementById('b-referente').value.trim() || null,
+    biblio_referente_email: document.getElementById('b-ref-email').value.trim() || null,
+    biblio_referente_tel: document.getElementById('b-ref-tel').value.trim() || null,
+    biblio_latitudine: document.getElementById('b-latitudine').value !== '' ? parseFloat(document.getElementById('b-latitudine').value) : null,
+    biblio_longitudine: document.getElementById('b-longitudine').value !== '' ? parseFloat(document.getElementById('b-longitudine').value) : null,
+    biblio_orario_apertura: document.getElementById('b-orario').value.trim() || null,
+    biblio_anno_fondazione: document.getElementById('b-anno').value.trim() || null,
+    biblio_ente_gestore: document.getElementById('b-ente').value.trim() || null,
+    biblio_sito_web: document.getElementById('b-sito').value.trim() || null,
+    biblio_patrimonio_volumi: document.getElementById('b-volumi').value !== '' ? parseInt(document.getElementById('b-volumi').value) : null,
+    biblio_patrimonio_note: document.getElementById('b-note-patrimonio').value.trim() || null,
+    biblio_sala_studio: document.getElementById('b-sala-studio').checked,
+    biblio_wifi: document.getElementById('b-wifi').checked,
+    biblio_accesso_disabili: document.getElementById('b-disabili').checked,
+  };
+  // Estrai le località testuali per la tabella Core
+  if (_localita_biblio.length > 0) {
+    const provs = _localita_biblio.map(l => l.provincia).filter(Boolean);
+    const coms = _localita_biblio.map(l => l.comune).filter(Boolean);
+    const frazs = _localita_biblio.map(l => l.frazione).filter(Boolean);
+    
+    // Deduplica e unisci con la virgola
+    payload.provincia = [...new Set(provs)].join(', ') || null;
+    payload.comune = [...new Set(coms)].join(', ') || null;
+    payload.frazione = [...new Set(frazs)].join(', ') || null;
+  }
+  if (!IS_ADMIN) {
+    const pwdVal = document.getElementById('b-pwd')?.value.trim();
+    if (pwdVal) payload.password = await sha256(pwdVal);
+  } else {
+    payload.password = _datiApertura ? _datiApertura.password : null;
+  }
+
+  // Gestione Stato e Consensi per la biblioteca
+  const bConsensiChecked = [...document.querySelectorAll('[name="b_consenso"]')].filter(c=>c.checked).map(c=>c.value);
+  if (bConsensiChecked.length > 0) payload.consensi = bConsensiChecked;
+  
+  if (isFinal) {
+    const bStatoEl = document.querySelector('input[name="b_stato"]:checked');
+    payload.stato = (IS_ADMIN && bStatoEl) ? bStatoEl.value : 'in_attesa';
+    payload.progresso_sezione = null;
+  } else {
+    payload.stato = 'incompleta';
+    payload.progresso_sezione = _wizardBiblioIndice;
+  }
+
+  // Calcola gli ID strutturati delle località (provincia/comune/frazione) per segnalazioni_localita
+  let _localitaPerRpc = [];
+  if (_localita_biblio.length > 0) {
+    const _calcolate = await calcolaLocalitaIdsEDipendenze(_localita_biblio);
+    _localitaPerRpc = _calcolate.localitaJoin.rows || [];
+  }
+
+  const { data: newId, error } = await sb.rpc('salva_segnalazione_biblioteca', { payload: payload, p_localita: _localitaPerRpc });
+  if (error) throw error;
+  _editingId = newId;
+  // Salva l'immagine non appena abbiamo un newId (sia per bozza che per invio finale)
+  // Salvataggio Immagine Biblioteca
+  if (_uploadedImmagineBiblio && !_uploadedImmagineBiblio.firestoreId) {
+    // 1. Elimina la vecchia copertina dal DB
+    await sb.from(IMG_COLL).delete().eq('ref_collection', 'segnalazioni_biblioteche').eq('ref_id', newId).eq('ruolo', 'copertina');
+    // 2. Inserisce la nuova
+    await sb.from(IMG_COLL).insert({ url: _uploadedImmagineBiblio.url, ref_collection: 'segnalazioni_biblioteche', ref_id: newId, copertina:true, tipo:'image', ruolo:'copertina', didascalia: payload.biblio_nome||'', ordine:0 });
+    _uploadedImmagineBiblio.firestoreId = true;
+  }
+}
+
+// ─── SUBMIT FINALI ───
+ossForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  ossSubmit.disabled = true; ossSubmit.textContent = 'Salvataggio...';
+  try {
+    await salvaForm(true);
+    showNotify('success', 'Salvataggio completato!', 'La segnalazione è stata salvata.', 3000);
+    setTimeout(tornaAllaLista, 1500);
+  } catch(err) {
+    showNotify('error', 'Errore', err.message);
+    ossSubmit.disabled = false; ossSubmit.textContent = 'Salva segnalazione';
+  }
+});
+
+biblioForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  
+  // ─── VALIDAZIONE BIBLIOTECHE ───
+  const bNome = document.getElementById('b-nome').value.trim();
+  const bEmail = document.getElementById('b-email').value.trim();
+  const bNomeBib = document.getElementById('b-nome-bib').value.trim();
+  const bPwd = document.getElementById('b-pwd').value.trim();
+  const bConsenso1 = document.getElementById('b-consenso-1').checked;
+  const bConsenso2 = document.getElementById('b-consenso-2').checked;
+
+  if (!bNome) { alert('Inserisci il Nome e Cognome.'); return; }
+  if (!bEmail) { alert("Inserisci l'Email."); return; }
+  if (!bNomeBib) { alert('Inserisci il Nome della Biblioteca.'); return; }
+  if (!IS_ADMIN && !_editingId && !bPwd) { alert('Inserisci una password personale.'); return; }
+  if (!IS_ADMIN && (!bConsenso1 || !bConsenso2)) { alert('Devi spuntare entrambi i consensi.'); return; }
+
+  biblioSubmit.disabled = true; biblioSubmit.textContent = 'Salvataggio...';
+  try {
+    await salvaFormBiblio(true);
+    showNotify('success', 'Salvataggio completato!', 'La biblioteca è stata salvata.', 3000);
+    setTimeout(tornaAllaLista, 1500);
+  } catch(err) {
+    showNotify('error', 'Errore', err.message);
+    biblioSubmit.disabled = false; biblioSubmit.textContent = 'Salva Biblioteca';
+  }
+});
+testForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  
+  // ─── VALIDAZIONE TESTIMONIANZE ───
+  const tNome = document.getElementById('t-nome').value.trim();
+  const tEmail = document.getElementById('t-email').value.trim();
+  const tTitolo = document.getElementById('t-titolo').value.trim();
+  const tPwd = document.getElementById('t-pwd').value.trim();
+  const tConsenso1 = document.getElementById('t-consenso-1').checked;
+  const tConsenso2 = document.getElementById('t-consenso-2').checked;
+
+  if (!tNome) { alert('Inserisci il Nome e Cognome.'); return; }
+  if (!tEmail) { alert("Inserisci l'Email."); return; }
+  if (!tTitolo) { alert('Inserisci il Titolo della testimonianza.'); return; }
+  if (!IS_ADMIN && !_editingId && !tPwd) { alert('Inserisci una password personale.'); return; }
+  if (!IS_ADMIN && (!tConsenso1 || !tConsenso2)) { alert('Devi spuntare entrambi i consensi.'); return; }
+
+  testSubmit.disabled = true; testSubmit.textContent = 'Salvataggio...';
+  try {
+    await salvaFormTest(true);
+    showNotify('success', 'Salvataggio completato!', 'La testimonianza è stata salvata correttamente.', 3000);
+    setTimeout(tornaAllaLista, 1500);
+  } catch(err) {
+    showNotify('error', 'Errore durante il salvataggio', err.message);
+    testSubmit.disabled = false; testSubmit.textContent = 'Salva Testimonianza';
+  }
+});
+async function caricaLocalita() {
+  const { data } = await sb.from('province').select('id,nome,sigla').order('nome');
+  _province = data || [];
+  // Inizializza il dropdown delle province (se presente nel form)
+  if (typeof initProvDropdown === 'function') {
+    initProvDropdown();
+  }
+}
+// ─── FUNZIONI DI SUPPORTO (Precompilazione e Dati) ───
+
+// ─── FUNZIONI DI SUPPORTO PER I CAMPI ───
+// ─── FUNZIONI DI SUPPORTO PER I CAMPI (Versione compatibile con il generatore) ───
+function leggiOpzioni(name, altroTxtId) {
+  var inputs = document.querySelectorAll('[name="' + name + '"]:checked');
+  var risultati = [];
+  for (var i = 0; i < inputs.length; i++) {
+    var inp = inputs[i];
+    if (inp.value === '__altro__') {
+      var el = altroTxtId ? document.getElementById(altroTxtId) : null;
+      var t = el ? el.value.trim() : '';
+      if (t) risultati.push('Altro: ' + t);
+    } else {
+      risultati.push(inp.value);
+    }
+  }
+  return risultati.join(',');
+}
+
+function leggiRadio(name, altroTxtId) {
+  var inp = document.querySelector('[name="' + name + '"]:checked');
+  if (!inp) return null;
+  if (inp.value === '__altro__') {
+    var el = altroTxtId ? document.getElementById(altroTxtId) : null;
+    var t = el ? el.value.trim() : '';
+    return t ? 'Altro: ' + t : 'Altro';
+  }
+  return inp.value;
+}
+
+function setCheckboxes(name, values) {
+  var inputs = document.querySelectorAll('[name="' + name + '"]');
+  for (var i = 0; i < inputs.length; i++) {
+    var inp = inputs[i];
+    if (!values) { inp.checked = false; continue; }
+    
+    var arr = [];
+    if (Array.isArray(values)) {
+      for (var j = 0; j < values.length; j++) {
+        var v = values[j];
+        if (typeof v === 'string') {
+          var splitV = v.split(',');
+          for (var k = 0; k < splitV.length; k++) arr.push(splitV[k].trim());
+        } else {
+          arr.push(String(v));
+        }
+      }
+    } else {
+      var splitV = String(values).split(',');
+      for (var k = 0; k < splitV.length; k++) arr.push(splitV[k].trim());
+    }
+    
+    var matchExact = false;
+    var matchAltro = false;
+    var altroVal = '';
+    for (var m = 0; m < arr.length; m++) {
+      if (arr[m] === inp.value) matchExact = true;
+      if (inp.value === '__altro__' && arr[m].indexOf('Altro:') === 0) {
+        matchAltro = true;
+        altroVal = arr[m];
+      }
+    }
+    
+    inp.checked = matchExact || matchAltro;
+    if (matchAltro) {
+      var wrap = document.getElementById(name + '-altro-wrap');
+      var txt = document.getElementById(name + '-altro-txt');
+      if (wrap) wrap.style.display = 'block';
+      if (txt && altroVal) txt.value = altroVal.replace('Altro: ', '');
+    }
+  }
+}
+
+function setRadio(name, value, altroTxtId) {
+  var inputs = document.querySelectorAll('[name="' + name + '"]');
+  for (var i = 0; i < inputs.length; i++) {
+    var inp = inputs[i];
+    if (value && value.indexOf('Altro:') === 0 && inp.value === '__altro__') {
+      inp.checked = true;
+      if (altroTxtId) {
+        var el = document.getElementById(altroTxtId);
+        if (el) el.value = value.replace('Altro: ', '');
+        var wrap = document.getElementById(name + '-altro-wrap');
+        if (wrap) wrap.style.display = 'block';
+      }
+    } else {
+      inp.checked = (inp.value === value);
+    }
+  }
+}
+function getStatoVal() { 
+  const c = document.querySelector('input[name="stato"]:checked'); 
+  return c ? c.value : ''; 
+}
+
+function setStatoVal(v) {
+    let _statoOp = (data.stato === 'incompleta' || !data.stato) ? 'in_attesa' : data.stato;
+    document.querySelectorAll('input[name="stato"]').forEach(inp => { inp.checked = (inp.value === _statoOp); });
+    syncPillole('stato');
+}
+async function caricaBibliotecheOsservatorio() {
+  const box = document.getElementById('biblio-osservatorio-list');
+  if (!box) return;
+  box.innerHTML = '<div style="font-size:13px;color:#888;font-style:italic;">Caricamento biblioteche in corso...</div>';
+  
+  try {
+    // Cerchiamo le biblioteche accettate nella vista unificata
+    const { data, error } = await sb.from(COLL)
+      .select('id, biblio_nome')
+      .eq('tipo_record', 'biblioteca')
+      .eq('stato', 'accettata');
+      
+    if (error) throw error;
+    
+    if (!data || data.length === 0) {
+      box.innerHTML = '<div style="font-size:13px;color:#888;font-style:italic;">Nessuna biblioteca censita al momento.</div>';
+      return;
+    }
+
+    box.innerHTML = '';
+    data.forEach(b => {
+      const label = document.createElement('label');
+      label.className = 'segn-option';
+      label.style.margin = '0';
+      
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.name = 'biblio_osservatorio_cb';
+      cb.value = b.id;
+      if (_bibliotecheDaSpuntare.includes(b.id)) {
+        cb.checked = true;
+      }
+      
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(' ' + (b.biblio_nome || 'Biblioteca senza nome')));
+      box.appendChild(label);
+    });
+  } catch (e) {
+    console.error('[biblioteche]', e);
+    box.innerHTML = '<div style="font-size:13px;color:#c0392b;">Errore caricamento biblioteche</div>';
+  }
+}
+function apriModaleCrop(urlImg, imgDocId, cropAttuale, onSalvato) {
+  document.getElementById('oss-crop-modal')?.remove();
+  const backdrop = document.createElement('div');
+  backdrop.id = 'oss-crop-modal';
+  backdrop.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:1000000;display:flex;align-items:center;justify-content:center;';
+  backdrop.innerHTML = '<div style="background:#fff;border-radius:14px;padding:20px 24px;max-width:92vw;max-height:92vh;display:flex;flex-direction:column;gap:14px;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:16px;font-weight:700;color:#3a2e00;">&#9986; Ritaglia immagine</div><button type="button" id="crop-close" style="background:none;border:none;font-size:22px;cursor:pointer;color:#999;line-height:1;">&times;</button></div>' +
+    '<div style="font-size:12px;color:#666;line-height:1.5;max-width:600px;">Trascina il mouse sull&#39;immagine per selezionare l&#39;area da mostrare.</div>' +
+    '<div id="crop-stage" style="position:relative;display:inline-block;max-width:100%;overflow:hidden;background:#f0f0f0;border-radius:8px;cursor:crosshair;"><img id="crop-img" style="display:block;max-width:100%;max-height:60vh;user-select:none;-webkit-user-drag:none;" draggable="false"><div id="crop-sel" style="position:absolute;border:2px solid #8d7700;background:rgba(141,119,0,0.15);box-shadow:0 0 0 9999px rgba(0,0,0,0.45);pointer-events:none;display:none;"></div></div>' +
+    '<div id="crop-info" style="font-size:12px;color:#666;font-family:monospace;">Nessuna selezione</div>' +
+    '<div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;"><button type="button" id="crop-reset" style="padding:8px 16px;border-radius:7px;border:1px solid #ddd;background:#fff;color:#666;font-size:13px;cursor:pointer;font-family:inherit;">Rimuovi crop</button><button type="button" id="crop-cancel" style="padding:8px 16px;border-radius:7px;border:1px solid #ddd;background:#fff;color:#666;font-size:13px;cursor:pointer;font-family:inherit;">Annulla</button><button type="button" id="crop-save" disabled style="padding:8px 20px;border-radius:7px;border:none;background:#8d7700;color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;opacity:0.5;">Salva crop</button></div></div>';
+  document.body.appendChild(backdrop);
+
+  const img = backdrop.querySelector('#crop-img');
+  const stage = backdrop.querySelector('#crop-stage');
+  const sel = backdrop.querySelector('#crop-sel');
+  const info = backdrop.querySelector('#crop-info');
+  const btnSave = backdrop.querySelector('#crop-save');
+  let cropSel = null, drag = null;
+
+  img.onload = () => {
+    if (cropAttuale && cropAttuale.cropW && cropAttuale.cropH) {
+      const scalaX = img.clientWidth / img.naturalWidth;
+      const scalaY = img.clientHeight / img.naturalHeight;
+      cropSel = { x: cropAttuale.cropX * scalaX, y: cropAttuale.cropY * scalaY, w: cropAttuale.cropW * scalaX, h: cropAttuale.cropH * scalaY };
+      disegnaSelezione(); abilitaSalva(true);
+    }
+  };
+  img.src = urlImg;
+
+  function disegnaSelezione() {
+    if (!cropSel || cropSel.w < 2 || cropSel.h < 2) { sel.style.display = 'none'; return; }
+    sel.style.display = 'block';
+    sel.style.left = cropSel.x + 'px'; sel.style.top = cropSel.y + 'px';
+    sel.style.width = cropSel.w + 'px'; sel.style.height = cropSel.h + 'px';
+    const scalaX = img.naturalWidth / img.clientWidth, scalaY = img.naturalHeight / img.clientHeight;
+    info.textContent = 'x: ' + Math.round(cropSel.x*scalaX) + ' y: ' + Math.round(cropSel.y*scalaY) + ' w: ' + Math.round(cropSel.w*scalaX) + ' h: ' + Math.round(cropSel.h*scalaY);
+  }
+  function abilitaSalva(on) { btnSave.disabled = !on; btnSave.style.opacity = on ? '1' : '0.5'; btnSave.style.cursor = on ? 'pointer' : 'default'; }
+  function posRelativo(e) { const r = img.getBoundingClientRect(); return { x: Math.max(0, Math.min(img.clientWidth, e.clientX - r.left)), y: Math.max(0, Math.min(img.clientHeight, e.clientY - r.top)) }; }
+
+  stage.addEventListener('mousedown', (e) => { e.preventDefault(); const p = posRelativo(e); drag = { x0: p.x, y0: p.y }; cropSel = { x: p.x, y: p.y, w: 0, h: 0 }; });
+  window.addEventListener('mousemove', (e) => { if (!drag) return; const p = posRelativo(e); cropSel.x = Math.min(drag.x0, p.x); cropSel.y = Math.min(drag.y0, p.y); cropSel.w = Math.abs(p.x - drag.x0); cropSel.h = Math.abs(p.y - drag.y0); disegnaSelezione(); });
+  window.addEventListener('mouseup', () => { if (!drag) return; drag = null; if (cropSel && cropSel.w >= 10 && cropSel.h >= 10) abilitaSalva(true); else { cropSel = null; sel.style.display = 'none'; info.textContent = 'Nessuna selezione'; abilitaSalva(false); } });
+
+  backdrop.querySelector('#crop-close').addEventListener('click', () => backdrop.remove());
+  backdrop.querySelector('#crop-cancel').addEventListener('click', () => backdrop.remove());
+  
+  backdrop.querySelector('#crop-reset').addEventListener('click', async () => {
+    if (!confirm('Rimuovere il crop da questa immagine?')) return;
+    try {
+      const _pwdPerCrop = _adminPwdHash || _pwdHashSegnalazione || (document.getElementById('t-pwd')?.value ? await sha256(document.getElementById('t-pwd').value) : null) || (document.getElementById('s-pwd')?.value ? await sha256(document.getElementById('s-pwd').value) : null) || (_datiApertura ? _datiApertura.password : null);
+      await sb.rpc('update_immagine_secure', { p_pwd_hash: _pwdPerCrop, p_id: imgDocId, p_data: { cropX: '', cropY: '', cropW: '', cropH: '' } });
+      backdrop.remove();
+      if (onSalvato) onSalvato({ cropX: null, cropY: null, cropW: null, cropH: null });
+    } catch (err) { alert('Errore: ' + err.message); }
+  });
+
+  btnSave.addEventListener('click', async () => {
+    if (!cropSel) return;
+    const scalaX = img.naturalWidth / img.clientWidth, scalaY = img.naturalHeight / img.clientHeight;
+    const cropFinale = { cropX: Math.round(cropSel.x * scalaX), cropY: Math.round(cropSel.y * scalaY), cropW: Math.round(cropSel.w * scalaX), cropH: Math.round(cropSel.h * scalaY) };
+    try {
+      const _pwdPerCrop = _adminPwdHash || _pwdHashSegnalazione || (document.getElementById('t-pwd')?.value ? await sha256(document.getElementById('t-pwd').value) : null) || (document.getElementById('s-pwd')?.value ? await sha256(document.getElementById('s-pwd').value) : null) || (_datiApertura ? _datiApertura.password : null);
+      await sb.rpc('update_immagine_secure', { p_pwd_hash: _pwdPerCrop, p_id: imgDocId, p_data: cropFinale });
+      backdrop.remove();
+      if (onSalvato) onSalvato(cropFinale);
+    } catch (err) { alert('Errore: ' + err.message); }
+  });
+}
+// ─── PRECOMPILA OPERA ───
+async function precompilaOpera(data) {
+  document.getElementById('s-nome').value = data.nome_cognome || '';
+  const consensiSalvati = Array.isArray(data.consensi) ? data.consensi : [];
+  document.querySelectorAll('[name="consenso"]').forEach(c => { c.checked = consensiSalvati.includes(c.value); });
+  document.getElementById('s-email').value = data.email || '';
+  document.getElementById('s-tel').value = data.telefono || '';
+  document.getElementById('s-titolo').value = data.titolo || '';
+  document.getElementById('s-sottotitolo').value = data.sottotitolo || '';
+  document.getElementById('s-autori').value = data.autori || '';
+  document.getElementById('s-biografia').value = data.biografia_autore || '';
+  document.getElementById('s-anno').value = data.anno || '';
+  document.getElementById('s-editrice').value = data.casa_editrice || '';
+  document.getElementById('s-isbn').value = data.isbn || '';
+  document.getElementById('s-pagine').value = data.numero_pagine !== undefined && data.numero_pagine !== null ? data.numero_pagine : '';
+  document.getElementById('s-sinossi').value = data.sinossi || '';
+  document.getElementById('s-riferimenti').value = data.riferimenti || '';
+  document.getElementById('s-link-amazon').value = data.link_amazon || '';
+  document.getElementById('s-link-altro').value = data.link_altro || '';
+  document.getElementById('s-link-doc').value = data.link_documento || '';
+  document.getElementById('s-quale-bib').value = data.quale_biblioteca || '';
+  document.getElementById('s-sitoWeb').value = data.sito_web || '';
+  document.getElementById('s-facebook').value = data.facebook || '';
+  document.getElementById('s-instagram').value = data.instagram || '';
+  document.getElementById('s-emailPub').value = data.email_pubblica || '';
+  document.getElementById('s-copie').value = data.copie_disponibili !== undefined && data.copie_disponibili !== null ? data.copie_disponibili : '';
+  
+  setCheckboxes('ruolo', data.ruolo); 
+  setCheckboxes('tipologia', data.tipologia);
+  setCheckboxes('regioni', data.regioni); 
+  setCheckboxes('aree_territoriali', data.aree_territoriali);
+  setCheckboxes('argomenti', data.argomenti);
+  setCheckboxes('reperibilita', data.reperibilita);
+  
+  setRadio('lingua', data.lingua, 'lingua-altro-txt');
+  setRadio('formato_digitale', data.formato_digitale, null);
+  setRadio('biblioteca_pubblica', data.biblioteca_pubblica, null);
+  setRadio('acquistabile', data.acquistabile, null);
+  setRadio('donazione', data.donazione, null);
+  
+  document.getElementById('donaz-gia-biblioteca').value = data.donazione_gia_biblioteca || '';
+  document.getElementById('donaz-vorrei-biblioteca').value = data.donazione_vorrei_biblioteca || '';
+  const cbGia = document.querySelector('[name="donazione_biblioteca"][value="gia_donato"]');
+  const cbVorrei = document.querySelector('[name="donazione_biblioteca"][value="vorrei_donare"]');
+  if (cbGia) cbGia.checked = !!(data.donazione_gia_biblioteca);
+  if (cbVorrei) cbVorrei.checked = !!(data.donazione_vorrei_biblioteca);
+  
+  // Ricostruisce le località
+  _localita = [];
+  const _locProvincia = data.provincia;
+  const _locComune = data.comune;
+  const _locFrazione = data.frazione;
+  if (_locProvincia) {
+    _localita.push({
+      key: (_locProvincia||'') + '|' + (_locComune||'') + '|' + (_locFrazione||''),
+      provincia: _locProvincia || '',
+      comune: _locComune || null,
+      frazione: _locFrazione || null
+    });
+  }
+  renderLocList();
+  
+  // Consensi
+  if (data.consensi && Array.isArray(data.consensi)) {
+    const prefix = TIPO_RECORD === 'biblioteca' ? 'b_' : '';
+    document.querySelectorAll('[name="' + prefix + 'consenso"]').forEach(c => {
+      c.checked = data.consensi.includes(c.value);
+    });
+  }  
+  
+  // Biblioteche da spuntare
+  if (data.biblioteche_osservatorio) {
+    _bibliotecheDaSpuntare = data.biblioteche_osservatorio.split(';');
+  } else {
+    _bibliotecheDaSpuntare = [];
+  }
+
+  // Carica e mostra le immagini esistenti (Copertina e Allegato)
+  try {
+    const { data: imgs } = await sb.from(IMG_COLL).select('*').eq('ref_collection', 'segnalazioni_opere').eq('ref_id', data.id).order('ordine');
+    
+    // --- GESTIONE COPERTINA ---
+    const imgCopertina = imgs ? imgs.find(i => i.ruolo === 'copertina') : null;
+    if (imgCopertina) {
+      _uploadedImmagine = { url: imgCopertina.url, firestoreId: imgCopertina.id };
+      const area = document.getElementById('img-upload-area');
+      area.classList.add('has-file');
+      area.querySelectorAll('.segn-preview-img, .btn-rimuovi-img').forEach(el => el.remove());
+      
+      const imgEl = document.createElement('img');
+      imgEl.src = ottimizzaImmagine(imgCopertina.url, 300);
+      imgEl.className = 'segn-preview-img';
+      area.appendChild(imgEl);
+      
+      const btnRow = document.createElement('div');
+      btnRow.style.cssText = 'display:flex; gap:8px; justify-content:center; margin-top:8px;';
+
+      if (IS_ADMIN) {
+        const btnRitaglia = document.createElement('button');
+        btnRitaglia.type = 'button';
+        btnRitaglia.innerHTML = '✂ Ritaglia';
+        btnRitaglia.style.cssText = 'padding:4px 10px; border-radius:6px; border:1px solid #8d7700; background:#fffbe6; color:#8d7700; font-size:12px; cursor:pointer; font-family:inherit; font-weight:600;';
+        
+        btnRitaglia.addEventListener('click', (e) => {
+          e.stopPropagation();
+          apriModaleCrop(imgCopertina.url, imgCopertina.id, { cropX: imgCopertina.cropX, cropY: imgCopertina.cropY, cropW: imgCopertina.cropW, cropH: imgCopertina.cropH }, (nuovoCrop) => {
+            area.querySelectorAll('.segn-preview-img').forEach(el => el.remove());
+            const imgNuova = document.createElement('img');
+            imgNuova.src = urlImmagineDaDoc({ url: imgCopertina.url, cropX: nuovoCrop.cropX, cropY: nuovoCrop.cropY, cropW: nuovoCrop.cropW, cropH: nuovoCrop.cropH }, 300);
+            imgNuova.className = 'segn-preview-img';
+            area.insertBefore(imgNuova, btnRow);
+          });
+        });
+        btnRow.appendChild(btnRitaglia);
+      }
+
+      const btnRim = document.createElement('button');
+      btnRim.type = 'button';
+      btnRim.innerHTML = '&#10060; Rimuovi';
+      btnRim.style.cssText = 'padding:4px 10px; border-radius:6px; border:1px solid #c0392b; background:#fde8e8; color:#c0392b; font-size:12px; cursor:pointer; font-family:inherit;';
+      
+      btnRim.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (!confirm("Rimuovere l'immagine?")) return;
+        btnRim.disabled = true; btnRim.innerHTML = '...';
+        await cancellaDaCloudinary(imgCopertina.url);
+        await sb.rpc('delete_immagine_admin', { p_id: imgCopertina.id });
+        _uploadedImmagine = null;
+        area.classList.remove('has-file');
+        area.querySelectorAll('.segn-preview-img, .btn-rimuovi-img').forEach(el => el.remove());
+      });
+
+      btnRow.appendChild(btnRim);
+      area.appendChild(btnRow);
+    }
+
+    // --- GESTIONE ALLEGATO (PDF/IMG) ---
+    const imgAllegato = imgs ? imgs.find(i => i.ruolo === 'allegato') : null;
+    if (imgAllegato) {
+      _uploadedAllegato = { url: imgAllegato.url, resource_type: imgAllegato.tipo === 'pdf' ? 'raw' : 'image', firestoreId: imgAllegato.id };
+      const area2 = document.getElementById('upload-area');
+      area2.classList.add('has-file');
+      area2.querySelectorAll('.segn-preview-img, .segn-doc-preview, .btn-rimuovi-img').forEach(el => el.remove());
+      
+      if (imgAllegato.tipo === 'pdf') {
+        const link = document.createElement('a');
+        link.href = imgAllegato.url;
+        link.target = '_blank';
+        link.className = 'segn-doc-preview';
+        link.innerHTML = '<span class="segn-doc-icon">📄</span><span>PDF<br><small style="font-weight:400;color:#666">Clicca per scaricare</small></span>';
+        link.addEventListener('click', e => e.stopPropagation());
+        area2.appendChild(link);
+      } else {
+        const imgEl = document.createElement('img');
+        imgEl.src = ottimizzaImmagine(imgAllegato.url, 300);
+        imgEl.className = 'segn-preview-img';
+        area2.appendChild(imgEl);
+      }
+      
+      const btnRim2 = document.createElement('button');
+      btnRim2.type = 'button';
+      btnRim2.className = 'btn-rimuovi-img';
+      btnRim2.innerHTML = '&#10060; Rimuovi allegato';
+      btnRim2.style.cssText = 'margin-top:8px; padding:4px 10px; border-radius:6px; border:1px solid #c0392b; background:#fde8e8; color:#c0392b; font-size:12px; cursor:pointer; font-family:inherit; display:block; margin-left:auto; margin-right:auto;';
+      
+      btnRim2.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (!confirm("Rimuovere l'allegato?")) return;
+        btnRim2.disabled = true; btnRim2.innerHTML = '...';
+        await cancellaDaCloudinary(imgAllegato.url);
+        await sb.rpc('delete_immagine_admin', { p_id: imgAllegato.id });
+        _uploadedAllegato = null;
+        area2.classList.remove('has-file');
+        area2.querySelectorAll('.segn-preview-img, .segn-doc-preview, .btn-rimuovi-img').forEach(el => el.remove());
+      });
+      area2.appendChild(btnRim2);
+    }
+  } catch(e) { console.warn('Errore caricamento media opere', e); }
+}
+
+
+async function costruisciDocData() {
+  // Se è una biblioteca, raccogliamo i dati in modo diverso
+  if (TIPO_RECORD === 'biblioteca') {
+    return {
+      data_segnalazione: new Date().toISOString().slice(0,10),
+      nome_cognome: document.getElementById('b-nome').value.trim(),
+      email: document.getElementById('b-email').value.trim(),
+      telefono: document.getElementById('b-tel').value.trim() || null,
+      biblio_nome: document.getElementById('b-nome-bib').value.trim(),
+      biblio_indirizzo: document.getElementById('b-indirizzo').value.trim() || null,
+      biblio_cap: document.getElementById('b-cap').value.trim() || null,
+      biblio_referente: document.getElementById('b-referente').value.trim() || null,
+      biblio_referente_email: document.getElementById('b-ref-email').value.trim() || null,
+      biblio_referente_tel: document.getElementById('b-ref-tel').value.trim() || null,
+      biblio_latitudine: document.getElementById('b-latitudine').value !== '' ? parseFloat(document.getElementById('b-latitudine').value) : null,
+      biblio_longitudine: document.getElementById('b-longitudine').value !== '' ? parseFloat(document.getElementById('b-longitudine').value) : null,
+      biblio_orario_apertura: document.getElementById('b-orario').value.trim() || null,
+      biblio_anno_fondazione: document.getElementById('b-anno').value.trim() || null,
+      biblio_ente_gestore: document.getElementById('b-ente').value.trim() || null,
+      biblio_sito_web: document.getElementById('b-sito').value.trim() || null,
+      biblio_patrimonio_volumi: document.getElementById('b-volumi').value !== '' ? parseInt(document.getElementById('b-volumi').value) : null,
+      biblio_patrimonio_note: document.getElementById('b-note-patrimonio').value.trim() || null,
+      biblio_sala_studio: document.getElementById('b-sala-studio').checked,
+      biblio_wifi: document.getElementById('b-wifi').checked,
+      biblio_accesso_disabili: document.getElementById('b-disabili').checked,
+    	biblioteche_osservatorio: [...document.querySelectorAll('[name="biblio_osservatorio_cb"]:checked')].map(cb => cb.value).join(';') || null,      
+      _localita_per_rpc: [] // Le biblioteche per ora non usano il join strutturato
+    };
+  }
+
+  // ─── LOGICA PER LE OPERE ───
+  const { localitaIds, dipendenzeLocalitaIds, localitaJoin } = await calcolaLocalitaIdsEDipendenze();
+  const docData = {
+    data_segnalazione: new Date().toISOString().slice(0,10),
+    nome_cognome: document.getElementById('s-nome').value.trim(),
+    email: document.getElementById('s-email').value.trim(),
+    telefono: document.getElementById('s-tel').value.trim()||null,
+    ruolo: leggiOpzioni('ruolo','ruolo-altro-txt'),
+    titolo: document.getElementById('s-titolo').value.trim(),
+    sottotitolo: document.getElementById('s-sottotitolo').value.trim()||null,
+    autori: document.getElementById('s-autori').value.trim(),
+    biografia_autore: document.getElementById('s-biografia').value.trim()||null,
+    anno: document.getElementById('s-anno').value.trim(),
+    casa_editrice: document.getElementById('s-editrice').value.trim()||null,
+    isbn: document.getElementById('s-isbn').value.trim()||null,
+    numero_pagine: document.getElementById('s-pagine').value !== '' ? parseInt(document.getElementById('s-pagine').value) : null,
+    lingua: leggiRadio('lingua','lingua-altro-txt'),
+    tipologia: leggiOpzioni('tipologia','tipologia-altro-txt'),
+    regioni: leggiOpzioni('regioni',null),
+    provincia: localitaJoin.provincia,
+    comune: localitaJoin.comune,
+    frazione: localitaJoin.frazione,
+    aree_territoriali: leggiOpzioni('aree_territoriali','aree-altro-txt'),
+    sinossi: document.getElementById('s-sinossi').value.trim(),
+    argomenti: leggiOpzioni('argomenti','argomenti-altro-txt'),
+    reperibilita: leggiOpzioni('reperibilita','reperi-altro-txt')||null,
+    copie_disponibili: document.getElementById('s-copie').value !== '' ? parseInt(document.getElementById('s-copie').value) : null,
+    riferimenti: document.getElementById('s-riferimenti').value.trim()||null,
+    link_amazon: document.getElementById('s-link-amazon').value.trim()||null,
+    link_altro: document.getElementById('s-link-altro').value.trim()||null,
+    link_documento: document.getElementById('s-link-doc').value.trim()||null,
+    formato_digitale: leggiRadio('formato_digitale',null),
+    biblioteca_pubblica: leggiRadio('biblioteca_pubblica',null)||null,
+    quale_biblioteca: document.getElementById('s-quale-bib').value.trim()||null,
+    acquistabile: leggiRadio('acquistabile',null)||null,
+    donazione: leggiRadio('donazione',null)||null,
+    donazione_gia_biblioteca: document.getElementById('donaz-gia-biblioteca').value.trim()||null,
+    donazione_vorrei_biblioteca: document.getElementById('donaz-vorrei-biblioteca').value.trim()||null,
+    sito_web: document.getElementById('s-sitoWeb').value.trim()||null,
+    facebook: document.getElementById('s-facebook').value.trim()||null,
+    instagram: document.getElementById('s-instagram').value.trim()||null,
+    email_pubblica: document.getElementById('s-emailPub').value.trim()||null,
+    consensi: [...document.querySelectorAll('[name="consenso"]')].filter(c=>c.checked).map(c=>c.value),
+    biblioteche_osservatorio: [...document.querySelectorAll('[name="biblio_osservatorio_cb"]:checked')].map(cb => cb.value).join(';') || null,
+    _localita_per_rpc: localitaJoin.rows
+  };
+  return docData;
+}
+
+// ─── CALCOLO LOCALITÀ ───
+async function calcolaLocalitaIdsEDipendenze(localitaArr) {
+  const _localitaSrc = localitaArr || _localita;
+  const norm = (s) => String(s || '').replace(/[ ​-‏‪-‮⁠﻿	]/g, ' ').replace(/s+/g, ' ').trim().toLowerCase();
+
+  const _provNomeByRef = new Map();
+  _province.forEach(p => {
+    if (p.id)    _provNomeByRef.set(norm(p.id), p.nome);
+    if (p.sigla) _provNomeByRef.set(norm(p.sigla), p.nome);
+    if (p.nome)  _provNomeByRef.set(norm(p.nome), p.nome);
+  });
+  function _nomeProvincia(val) {
+    if (!val) return null;
+    return _provNomeByRef.get(norm(val)) || val;
+  }
+
+  const rows = [];
+  const provinceSet = new Set(), comuniSet = new Set(), frazioniSet = new Set();
+
+  for (const entry of _localitaSrc) {
+    const comuniArr = (entry.comune || '').split(',').map(v => v.trim()).filter(Boolean);
+    const provinceArr = (entry.provincia || '').split(',').map(v => v.trim()).filter(Boolean);
+    const frazioniArr = (entry.frazione || '').split(',').map(v => v.trim()).filter(Boolean);
+
+    for (const nomeF of frazioniArr) {
+      const { data: frazRows } = await sb.from('frazioni').select('id,nome,comune,provincia').eq('nome', nomeF).limit(1);
+      if (frazRows && frazRows[0]) {
+        rows.push({ frazione_id: frazRows[0].id, ordine: rows.length });
+        frazioniSet.add(nomeF);
+        if (frazRows[0].comune) comuniSet.add(frazRows[0].comune);
+        const _np = _nomeProvincia(frazRows[0].provincia);
+        if (_np) provinceSet.add(_np);
+      }
+    }
+    for (const nomeC of comuniArr) {
+      if ([...comuniSet].some(c => norm(c) === norm(nomeC))) continue;
+      const { data: comRows } = await sb.from('comuni').select('id,nome,provincia').eq('nome', nomeC).limit(1);
+      if (comRows && comRows[0]) {
+        rows.push({ comune_id: comRows[0].id, ordine: rows.length });
+        comuniSet.add(nomeC);
+        const _np = _nomeProvincia(comRows[0].provincia);
+        if (_np) provinceSet.add(_np);
+      }
+    }
+    for (const nomeP of provinceArr) {
+      const nomeProv = _nomeProvincia(nomeP);
+      if (!nomeProv) continue;
+      if ([...provinceSet].some(p => norm(p) === norm(nomeProv))) continue;
+      const { data: provRows } = await sb.from('province').select('id,nome').eq('nome', nomeProv).limit(1);
+      if (provRows && provRows[0]) {
+        rows.push({ provincia_id: provRows[0].id, ordine: rows.length });
+        provinceSet.add(nomeProv);
+      }
+    }
+  }
+
+  return {
+    localitaIds: rows.map(r => r.provincia_id || r.comune_id || r.frazione_id).filter(Boolean),
+    dipendenzeLocalitaIds: [...rows.map(r => r.provincia_id || r.comune_id || r.frazione_id).filter(Boolean)],
+    localitaJoin: {
+      provincia: [...provinceSet].join(',') || null,
+      comune: [...comuniSet].join(',') || null,
+      frazione: [...frazioniSet].join(',') || null,
+      rows
+    }
+  };
+}
+
+// ─── AVVIO ───
+init();
+
+
+</script>
+</body>
+</html>
