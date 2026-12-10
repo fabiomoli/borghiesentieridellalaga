@@ -35,7 +35,7 @@ body {
 }
 .mag-header-logo img { width: 50px; height: 50px; border-radius: 50%; background: #fff; object-fit: contain; padding: 2px; }
 .mag-header-title { display: flex; flex-direction: column; }
-.mag-header-brand { font-size: 12px; font-weight: 300; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; }
+.mag-header-brand { font-size: 12px; font-weight: 400; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; }
 .mag-header-magazine { font-family: 'Josefin Sans', sans-serif; font-size: 24px; font-weight: bold; line-height: 1.1; }
 .mag-header-nav { display: flex; gap: 20px; }
 .mag-header-nav a { color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; transition: opacity 0.2s; }
@@ -47,9 +47,9 @@ body {
 .mag-layout {
   display: grid;
   grid-template-columns: 450px minmax(0, 1fr);
-  gap: 30px;
+  gap: 15px;
 /*  max-width: 1600px; */
-	width: 97%;
+	width: 99%;
   margin: 0 auto;
   padding: 30px 20px;
   background: #ffffff;
