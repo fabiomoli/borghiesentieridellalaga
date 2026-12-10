@@ -173,7 +173,7 @@ function documento(o) {
     + '    <img src="' + esc(SITE.logo) + '" alt="Logo">\n'
     + '    <div class="mag-header-title">\n'
     + '      <span class="mag-header-brand">Borghi e Sentieri della Laga</span>\n'
-    + '      <span class="mag-header-magazine">Magazine</span>\n'
+		+ '      <span class="mag-header-magazine">' + esc(o.titoloHeader || 'Magazine') + '</span>\n'
     + '    </div>\n'
     + '  </a>\n'
     + '  <nav class="mag-header-nav">\n'
@@ -425,6 +425,7 @@ export function renderArticolo(p) {
   // Nota: NON passiamo più 'hero', quindi non verrà generato il banner enorme.
   return documento({
     title: titoloTag, description: desc, canonical: url, image: img, published: data, ogType: 'article',
+		titoloHeader: 'Osservatorio Editoriale',
     stili: parti.stili, corpo: corpoFinale, centra: false, ld: jsonLd(ld),
     feedBlog: p.feedBlog,
     feedFestival: p.feedFestival,
@@ -456,7 +457,7 @@ export function renderOsservatorio(p) {
           <div class="mag-card" style="padding: 15px; border: 1px solid #e0e0e0; border-radius: 8px; background: #fff;">
             <a href="/osservatorio/localita/${l.tipo}/${l.id}" style="text-decoration: none; color: inherit;">
               <div style="font-weight: 700; color: #00838f; font-size: 1.1rem;">${esc(l.nome)}</div>
-              <div style="font-size: 0.85rem; color: #666; margin-top: 4px;">${l.n_opere} ${l.n_opere === 1 ? 'opera' : 'opere'}</div>
+							<div style="font-size: 0.85rem; color: #666; margin-top: 4px;">${l.n} ${l.n === 1 ? 'opera' : 'opere'}</div>
             </a>
           </div>
       `).join('') + '</div></aside>';
