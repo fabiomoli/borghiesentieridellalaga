@@ -1,5 +1,5 @@
 import { SITE, TIPI } from '../lib/config.js';
-import { trovaPagina, trovaLink, getFeeds, trovaLinkPerSlug, getLocalitaConPiuOpere } from '../lib/supabase.js';
+import { trovaPagina, trovaLink, getFeeds, trovaLinkPerSlug, getLocalitaConPiuOpere, aggiungiFotoLocalita } from '../lib/supabase.js';
 import { renderArticolo, render404, tipoDa, eDinamico, renderOsservatorio } from '../lib/layout.js';
 
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
@@ -26,7 +26,7 @@ export async function onRequest(context) {
 
     let localita = [];
     try {
-      localita = await getLocalitaConPiuOpere(15);
+      localita = await aggiungiFotoLocalita(await getLocalitaConPiuOpere(15));
     } catch (e) {
       console.error('Errore query località:', e);
     }
