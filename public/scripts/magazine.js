@@ -360,7 +360,15 @@ function htmlCardCompatta(articolo) {
     });
     extraPills += '</div>';
   }  
-  
+  // Registra i contenuti extra per le nuove card caricate via AJAX
+  if (!window._bslExtra) window._bslExtra = {};
+  window._bslExtra[articolo.id] = {
+    testimonianze: articolo.testimonianze_html,
+    rassegna: articolo.rassegna_stampa_html,
+    galleria: articolo.galleria_evento_html,
+    generico: articolo.generic_html,
+    titolo: articolo.titolo
+  };  
   return '<div class="mag-card">'
     + '<a href="' + esc(url) + '" class="mag-card-link" title="' + titolo + '">'
     + '<div class="' + classeImg + '">' + img + '</div>'
@@ -640,7 +648,7 @@ document.addEventListener('click', function(e) {
     }
   }, 300); 
 });
-window.apriModaleLocalita = async function(tipo, id) {
+window.apriModaleLocalita = async function(tipo, id, mostraOpere = true) {
   // Rimuovi eventuale modale esistente
   const oldBd = document.getElementById('bslg-loc-bd');
   if (oldBd) oldBd.remove();
@@ -677,7 +685,7 @@ window.apriModaleLocalita = async function(tipo, id) {
 
   try {
     // Chiamata al server
-    const res = await fetch(`/osservatorio/localita/${tipo}/${id}`);
+    const res = await fetch(`/osservatorio/localita/${tipo}/${id}` + (mostraOpere ? '' : '?soloTesti=1'));
     if (!res.ok) throw new Error('Errore nel caricamento');
     const html = await res.text();
     
@@ -797,3 +805,59 @@ window.apriModaleLocalita = async function(tipo, id) {
     }
   });
 })();
+window.apriExtra = function(id, tipo) {
+  const dati = window._bslExtra && window._bslExtra[id];
+  if (!dati) return;
+
+  let htmlContent = '';
+  let titoloModale = 'Approfondimento';
+
+  if (tipo === 'test') {
+    htmlContent = dati.testimonianze;
+    titoloModale = 'Testimonianze';
+  } else if (tipo === 'ras') {
+    htmlContent = dati.rassegna;
+    titoloModale = 'Rassegna Stampa';
+  } else if (tipo === 'gal') {
+    htmlContent = dati.galleria;
+    titoloModale = "Com'è andata";
+  } else if (tipo === 'gen') {
+    htmlContent = dati.generico;
+    // Prova a estrarre la label dal generico
+    try {
+      const doc = new DOMParser().parseFromString(htmlContent, 'text/html');
+      const el = doc.getElementById('nomeHtml');
+      if (el && el.textContent.trim()) titoloModale = el.textContent.trim();
+    } catch(e) {}
+  }
+
+  if (!htmlContent) return;
+
+  // Rimuovi eventuale modale esistente
+  const oldBd = document.getElementById('bsl-extra-bd');
+  if (oldBd) oldBd.remove();
+
+  const bd = document.createElement('div');
+  bd.id = 'bsl-extra-bd';
+  bd.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:100010;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+
+  const modal = document.createElement('div');
+  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:800px;max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
+
+  modal.innerHTML = `
+    <div style="padding: 20px 24px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: #fff; z-index: 10; border-radius: 14px 14px 0 0;">
+      <h2 style="margin: 0; font-size: 18px; color: #00838f; font-family: 'Josefin Sans', sans-serif;">${titoloModale}</h2>
+      <button onclick="document.getElementById('bsl-extra-bd').remove()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #666;">&times;</button>
+    </div>
+    <div style="padding: 24px; font-size: 15px; line-height: 1.6; color: #333;">
+      ${htmlContent}
+    </div>
+  `;
+
+  bd.appendChild(modal);
+  document.body.appendChild(bd);
+
+  bd.addEventListener('click', (e) => {
+    if (e.target === bd) bd.remove();
+  });
+};
