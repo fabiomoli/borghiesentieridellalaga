@@ -901,7 +901,7 @@ window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
   bd.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:100010;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
 
   const modal = document.createElement('div');
-  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:600px;max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
+  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:680px;max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
 
   modal.innerHTML = '<div style="text-align:center;padding:40px;color:#333;">Caricamento...</div>';
 
