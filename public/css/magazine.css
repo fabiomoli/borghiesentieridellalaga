@@ -576,3 +576,6 @@ body {
   .oss-col-sx { flex: none; width: 100%; order: 2; }
   .oss-col-dx { width: 100%; order: 1; }
 }
+
+/* La barra verde interna dell'osservatorio è sostituita dal menu dell'header */
+.mag-oss .oss-top-nav-wrapper { display: none !important; }

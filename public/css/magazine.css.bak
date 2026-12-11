@@ -557,3 +557,22 @@ body {
   scroll-margin-top: 90px; 
 }
 .mag-article-wrapper [data-full] { cursor: zoom-in; }
+
+/* =====================================================
+   OSSERVATORIO
+   ===================================================== */
+/* Senza feed la sidebar e' nascosta: il contenuto occupa tutta la larghezza */
+.mag-layout > .mag-sidebar-left[style*="display:none"] + .mag-main-content { grid-column: 1 / -1; }
+
+/* Nessun "foglio" bianco attorno: l'osservatorio ha già le sue card */
+.mag-article-wrapper.mag-oss { padding: 0 !important; background: transparent !important; box-shadow: none !important; border: 0 !important; overflow: visible !important; }
+
+.oss-layout { display: flex; align-items: flex-start; gap: 24px; width: 100%; max-width: 1500px; margin: 0 auto; }
+.oss-col-sx { flex: 0 0 280px; min-width: 0; }
+.oss-col-dx { flex: 1 1 0; min-width: 0; }
+.oss-sidebar { background: #00838f; border: 1px solid #006b75; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,.15); padding: 18px 16px 20px; }
+@media (max-width: 900px) {
+  .oss-layout { flex-direction: column; }
+  .oss-col-sx { flex: none; width: 100%; order: 2; }
+  .oss-col-dx { width: 100%; order: 1; }
+}

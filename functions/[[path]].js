@@ -1,6 +1,6 @@
 import { SITE, TIPI } from '../lib/config.js';
 import { trovaPagina, trovaLink, getFeeds, trovaLinkPerSlug, getLocalitaConPiuOpere, aggiungiFotoLocalita } from '../lib/supabase.js';
-import { renderArticolo, render404, tipoDa, eDinamico, renderOsservatorio } from '../lib/layout.js';
+import { renderArticolo, render404, tipoDa, eDinamico, renderOsservatorio, renderGestione } from '../lib/layout.js';
 
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
 
@@ -36,6 +36,20 @@ export async function onRequest(context) {
       localita: localita || []
     }), 200, {
       'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
+    });
+  }
+
+  // ─── ROTTA GESTIONE OSSERVATORIO (la pagina di gestione dentro il layout del magazine) ───
+  if (url.pathname === '/osservatorio/gestione' || url.pathname === '/osservatorio/gestione/') {
+    let gRes = await context.env.ASSETS.fetch(new URL('/osservatorio/gestione.html', url));
+    if (gRes.status >= 300 && gRes.status < 400 && gRes.headers.get('Location')) {
+      gRes = await context.env.ASSETS.fetch(new URL(gRes.headers.get('Location'), url));
+    }
+    if (!gRes.ok) {
+      return risposta('<h1>Errore: file gestione non trovato</h1>', 404);
+    }
+    return risposta(renderGestione({ htmlGestione: await gRes.text() }), 200, {
+      'Cache-Control': 'no-store'
     });
   }
 
