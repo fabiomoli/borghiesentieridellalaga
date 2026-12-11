@@ -360,15 +360,7 @@ function htmlCardCompatta(articolo) {
     });
     extraPills += '</div>';
   }  
-  // Registra i contenuti extra per le nuove card caricate via AJAX
-  if (!window._bslExtra) window._bslExtra = {};
-  window._bslExtra[articolo.id] = {
-    testimonianze: articolo.testimonianze_html,
-    rassegna: articolo.rassegna_stampa_html,
-    galleria: articolo.galleria_evento_html,
-    generico: articolo.generic_html,
-    titolo: articolo.titolo
-  };  
+
   return '<div class="mag-card">'
     + '<a href="' + esc(url) + '" class="mag-card-link" title="' + titolo + '">'
     + '<div class="' + classeImg + '">' + img + '</div>'

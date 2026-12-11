@@ -467,14 +467,29 @@ export function renderArticolo(p) {
   
   // Aggiunge i blocchi (testimonianze, ecc.) in fondo al contenuto
   corpoFinale = corpoFinale + blocksHtml;
-  // Nota: NON passiamo più 'hero', quindi non verrà generato il banner enorme.
+  // Prepara i dati extra per il browser
+  const extraData = {};
+  const aggiungiExtra = (art) => {
+    if (!art || !art.id) return;
+    extraData[art.id] = {
+      testimonianze: art.testimonianze_html,
+      rassegna: art.rassegna_stampa_html,
+      galleria: art.galleria_evento_html,
+      generico: art.generic_html,
+      titolo: art.titolo
+    };
+  };
+  (p.feedBlog || []).forEach(aggiungiExtra);
+  (p.feedFestival || []).forEach(aggiungiExtra);
+
   return documento({
     title: titoloTag, description: desc, canonical: url, image: img, published: data, ogType: 'article',
-		titoloHeader: 'Magazine',
+    titoloHeader: 'Magazine',
     stili: parti.stili, corpo: corpoFinale, centra: false, ld: jsonLd(ld),
     feedBlog: p.feedBlog,
     feedFestival: p.feedFestival,
-    feedDiag: p.feedDiag
+    feedDiag: p.feedDiag,
+    _extraData: extraData   // <-- AGGIUNTO QUI
   });
 }
 

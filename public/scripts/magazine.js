@@ -360,7 +360,7 @@ function htmlCardCompatta(articolo) {
     });
     extraPills += '</div>';
   }  
-
+ 
   return '<div class="mag-card">'
     + '<a href="' + esc(url) + '" class="mag-card-link" title="' + titolo + '">'
     + '<div class="' + classeImg + '">' + img + '</div>'
