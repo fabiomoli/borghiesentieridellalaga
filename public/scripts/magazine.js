@@ -661,7 +661,7 @@ window.apriModaleLocalita = async function(tipo, id) {
   
   // Crea il contenitore della modale
   const modal = document.createElement('div');
-  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:900px;max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
+  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:670px;max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
   
   // Loader iniziale
   modal.innerHTML = '<div style="text-align:center;padding:40px;color:#333;">Caricamento...</div>';
@@ -684,23 +684,15 @@ window.apriModaleLocalita = async function(tipo, id) {
   document.addEventListener('keydown', escHandler);
 
   try {
-    // CONTROLLO INTELLIGENTE: 
-    // Se la pagina contiene l'elemento #oss-sidebar-list, significa che siamo nell'osservatorio.
-    // Altrimenti, la chiamata arriva dal magazine (es. da una pillola).
-    const isOsservatorio = !!document.getElementById('oss-sidebar-list');
-    
-    // Costruiamo l'URL con il parametro solo se NON siamo nell'osservatorio
-    const url = `/osservatorio/localita/${tipo}/${id}` + (isOsservatorio ? '' : '?soloTesti=1');
-
     // Chiamata al server
-    const res = await fetch(url);
+    const res = await fetch(`/osservatorio/localita/${tipo}/${id}`);
     if (!res.ok) throw new Error('Errore nel caricamento');
     const html = await res.text();
     
     // Inietta l'HTML
     modal.innerHTML = html;
 
-    // Aggiungi listener per i tab (se ci sono)
+    // Aggiungi listener per i tab
     modal.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         modal.querySelectorAll('.tab-btn').forEach(b => {
@@ -868,4 +860,53 @@ window.apriExtra = function(id, tipo) {
   bd.addEventListener('click', (e) => {
     if (e.target === bd) bd.remove();
   });
+};
+window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
+  // Rimuovi eventuale modale esistente
+  const oldBd = document.getElementById('bslg-loc-bd');
+  if (oldBd) oldBd.remove();
+
+  const bd = document.createElement('div');
+  bd.id = 'bslg-loc-bd';
+  bd.className = 'bslg-open';
+  bd.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:100010;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+  
+  const modal = document.createElement('div');
+  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:900px;max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
+  
+  modal.innerHTML = '<div style="text-align:center;padding:40px;color:#333;">Caricamento...</div>';
+  
+  bd.appendChild(modal);
+  document.body.appendChild(bd);
+
+  bd.addEventListener('click', (e) => {
+    if (e.target === bd) bd.remove();
+  });
+
+  const escHandler = (e) => {
+    if (e.key === 'Escape') {
+      bd.remove();
+      document.removeEventListener('keydown', escHandler);
+    }
+  };
+  document.addEventListener('keydown', escHandler);
+
+  try {
+    const res = await fetch(`/osservatorio/localita/${tipo}/${id}`);
+    if (!res.ok) throw new Error('Errore nel caricamento');
+    const html = await res.text();
+    
+    modal.innerHTML = html;
+
+    // Nascondi il contenitore dei tab e delle liste
+    const tabButtons = modal.querySelectorAll('.tab-btn');
+    tabButtons.forEach(btn => {
+      // Il contenitore è il div che contiene i tab e le liste
+      const container = btn.closest('div')?.parentElement;
+      if (container) container.style.display = 'none';
+    });
+
+  } catch (err) {
+    modal.innerHTML = `<div style="text-align:center;padding:40px;color:#c0392b;">Errore: ${err.message}</div>`;
+  }
 };
