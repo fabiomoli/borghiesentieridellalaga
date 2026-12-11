@@ -265,7 +265,7 @@ function generaFooterHtml(link) {
       const iconSvg = ICONS[l.tipo] || ICONS.manuale;
       const nomeCompleto = l.nome + (l.sigla ? ` (${l.sigla})` : '');
       if (l.tipo === 'manuale' || l.url) {
-				pillsHtml += `<a href="javascript:void(0)" class="bsl-loc-pill tipo-${l.tipo}" onclick="window.apriModaleLocalita('${l.tipo}', '${l.id}', false)">${iconSvg} <span>${nomeCompleto}</span></a>`;
+        pillsHtml += `<a href="${l.url || 'javascript:void(0)'}" class="bsl-loc-pill tipo-${l.tipo}">${iconSvg} <span>${nomeCompleto}</span></a>`;
       } else {
         // Nota: per il magazine, le pillole non devono aprire la modale dell'osservatorio, 
         // ma fare un link alle future pagine di dettaglio località (se esistono).
@@ -515,7 +515,7 @@ export function renderOsservatorio(p) {
         </div>
         <div id="oss-sidebar-list" style="display:flex; flex-direction:column; gap:12px;">
           ${p.localita.map(l => `
-            <div class="oss-loc-card" onclick="window.apriModaleLocalita('${l.tipo}', '${l.id}', true)" style="cursor: pointer; border: 1px solid #e0e0e0; border-radius: 8px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.03); overflow: hidden; display: flex; flex-direction: column;">
+            <div class="oss-loc-card" onclick="window.apriModaleLocalita('${l.tipo}', '${l.id}', false)" style="cursor: pointer; border: 1px solid #e0e0e0; border-radius: 8px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.03); overflow: hidden; display: flex; flex-direction: column;">
               <img src="${esc(l.foto ? 'https://wsrv.nl/?url=' + encodeURIComponent(l.foto) + '&w=400&output=webp&q=80&default=' + encodeURIComponent(l.foto) : imgFallback)}" loading="lazy" style="width: 100%; height: 90px; object-fit: cover;" alt="${esc(l.nome)}">
               <div style="text-decoration: none; display: block; padding: 12px 15px;">
                 <div style="font-weight: 700; color: #00838f; font-size: 1.05rem;">${esc(l.nome)}</div>
@@ -810,7 +810,6 @@ export function renderModaleLocalita(p) {
       <h2 style="margin: 0px; font-size: 22px; font-weight: 700; color: rgb(17, 17, 17); line-height: 1.25;">${esc(loc.nome)}</h2>
       ${metaHtml}
       ${testoHtml}
-      ${(p.opere && p.opere.length > 0) || (p.biblioteche && p.biblioteche.length > 0) ? `
       <div>
         <div style="display:flex;gap:4px;margin-bottom:14px;border-bottom:2px solid #f0f0f0;">
           <button type="button" class="tab-btn active" data-target="segn-opere-list" style="padding:9px 18px;border:none;background:transparent;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#8d7700;cursor:pointer;border-bottom:2px solid #8d7700;margin-bottom:-2px;font-family:inherit;transition:color .15s,border-color .15s;">📚 Opere <span style="display:inline-block;margin-left:4px;padding:1px 7px;background:#8d7700;color:#fff;border-radius:10px;font-size:10px;">${p.opere ? p.opere.length : 0}</span></button>
@@ -819,7 +818,6 @@ export function renderModaleLocalita(p) {
         ${opereHtml}
         ${biblioHtml}
       </div>
-      ` : ''}
     </div>
   `;
 }
