@@ -240,7 +240,9 @@ document.addEventListener('click', function (ev) {
   while (t && t !== document) {
     if (t.nodeType === 1 && t.classList && t.classList.contains('mag-card-pin') && t.getAttribute('data-id')) {
       ev.preventDefault();
-      if (window.apriModaleLocalita) { window.apriModaleLocalita(t.getAttribute('data-tipo'), t.getAttribute('data-id')); }
+// Sull'osservatorio la modale completa; su blog e articoli solo la scheda della località
+      var _apri = document.querySelector('.mag-oss') ? window.apriModaleLocalita : window.apriModaleLocalitaSoloTesti;
+      if (_apri) { _apri(t.getAttribute('data-tipo'), t.getAttribute('data-id')); }
       return;
     }
     t = t.parentNode;
@@ -360,7 +362,7 @@ function htmlCardCompatta(articolo) {
     });
     extraPills += '</div>';
   }  
-
+ 
   return '<div class="mag-card">'
     + '<a href="' + esc(url) + '" class="mag-card-link" title="' + titolo + '">'
     + '<div class="' + classeImg + '">' + img + '</div>'
