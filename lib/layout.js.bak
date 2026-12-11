@@ -489,6 +489,7 @@ export function renderOsservatorio(p) {
     corpo: layoutCorpo,
     classePagina: 'mag-oss',
     menuHeader: [
+      { label: "HOME", onclick: "document.location.href='https://www.borghiesentieridellalaga.it/'"},    
       { label: "Cos'è l'Osservatorio Editoriale", onclick: "document.getElementById('oss-modal-bd').classList.add('open')" },
       { label: 'Opere e biblioteche per località', href: SITE.base + '/opere-per-localita/', target: '_blank' },
       { label: 'Visita le biblioteche dei Monti della Laga', href: SITE.base + '/visita-le-biblioteche-dei-monti-della-laga/', target: '_blank' }
@@ -498,4 +499,173 @@ export function renderOsservatorio(p) {
     feedFestival: [], // Vuoto per l'osservatorio
     feedDiag: 'Osservatorio'
   });
+}
+
+// Risorse esterne (CSS e script con src) dell'<head> di una pagina generata: documento() usa solo il <body>,
+// quindi Quill, EmailJS ecc. di gestione.html andrebbero persi.
+function estraiRisorseHead(htmlDoc) {
+  const h = String(htmlDoc || '').match(/<head[^>]*>([\s\S]*?)<\/head>/i);
+  if (!h) return '';
+  const out = [];
+  h[1].replace(/<link\b[^>]*rel=["']stylesheet["'][^>]*>/gi, (m) => { out.push(m); return m; });
+  h[1].replace(/<script\b[^>]*\bsrc=[^>]*>\s*<\/script>/gi, (m) => { out.push(m); return m; });
+  return out.join('\n');
+}
+
+export function renderGestione(p) {
+  const parti = estraiParti(p.htmlGestione);
+  return documento({
+    title: 'Gestione segnalazione | ' + SITE.nomeBreve,
+    description: 'Inserimento e modifica delle segnalazioni dell\'Osservatorio Editoriale.',
+    noindex: true,
+    canonical: '',
+    stili: parti.stili,
+    corpo: parti.corpo,
+    ld: estraiRisorseHead(p.htmlGestione), // finisce nell'<head>: Quill ed EmailJS di gestione.html
+    classePagina: 'mag-oss',
+    titoloHeader: 'Osservatorio Editoriale',
+    menuHeader: [
+      { label: 'Osservatorio', href: '/osservatorio/' },
+      { label: 'Opere e biblioteche per località', href: SITE.base + '/opere-per-localita/', target: '_blank' },
+      { label: 'Visita le biblioteche dei Monti della Laga', href: SITE.base + '/visita-le-biblioteche-dei-monti-della-laga/', target: '_blank' }
+    ],
+    feedBlog: [],
+    feedFestival: [],
+    feedDiag: 'Gestione osservatorio'
+  });
+}
+export function renderModaleLocalita(p) {
+  const loc = p.localita;
+  const tipo = loc.tipo || (loc.comune_id ? 'comune' : (loc.provincia_id ? 'provincia' : 'frazione'));
+  
+  // Hero
+  const imgFallback = SITE.immagineDefault || 'https://res.cloudinary.com/diqe1lbox/image/upload/v1784743885/paese-montagna-placeholder_re7c5k.svg';
+  const heroImg = loc.foto ? `https://wsrv.nl/?url=${encodeURIComponent(loc.foto)}&w=800&output=webp&q=80&default=${encodeURIComponent(loc.foto)}` : imgFallback;
+
+  let heroHtml = `<div style="width: 100%; height: 260px; background: #f8f8fc; border-radius: 14px 14px 0 0; overflow: hidden; flex-shrink: 0; position: relative;">
+    <img src="${heroImg}" style="width:100%;height:auto;max-height:330px;object-fit:contain;display:block;cursor:zoom-in;" loading="lazy" alt="${esc(loc.nome)}">
+    <button class="bslg-loc-x" style="position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.45);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;">&times;</button>
+  </div>`;
+
+  // Dati
+  let metaHtml = '<div style="display: flex; flex-wrap: wrap; gap: 10px 22px; padding: 14px; background: rgb(248, 248, 252); border-radius: 10px;">';
+  if (loc.sigla) metaHtml += `<div><div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#aaa;margin-bottom:2px;">Sigla</div><div style="font-size:13px;color:#333;">${esc(loc.sigla)}</div></div>`;
+  if (loc.provincia) metaHtml += `<div><div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#aaa;margin-bottom:2px;">Provincia</div><div style="font-size:13px;color:#333;">${esc(loc.provincia)}</div></div>`;
+  if (loc.comune) metaHtml += `<div><div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#aaa;margin-bottom:2px;">Comune</div><div style="font-size:13px;color:#333;">${esc(loc.comune)}</div></div>`;
+  metaHtml += '</div>';
+
+  // Testo
+  let testoHtml = '';
+  if (loc.testo) {
+    testoHtml = `<div class="fl-quill-text" style="font-size:15px;line-height:1.7;color:#222;white-space:pre-wrap;">${loc.testo}</div>`;
+  }
+
+  // Lista Opere
+  let opereHtml = '<div id="segn-opere-list">';
+  if (p.opere && p.opere.length > 0) {
+    p.opere.forEach(op => {
+      const img = op.image ? `https://wsrv.nl/?url=${encodeURIComponent(op.image)}&w=260&output=webp&q=80` : imgFallback;
+      opereHtml += `
+        <div class="fl-segn-card" style="border: 1px solid rgb(232, 224, 204); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; background: rgb(255, 251, 230); cursor: pointer;">
+          <div class="fl-segn-img"><img src="${img}" alt=""></div>
+          <div style="flex: 1 1 0%; min-width: 0px;">
+            <div style="font-size: 14px; font-weight: 600; color: rgb(90, 69, 0); margin-bottom: 4px;">${esc(op.titolo)}</div>
+            ${op.localita ? `<div style="font-size: 11px; color: rgb(160, 136, 0); margin-bottom: 4px;">📍 ${esc(op.localita)}</div>` : ''}
+            <div style="font-size: 12px; color: rgb(136, 136, 136); margin-bottom: 4px;">${esc(op.autori || '')} ${op.anno ? `(${esc(op.anno)})` : ''}</div>
+            ${op.argomenti ? `<div style="font-size: 11px; color: rgb(141, 119, 0); margin-bottom: 4px;">${esc(op.argomenti)}</div>` : ''}
+            ${op.sinossi ? `<div style="font-size: 12px; color: rgb(85, 85, 85); line-height: 1.5;">${esc(op.sinossi)}</div>` : ''}
+          </div>
+        </div>`;
+    });
+  } else {
+    opereHtml += '<div style="text-align:center;padding:20px;color:#888;">Nessuna opera trovata.</div>';
+  }
+  opereHtml += '</div>';
+
+  // Lista Biblioteche
+  let biblioHtml = '<div id="segn-bib-list" style="display:none;">';
+  if (p.biblioteche && p.biblioteche.length > 0) {
+    p.biblioteche.forEach(bib => {
+      const img = bib.image ? `https://wsrv.nl/?url=${encodeURIComponent(bib.image)}&w=260&output=webp&q=80` : imgFallback;
+      biblioHtml += `
+        <div class="fl-segn-bib-card" style="border: 1px solid rgb(184, 216, 232); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; background: rgb(238, 247, 251); cursor: pointer;">
+          <div class="fl-segn-img" style="background: rgb(224, 238, 245);"><img src="${img}" alt=""></div>
+          <div style="flex: 1 1 0%; min-width: 0px;">
+            <div style="font-size: 14px; font-weight: 600; color: rgb(0, 88, 120); margin-bottom: 4px;">${esc(bib.biblio_nome)}</div>
+            ${bib.biblio_indirizzo ? `<div style="font-size: 11px; color: rgb(74, 144, 164); margin-bottom: 4px;">📍 ${esc(bib.biblio_indirizzo)}</div>` : ''}
+            ${bib.biblio_orario_apertura ? `<div style="font-size: 11px; color: rgb(102, 102, 102); margin-bottom: 4px;">🕒 ${esc(bib.biblio_orario_apertura)}</div>` : ''}
+            ${bib.biblio_patrimonio_volumi ? `<div style="font-size: 11px; color: rgb(136, 136, 136);">📦 ${esc(bib.biblio_patrimonio_volumi)} volumi</div>` : ''}
+          </div>
+        </div>`;
+    });
+  } else {
+    biblioHtml += '<div style="text-align:center;padding:20px;color:#888;">Nessuna biblioteca trovata.</div>';
+  }
+  biblioHtml += '</div>';
+
+  // Tab e contenitore
+  const tabOpClass = 'active-tab';
+  const tabBibClass = '';
+  
+  const html = `
+    <div id="firelist-1-mo" style="background: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.35) 0px 20px 60px; overflow-y: auto; display: flex; flex-direction: column; z-index: 100011; width: 100%; max-width: 600px; border-radius: 14px; position: relative;">
+      ${heroHtml}
+      <div style="padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+        <h2 style="margin: 0px; font-size: 22px; font-weight: 700; color: rgb(17, 17, 17); line-height: 1.25;">${esc(loc.nome)}</h2>
+        ${metaHtml}
+        ${testoHtml}
+        <div style="padding: 0 24px 24px;">
+          <div style="display:flex;gap:4px;margin-bottom:14px;border-bottom:2px solid #f0f0f0;">
+            <button type="button" class="tab-btn active" data-target="segn-opere-list" style="padding:9px 18px;border:none;background:transparent;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#8d7700;cursor:pointer;border-bottom:2px solid #8d7700;margin-bottom:-2px;font-family:inherit;transition:color .15s,border-color .15s;">📚 Opere <span id="segn-count" style="display:inline-block;margin-left:4px;padding:1px 7px;background:#8d7700;color:#fff;border-radius:10px;font-size:10px;">${p.opere ? p.opere.length : 0}</span></button>
+            <button type="button" class="tab-btn" data-target="segn-bib-list" style="padding:9px 18px;border:none;background:transparent;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#aaa;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;font-family:inherit;transition:color .15s,border-color .15s;">📖️ Biblioteche <span id="segn-count-bib" style="display:inline-block;margin-left:4px;padding:1px 7px;background:#aaa;color:#fff;border-radius:10px;font-size:10px;">${p.biblioteche ? p.biblioteche.length : 0}</span></button>
+          </div>
+          ${opereHtml}
+          ${biblioHtml}
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Genera l'HTML della pagina che contiene la modale e gli stili
+  const htmlCompleto = `
+    <!DOCTYPE html>
+    <html lang="it">
+    <head>
+      <meta charset="UTF-8">
+      <style>
+        body { margin: 0; padding: 0; background: transparent; font-family: system-ui, -apple-system, sans-serif; }
+        .fl-segn-card, .fl-segn-bib-card { display: flex; gap: 12px; }
+        .fl-segn-img { width: 80px; height: 80px; flex-shrink: 0; border-radius: 6px; overflow: hidden; background: #f0f0f0; }
+        .fl-segn-img img { width: 100%; height: 100%; object-fit: cover; }
+        .tab-btn.active { color: #8d7700 !important; border-bottom: 2px solid #8d7700 !important; }
+      </style>
+    </head>
+    <body>
+      ${html}
+      <script>
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => {
+              b.style.color = '#aaa';
+              b.style.borderBottom = '2px solid transparent';
+            });
+            btn.classList.add('active');
+            btn.style.color = '#8d7700';
+            btn.style.borderBottom = '2px solid #8d7700';
+            
+            const target = btn.dataset.target;
+            document.getElementById('segn-opere-list').style.display = target === 'segn-opere-list' ? 'block' : 'none';
+            document.getElementById('segn-bib-list').style.display = target === 'segn-bib-list' ? 'block' : 'none';
+          });
+        });
+        document.querySelector('.bslg-loc-x').addEventListener('click', () => {
+          window.parent.document.getElementById('bslg-loc-bd')?.classList.remove('bslg-open');
+        });
+      </script>
+    </body>
+    </html>
+  `;
+  
+  return htmlCompleto;
 }

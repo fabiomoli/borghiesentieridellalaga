@@ -613,3 +613,54 @@ document.addEventListener('click', function(e) {
     }
   }, 300); 
 });
+// --- MODALE LOCALITA (caricata via iframe) ---
+window.apriModaleLocalita = function(tipo, id) {
+  // Se esiste già una modale, la rimuoviamo
+  const oldBd = document.getElementById('bslg-loc-bd');
+  if (oldBd) oldBd.remove();
+
+  // Creiamo il backdrop
+  const bd = document.createElement('div');
+  bd.id = 'bslg-loc-bd';
+  bd.className = 'bslg-open';
+  bd.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:100010;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+  
+  // Creiamo il contenitore dell'iframe
+  const iframeWrap = document.createElement('div');
+  iframeWrap.style.cssText = 'position:relative;width:780px;max-width:96vw;max-height:94vh;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden;';
+  
+  // Creiamo l'iframe
+  const iframe = document.createElement('iframe');
+  iframe.src = `/osservatorio/localita/${tipo}/${id}`;
+  iframe.style.cssText = 'width:100%;height:80vh;border:none;display:block;';
+  iframe.onload = function() {
+    // L'iframe ha caricato, nascondiamo eventuale loader
+  };
+  
+  // Pulsante di chiusura (fuori dall'iframe, per sicurezza)
+  const closeBtn = document.createElement('button');
+  closeBtn.innerHTML = '&times;';
+  closeBtn.style.cssText = 'position:absolute;top:12px;right:12px;z-index:9999;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,0.5);border:none;color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;';
+  closeBtn.addEventListener('click', () => {
+    bd.remove();
+  });
+  
+  iframeWrap.appendChild(iframe);
+  iframeWrap.appendChild(closeBtn);
+  bd.appendChild(iframeWrap);
+  document.body.appendChild(bd);
+  
+  // Chiudi cliccando sullo sfondo
+  bd.addEventListener('click', (e) => {
+    if (e.target === bd) bd.remove();
+  });
+  
+  // Chiudi con ESC
+  const escHandler = (e) => {
+    if (e.key === 'Escape') {
+      bd.remove();
+      document.removeEventListener('keydown', escHandler);
+    }
+  };
+  document.addEventListener('keydown', escHandler);
+};

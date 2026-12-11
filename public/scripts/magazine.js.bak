@@ -546,9 +546,12 @@ async function caricaArticoloAjax(url, pushState) {
 
       // Scrolla dolcemente in cima alla pagina (0 assoluto)
       // Uso un setTimeout per assicurarmi che il browser abbia ridisegnato il nuovo contenuto prima di scorrere
-      setTimeout(function() {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }, 10);
+			setTimeout(function() {
+			  // Scorre in cima solo se non c'è un hash nell'URL
+			  if (!window.location.hash) {
+			    window.scrollTo({ top: 0, behavior: 'smooth' });
+			  }
+			}, 10);
     }
   } catch (err) {
     console.error('[PJAX] Errore nel caricamento:', err);

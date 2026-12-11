@@ -73,7 +73,26 @@ export async function trovaLinkPerSlug(slug) {
   const r = await leggi('links', 'page_slug=eq.' + encodeURIComponent(slug) + '&select=id,url,blog,page_slug&limit=1');
   return r[0] || null;
 }
-export async function getOperePerLocalita(limite = 15) {
-  const query = 'select=*&order=n_opere.desc&limit=' + limite;
-  return await leggi('v_opere_count_con_nomi', query);
+
+export async function getLocalitaConPiuOpere(limite = 15) {
+  const query = 'select=chiave,n,tipo,id,nome&order=n.desc&limit=' + limite;
+  return await leggi('v_segnalazioni_count', query);
+}
+// Aggiunge a ogni località la prima foto (non PDF) della tabella `immagini`, nel campo `foto`.
+// Una sola richiesta per tutte le località; se fallisce restituisce la lista invariata.
+const COLL_IMMAGINI = { provincia: 'province', comune: 'comuni', frazione: 'frazioni' };
+export async function aggiungiFotoLocalita(localita) {
+  if (!localita || !localita.length) return localita || [];
+  try {
+    const ids = Array.from(new Set(localita.map(l => '"' + String(l.id).replace(/"/g, '') + '"'))).join(',');
+    const righe = await leggi('immagini', 'select=ref_collection,ref_id,url,tipo,ordine&ref_collection=in.(province,comuni,frazioni)&ref_id=in.(' + encodeURIComponent(ids) + ')&order=ordine.asc');
+    localita.forEach(l => {
+      const coll = COLL_IMMAGINI[l.tipo];
+      const r = righe.find(x => x.ref_collection === coll && String(x.ref_id) === String(l.id) && x.tipo !== 'pdf' && String(x.url || '').trim());
+      if (r) l.foto = r.url;
+    });
+  } catch (e) {
+    console.error('Foto località:', e);
+  }
+  return localita;
 }
