@@ -661,7 +661,7 @@ window.apriModaleLocalita = async function(tipo, id) {
   
   // Crea il contenitore della modale
   const modal = document.createElement('div');
-  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:670px;max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
+  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:900px;max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
   
   // Loader iniziale
   modal.innerHTML = '<div style="text-align:center;padding:40px;color:#333;">Caricamento...</div>';
@@ -684,15 +684,23 @@ window.apriModaleLocalita = async function(tipo, id) {
   document.addEventListener('keydown', escHandler);
 
   try {
+    // CONTROLLO INTELLIGENTE: 
+    // Se la pagina contiene l'elemento #oss-sidebar-list, significa che siamo nell'osservatorio.
+    // Altrimenti, la chiamata arriva dal magazine (es. da una pillola).
+    const isOsservatorio = !!document.getElementById('oss-sidebar-list');
+    
+    // Costruiamo l'URL con il parametro solo se NON siamo nell'osservatorio
+    const url = `/osservatorio/localita/${tipo}/${id}` + (isOsservatorio ? '' : '?soloTesti=1');
+
     // Chiamata al server
-    const res = await fetch(`/osservatorio/localita/${tipo}/${id}`);
+    const res = await fetch(url);
     if (!res.ok) throw new Error('Errore nel caricamento');
     const html = await res.text();
     
     // Inietta l'HTML
     modal.innerHTML = html;
 
-    // Aggiungi listener per i tab
+    // Aggiungi listener per i tab (se ci sono)
     modal.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         modal.querySelectorAll('.tab-btn').forEach(b => {
