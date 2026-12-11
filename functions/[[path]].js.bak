@@ -65,7 +65,12 @@ export async function onRequest(context) {
         if (!dettaglio) {
           return risposta('Località non trovata', 404);
         }
-        const { opere, biblioteche } = await getSegnalazioniPerLocalita(tipo, id);
+        let opere = [], biblioteche = [];
+        if (!url.searchParams.has('soloTesti')) {
+          const res = await getSegnalazioniPerLocalita(tipo, id);
+          opere = res.opere;
+          biblioteche = res.biblioteche;
+        }
         return risposta(renderModaleLocalita({
           localita: dettaglio,
           opere: opere,

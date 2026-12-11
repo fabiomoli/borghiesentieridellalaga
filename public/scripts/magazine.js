@@ -648,7 +648,7 @@ document.addEventListener('click', function(e) {
     }
   }, 300); 
 });
-window.apriModaleLocalita = async function(tipo, id, mostraOpere = true) {
+window.apriModaleLocalita = async function(tipo, id) {
   // Rimuovi eventuale modale esistente
   const oldBd = document.getElementById('bslg-loc-bd');
   if (oldBd) oldBd.remove();
@@ -685,7 +685,7 @@ window.apriModaleLocalita = async function(tipo, id, mostraOpere = true) {
 
   try {
     // Chiamata al server
-    const res = await fetch(`/osservatorio/localita/${tipo}/${id}` + (mostraOpere ? '' : '?soloTesti=1'));
+    const res = await fetch(`/osservatorio/localita/${tipo}/${id}`);
     if (!res.ok) throw new Error('Errore nel caricamento');
     const html = await res.text();
     
