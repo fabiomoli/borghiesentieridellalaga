@@ -648,7 +648,7 @@ document.addEventListener('click', function(e) {
     }
   }, 300); 
 });
-window.apriModaleLocalita = async function(tipo, id, mostraOpere = true) {
+window.apriModaleLocalita = async function(tipo, id) {
   // Rimuovi eventuale modale esistente
   const oldBd = document.getElementById('bslg-loc-bd');
   if (oldBd) oldBd.remove();
@@ -685,7 +685,7 @@ window.apriModaleLocalita = async function(tipo, id, mostraOpere = true) {
 
   try {
     // Chiamata al server
-    const res = await fetch(`/osservatorio/localita/${tipo}/${id}` + (mostraOpere ? '' : '?soloTesti=1'));
+    const res = await fetch(`/osservatorio/localita/${tipo}/${id}`);
     if (!res.ok) throw new Error('Errore nel caricamento');
     const html = await res.text();
     
@@ -860,4 +860,53 @@ window.apriExtra = function(id, tipo) {
   bd.addEventListener('click', (e) => {
     if (e.target === bd) bd.remove();
   });
+};
+window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
+  // Rimuovi eventuale modale esistente
+  const oldBd = document.getElementById('bslg-loc-bd');
+  if (oldBd) oldBd.remove();
+
+  const bd = document.createElement('div');
+  bd.id = 'bslg-loc-bd';
+  bd.className = 'bslg-open';
+  bd.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:100010;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+  
+  const modal = document.createElement('div');
+  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:900px;max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
+  
+  modal.innerHTML = '<div style="text-align:center;padding:40px;color:#333;">Caricamento...</div>';
+  
+  bd.appendChild(modal);
+  document.body.appendChild(bd);
+
+  bd.addEventListener('click', (e) => {
+    if (e.target === bd) bd.remove();
+  });
+
+  const escHandler = (e) => {
+    if (e.key === 'Escape') {
+      bd.remove();
+      document.removeEventListener('keydown', escHandler);
+    }
+  };
+  document.addEventListener('keydown', escHandler);
+
+  try {
+    const res = await fetch(`/osservatorio/localita/${tipo}/${id}`);
+    if (!res.ok) throw new Error('Errore nel caricamento');
+    const html = await res.text();
+    
+    modal.innerHTML = html;
+
+    // Nascondi il contenitore dei tab e delle liste
+    const tabButtons = modal.querySelectorAll('.tab-btn');
+    tabButtons.forEach(btn => {
+      // Il contenitore è il div che contiene i tab e le liste
+      const container = btn.closest('div')?.parentElement;
+      if (container) container.style.display = 'none';
+    });
+
+  } catch (err) {
+    modal.innerHTML = `<div style="text-align:center;padding:40px;color:#c0392b;">Errore: ${err.message}</div>`;
+  }
 };
