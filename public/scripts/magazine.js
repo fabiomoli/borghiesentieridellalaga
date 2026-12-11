@@ -820,7 +820,7 @@ window.apriExtra = async function(id, tipo) {
   bd.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:100010;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
 
   const modal = document.createElement('div');
-  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:auto;min-width:min(340px,96vw);max-width:min(96vw,960px);max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
+  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:auto;min-width:min(340px,96vw);max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
 
   const head = document.createElement('div');
   head.style.cssText = 'padding:20px 24px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:10;border-radius:14px 14px 0 0;';
