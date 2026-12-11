@@ -336,11 +336,38 @@ function htmlCardCompatta(articolo) {
   }
   if (eComunicato) img += '<div class="mag-watermark">COMUNICATO STAMPA</div>';
   var url = urlContenuto(articolo);
+  // Genera le pillole degli extra (se presenti)
+  let extraPills = '';
+  const _extra = [];
+  if (articolo.testimonianze_html && articolo.testimonianze_html.trim() !== '') _extra.push({ id: 'test', label: 'Testimonianze' });
+  if (articolo.rassegna_stampa_html && articolo.rassegna_stampa_html.trim() !== '') _extra.push({ id: 'ras', label: 'Rassegna' });
+  if (articolo.galleria_evento_html && articolo.galleria_evento_html.trim() !== '') _extra.push({ id: 'gal', label: 'Galleria' });
+  if (articolo.generic_html && articolo.generic_html.trim() !== '') {
+    // Per il generico, potremmo estrarre la label da #nomeHtml
+    let label = 'Extra';
+    try {
+      const doc = new DOMParser().parseFromString(articolo.generic_html, 'text/html');
+      const el = doc.getElementById('nomeHtml');
+      if (el && el.textContent.trim()) label = el.textContent.trim();
+    } catch(e) {}
+    _extra.push({ id: 'gen', label: label });
+  }
+
+  if (_extra.length > 0) {
+    extraPills = '<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; justify-content:center;">';
+    _extra.forEach(p => {
+      extraPills += `<span style="font-size:9px; font-weight:700; text-transform:uppercase; padding:2px 6px; border-radius:10px; background:#e8f4f0; color:#2d6b54; letter-spacing:0.5px;">${p.label}</span>`;
+    });
+    extraPills += '</div>';
+  }  
+  
   return '<div class="mag-card">'
     + '<a href="' + esc(url) + '" class="mag-card-link" title="' + titolo + '">'
     + '<div class="' + classeImg + '">' + img + '</div>'
     + '<div class="mag-card-cap">' + (data ? '<b>' + data + '</b> - ' : '') + titolo + '</div>'
-    + '</a>' + localitaCard(articolo) + '</div>';
+    + '</a>' + localitaCard(articolo) 
+    + extraPills    
+    + '</div>';
 }
 // =====================================================
 // PAGINAZIONE ASINCRONA DEI FEED LATERALI (VERSIONE COMPLETA)
@@ -441,7 +468,7 @@ async function fetchFeedPage(feed, newOffset) {
     ? 'or=(blog.ilike.BLOG,blog.ilike.CRONACHE%20DALLA%20LAGA)'
     : 'or=(blog.ilike.FESTIVAL%202026%20BLOG,blog.ilike.PUBBLICAZIONI)';
   
-  var q = 'select=id,titolo,image,dataevento,blog,url,page_slug,links_localita(ordine,province(id,nome,detail_url),comuni(id,nome,detail_url),frazioni(id,nome,detail_url))&' + filter + '&order=dataevento.desc.nullslast&limit=5&offset=' + newOffset;
+  var q = 'select=id,titolo,image,dataevento,blog,url,page_slug,testimonianze_html,rassegna_stampa_html,galleria_evento_html,generic_html,links_localita(ordine,province(id,nome,detail_url),comuni(id,nome,detail_url),frazioni(id,nome,detail_url))&' + filter + '&order=dataevento.desc.nullslast&limit=5&offset=' + newOffset;
   
   try {
     var data = await leggi(q, 'links');

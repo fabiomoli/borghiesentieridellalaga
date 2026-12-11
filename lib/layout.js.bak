@@ -224,7 +224,12 @@ function documento(o) {
     + '  </main>\n'
 
     + '</div>\n'
-
+    // SHARE BAR FACEBOOK
+    + '<div id="fb-share-bar" style="display:block; text-align:center; margin-top:40px; padding:20px; border-top:1px solid #eee;">'
+    + '  <a href="javascript:void(0)" onclick="window.open(\'https://www.facebook.com/sharer/sharer.php?u=\' + encodeURIComponent(window.location.href), \'facebook-share-dialog\', \'width=626,height=436\'); return false;" style="display:inline-block; line-height:0;">'
+    + '    <img src="https://res.cloudinary.com/diqe1lbox/image/upload/v1782995860/rassegna-stampa/msafjdky2zfpdgldyxq7.jpg" alt="Condividi su Facebook" style="width:140px; height:auto;">'
+    + '  </a>'
+    + '</div>\n'
     // FOOTER
     + '<footer class="site-footer" style="margin-top:40px;">\n'
     + '  <p><strong>' + esc(SITE.nome) + '</strong><br>Organizzazione di volontariato per la rivalutazione sociale e culturale delle montagne della Laga<br>'
@@ -262,13 +267,16 @@ function generaFooterHtml(link) {
       if (l.tipo === 'manuale' || l.url) {
         pillsHtml += `<a href="${l.url || 'javascript:void(0)'}" class="bsl-loc-pill tipo-${l.tipo}">${iconSvg} <span>${nomeCompleto}</span></a>`;
       } else {
-        pillsHtml += `<a href="javascript:void(0)" class="bsl-loc-pill tipo-${l.tipo}" onclick="window.apriModaleLocalita('${l.tipo}', '${l.id}')">${iconSvg} <span>${nomeCompleto}</span></a>`;
+        // Nota: per il magazine, le pillole non devono aprire la modale dell'osservatorio, 
+        // ma fare un link alle future pagine di dettaglio località (se esistono).
+        // Per ora le rendiamo non cliccabili se non c'è l'URL.
+        pillsHtml += `<span class="bsl-loc-pill tipo-${l.tipo}">${iconSvg} <span>${nomeCompleto}</span></span>`;
       }
     });
     pillsHtml += '</div>';
   }
 
-  // 2. Genera Blocchi Footer e Barra di Navigazione separatamente
+  // 2. Genera Blocchi Footer e Barra di Navigazione
   let blocksHtml = '';
   const blocchi = [
     { id: 'approfondimento', html: link.generic_html, titolo: 'Approfondimento' },
@@ -281,18 +289,17 @@ function generaFooterHtml(link) {
   
   // Costruiamo i blocchi che andranno in fondo
   presenti.forEach(b => {
-    blocksHtml += '<div class="bsl-footer-section" id="bsl-sez-' + b.id + '"><h2>' + b.titolo + '</h2>' + b.html + '</div>';
+    blocksHtml += `<div class="bsl-footer-section" id="bsl-sez-${b.id}"><h2>${b.titolo}</h2>${b.html}</div>`;
   });
 
-  // Costruiamo la barra di navigazione che andrà subito dopo il titolo
+  // Costruiamo la barra di navigazione
   let navHtml = '';
-  const MIN_VOCI_NAV = 1;
-  if (presenti.length >= MIN_VOCI_NAV) {
+  if (presenti.length >= 1) {
     navHtml = '<nav class="bsl-nav" aria-label="Sezioni della pagina">'
       + '<span class="bsl-nav-logo">In questa pagina</span>'
       + '<button type="button" class="bsl-nav-btn" aria-label="Apri il menu delle sezioni" aria-expanded="false">&#9776;</button>'
       + '<div class="bsl-nav-menu">'
-      + presenti.map(b => '<a href="#bsl-sez-' + b.id + '">' + b.titolo + '</a>').join('')
+      + presenti.map(b => `<a href="#bsl-sez-${b.id}">${b.titolo}</a>`).join('')
       + '</div></nav>';
   }
 
@@ -358,6 +365,30 @@ function htmlCardCompatta(articolo) {
   }
   if (eComunicato) img += '<div class="mag-watermark">COMUNICATO STAMPA</div>';
   const url = urlContenuto(articolo);
+  // Genera le pillole degli extra (se presenti)
+  let extraPills = '';
+  const _extra = [];
+  if (articolo.testimonianze_html && articolo.testimonianze_html.trim() !== '') _extra.push({ id: 'test', label: 'Testimonianze' });
+  if (articolo.rassegna_stampa_html && articolo.rassegna_stampa_html.trim() !== '') _extra.push({ id: 'ras', label: 'Rassegna' });
+  if (articolo.galleria_evento_html && articolo.galleria_evento_html.trim() !== '') _extra.push({ id: 'gal', label: 'Galleria' });
+  if (articolo.generic_html && articolo.generic_html.trim() !== '') {
+    // Per il generico, potremmo estrarre la label da #nomeHtml
+    let label = 'Extra';
+    try {
+      const doc = new DOMParser().parseFromString(articolo.generic_html, 'text/html');
+      const el = doc.getElementById('nomeHtml');
+      if (el && el.textContent.trim()) label = el.textContent.trim();
+    } catch(e) {}
+    _extra.push({ id: 'gen', label: label });
+  }
+
+  if (_extra.length > 0) {
+    extraPills = '<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; justify-content:center;">';
+    _extra.forEach(p => {
+      extraPills += `<span style="font-size:9px; font-weight:700; text-transform:uppercase; padding:2px 6px; border-radius:10px; background:#e8f4f0; color:#2d6b54; letter-spacing:0.5px;">${p.label}</span>`;
+    });
+    extraPills += '</div>';
+  }  
   return '<div class="mag-card">'
     + '<a href="' + esc(url) + '" class="mag-card-link" title="' + titolo + '">'
     + '<div class="' + classeImg + '">' + img + '</div>'
@@ -403,6 +434,7 @@ export function renderArticolo(p) {
   corpoFinale = corpoFinale.replace(/<img\b(?![^>]*\bdata-full=)([^>]*?)\bsrc="([^"]+)"/i,
     (m, pre, src) => '<img data-full="' + src + '"' + pre + 'src="' + src + '"');
   
+  // Inietta la barra (pillole + nav) subito dopo la data o all'inizio del contenuto
   let topHtml = '';
   if (pillsHtml || navHtml) {
       topHtml = '<div class="mag-top-bar">' + pillsHtml + navHtml + '</div>';
@@ -420,14 +452,18 @@ export function renderArticolo(p) {
           // Se non c'è la data, mette prima del contenuto
           corpoFinale = corpoFinale.replace(regexEl5, `${topHtml}\n$1`);
       } else {
-          // Fallback: in cima
-          corpoFinale = topHtml + corpoFinale;
+          // Fallback: cerca l'h1 e inserisce dopo, altrimenti in cima
+          const h1Match = corpoFinale.match(/<\/h1>/i);
+          if (h1Match) {
+              corpoFinale = corpoFinale.replace(/<\/h1>/i, `</h1>\n${topHtml}\n`);
+          } else {
+              corpoFinale = topHtml + corpoFinale;
+          }
       }
   }
   
-  // Aggiunge i blocchi del footer (testimonianze, ecc.)
+  // Aggiunge i blocchi (testimonianze, ecc.) in fondo al contenuto
   corpoFinale = corpoFinale + blocksHtml;
-
   // Nota: NON passiamo più 'hero', quindi non verrà generato il banner enorme.
   return documento({
     title: titoloTag, description: desc, canonical: url, image: img, published: data, ogType: 'article',
@@ -456,21 +492,30 @@ export function renderOsservatorio(p) {
   // Costruiamo la colonna delle località
   let sidebarLoc = '';
   if (p.localita && p.localita.length > 0) {
-    // Immagine di fallback se la località non ha una foto propria
     const imgFallback = SITE.immagineDefault || 'https://res.cloudinary.com/diqe1lbox/image/upload/v1784743885/paese-montagna-placeholder_re7c5k.svg';
     
-    sidebarLoc = '<aside class="oss-sidebar">'
-      + '<h3 class="mag-sidebar-title">Località con più opere</h3>'
-      + '<div style="display:flex; flex-direction:column; gap:12px; margin-top: 15px;">'
-      + p.localita.map(l => `
-          <div style="border: 1px solid #e0e0e0; border-radius: 8px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.03); overflow: hidden; display: flex; flex-direction: column;">
-            <img src="${esc(l.foto ? 'https://wsrv.nl/?url=' + encodeURIComponent(l.foto) + '&w=400&output=webp&q=80&default=' + encodeURIComponent(l.foto) : imgFallback)}" loading="lazy" style="width: 100%; height: 90px; object-fit: cover;" alt="${esc(l.nome)}">
-						<a href="javascript:void(0)" onclick="window.apriModaleLocalita('${l.tipo}', '${l.id}')" style="text-decoration: none; display: block; padding: 12px 15px;">
-              <div style="font-weight: 700; color: #00838f; font-size: 1.05rem;">${esc(l.nome)}</div>
-              <div style="font-size: 0.85rem; color: #666; margin-top: 4px;">${l.n} ${l.n === 1 ? 'opera' : 'opere'}</div>
-            </a>
+    sidebarLoc = `
+      <aside class="oss-sidebar">
+        <div class="mag-feed-header" style="border-bottom: 2px solid rgba(255,255,255,0.4); margin-bottom: 15px; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+          <h3 class="mag-sidebar-title" style="border: none !important; margin: 0 !important; padding: 0 !important; color: #fff;">Località con più opere</h3>
+          <div class="mag-feed-arrows">
+            <button type="button" class="mag-feed-arrow oss-loc-arrow" data-dir="up" disabled>&#9650;</button>
+            <button type="button" class="mag-feed-arrow oss-loc-arrow" data-dir="down">&#9660;</button>
           </div>
-      `).join('') + '</div></aside>';
+        </div>
+        <div id="oss-sidebar-list" style="display:flex; flex-direction:column; gap:12px;">
+          ${p.localita.map(l => `
+            <div class="oss-loc-card" onclick="window.apriModaleLocalita('${l.tipo}', '${l.id}')" style="cursor: pointer; border: 1px solid #e0e0e0; border-radius: 8px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.03); overflow: hidden; display: flex; flex-direction: column;">
+              <img src="${esc(l.foto ? 'https://wsrv.nl/?url=' + encodeURIComponent(l.foto) + '&w=400&output=webp&q=80&default=' + encodeURIComponent(l.foto) : imgFallback)}" loading="lazy" style="width: 100%; height: 90px; object-fit: cover;" alt="${esc(l.nome)}">
+              <div style="text-decoration: none; display: block; padding: 12px 15px;">
+                <div style="font-weight: 700; color: #00838f; font-size: 1.05rem;">${esc(l.nome)}</div>
+                <div style="font-size: 0.85rem; color: #666; margin-top: 4px;">${l.n} ${l.n === 1 ? 'opera' : 'opere'}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </aside>
+    `;
   }
 
   const layoutCorpo = `
@@ -582,28 +627,166 @@ export function renderModaleLocalita(p) {
   }
   opereHtml += '</div>';
 
-  // Lista Biblioteche
-  let biblioHtml = '<div id="segn-bib-list" style="display:none;">';
-  if (p.biblioteche && p.biblioteche.length > 0) {
-    p.biblioteche.forEach(bib => {
-      const imgUrl = bib.foto ? `https://wsrv.nl/?url=${encodeURIComponent(bib.foto)}&w=260&output=webp&q=80` : imgFallback;
-      biblioHtml += `
-        <div class="fl-segn-bib-card" style="border: 1px solid rgb(184, 216, 232); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; background: rgb(238, 247, 251); cursor: pointer; display: flex; gap: 12px;">
-          <div style="width: 80px; height: 80px; flex-shrink: 0; border-radius: 6px; overflow: hidden; background: #f0f0f0;">
-            <img src="${imgUrl}" style="width: 100%; height: 100%; object-fit: cover;" alt="">
-          </div>
-          <div style="flex: 1; min-width: 0;">
-            <div style="font-size: 14px; font-weight: 600; color: rgb(0, 88, 120); margin-bottom: 4px;">${esc(bib.biblio_nome || '')}</div>
-            ${bib.biblio_indirizzo ? `<div style="font-size: 11px; color: rgb(74, 144, 164); margin-bottom: 4px;">📍 ${esc(bib.biblio_indirizzo)}</div>` : ''}
-            ${bib.biblio_orario_apertura ? `<div style="font-size: 11px; color: rgb(102, 102, 102); margin-bottom: 4px;">🕒 ${esc(bib.biblio_orario_apertura)}</div>` : ''}
-            ${bib.biblio_patrimonio_volumi ? `<div style="font-size: 11px; color: rgb(136, 136, 136);">📦 ${esc(bib.biblio_patrimonio_volumi)} volumi</div>` : ''}
-          </div>
-        </div>`;
-    });
-  } else {
-    biblioHtml += '<div style="text-align:center;padding:20px;color:#888;">Nessuna biblioteca trovata.</div>';
-  }
-  biblioHtml += '</div>';
+
+// Lista Biblioteche
+	let biblioHtml = '<div id="segn-bib-list" style="display:none;">';
+
+	if (p.biblioteche && p.biblioteche.length > 0) {
+	  p.biblioteche.forEach(bib => {
+
+	    const imgUrl = bib.foto
+	      ? `https://wsrv.nl/?url=${encodeURIComponent(bib.foto)}&w=260&output=webp&q=80`
+	      : imgFallback;
+
+	    // Località territoriale
+	    const localita = [
+	      bib.frazione,
+	      bib.comune,
+	      bib.provincia
+	    ].filter(Boolean).join(' · ');
+
+	    // Coordinate e collegamento alla mappa
+	    const coordinate = bib.biblio_latitudine != null &&
+	                       bib.biblio_longitudine != null;
+
+	    const mappaUrl = coordinate
+	      ? `https://www.google.com/maps?q=${bib.biblio_latitudine},${bib.biblio_longitudine}`
+	      : '';
+
+	    biblioHtml += `
+	      <div class="fl-segn-bib-card"
+	        style="border:1px solid rgb(184,216,232);border-radius:8px;
+	        padding:12px 14px;margin-bottom:12px;background:rgb(238,247,251);
+	        display:flex;gap:14px;">
+
+	        <div style="width:90px;height:90px;flex-shrink:0;
+	          border-radius:6px;overflow:hidden;background:#f0f0f0;">
+	          <img src="${imgUrl}"
+	            style="width:100%;height:100%;object-fit:cover;"
+	            alt="">
+	        </div>
+
+	        <div style="flex:1;min-width:0;">
+
+	          <div style="font-size:15px;font-weight:700;color:rgb(0,88,120);margin-bottom:7px;">
+	            ${esc(bib.biblio_nome || '')}
+	          </div>
+
+	          ${localita ? `
+	            <div style="font-size:12px;color:#52717c;margin-bottom:5px;">
+	              📍 ${esc(localita)}
+	            </div>` : ''}
+
+	          ${bib.biblio_indirizzo ? `
+	            <div style="font-size:12px;color:#444;margin-bottom:4px;">
+	              <strong>Indirizzo:</strong> ${esc(bib.biblio_indirizzo)}
+	              ${bib.biblio_cap ? ' - ' + esc(bib.biblio_cap) : ''}
+	            </div>` : ''}
+
+	          ${bib.biblio_ente_gestore ? `
+	            <div style="font-size:12px;color:#555;margin-bottom:4px;">
+	              <strong>Ente gestore:</strong> ${esc(bib.biblio_ente_gestore)}
+	            </div>` : ''}
+
+	          ${bib.biblio_anno_fondazione ? `
+	            <div style="font-size:12px;color:#555;margin-bottom:4px;">
+	              <strong>Anno di fondazione:</strong> ${esc(bib.biblio_anno_fondazione)}
+	            </div>` : ''}
+
+	          ${bib.biblio_orario_apertura ? `
+	            <div style="font-size:12px;color:#555;margin-bottom:4px;">
+	              🕒 <strong>Orari:</strong> ${esc(bib.biblio_orario_apertura)}
+	            </div>` : ''}
+
+	          ${bib.biblio_giorni_chiusura ? `
+	            <div style="font-size:12px;color:#555;margin-bottom:4px;">
+	              <strong>Chiusura:</strong> ${esc(bib.biblio_giorni_chiusura)}
+	            </div>` : ''}
+
+	          ${bib.biblio_telefono ? `
+	            <div style="font-size:12px;margin-bottom:4px;">
+	              ☎️ <a href="tel:${esc(bib.biblio_telefono)}"
+	                style="color:#287b91;">${esc(bib.biblio_telefono)}</a>
+	            </div>` : ''}
+
+	          ${bib.biblio_email ? `
+	            <div style="font-size:12px;margin-bottom:4px;">
+	              ✉️ <a href="mailto:${esc(bib.biblio_email)}"
+	                style="color:#287b91;">${esc(bib.biblio_email)}</a>
+	            </div>` : ''}
+
+	          ${bib.biblio_sito_web ? `
+	            <div style="font-size:12px;margin-bottom:4px;">
+	              🌐 <a href="${esc(bib.biblio_sito_web)}"
+	                target="_blank" rel="noopener noreferrer"
+	                style="color:#287b91;">Sito web</a>
+	            </div>` : ''}
+
+	          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:9px 0;">
+
+	            ${bib.biblio_sala_studio === true ? `
+	              <span style="font-size:11px;background:#dcefe5;color:#286447;padding:4px 8px;border-radius:12px;">
+	                Sala studio
+	              </span>` : ''}
+
+	            ${bib.biblio_wifi === true ? `
+	              <span style="font-size:11px;background:#dcefe5;color:#286447;padding:4px 8px;border-radius:12px;">
+	                Wi-Fi
+	              </span>` : ''}
+
+	            ${bib.biblio_accesso_disabili === true ? `
+	              <span style="font-size:11px;background:#dcefe5;color:#286447;padding:4px 8px;border-radius:12px;">
+	                Accessibile
+	              </span>` : ''}
+
+	          </div>
+
+	          ${bib.biblio_patrimonio_volumi != null ? `
+	            <div style="font-size:12px;color:#666;margin-bottom:4px;">
+	              📚 <strong>Patrimonio:</strong>
+	              ${esc(bib.biblio_patrimonio_volumi)} volumi
+	            </div>` : ''}
+
+	          ${bib.biblio_patrimonio_note ? `
+	            <div style="font-size:12px;color:#666;margin-bottom:4px;">
+	              ${esc(bib.biblio_patrimonio_note)}
+	            </div>` : ''}
+
+	          ${bib.biblio_servizi_extra ? `
+	            <div style="font-size:12px;color:#555;margin-top:6px;">
+	              <strong>Servizi:</strong> ${esc(bib.biblio_servizi_extra)}
+	            </div>` : ''}
+
+	          ${bib.biblio_note ? `
+	            <div style="font-size:12px;color:#555;margin-top:6px;">
+	              <strong>Indicazioni:</strong> ${esc(bib.biblio_note)}
+	            </div>` : ''}
+
+	          ${bib.biblio_referente ? `
+	            <div style="font-size:12px;color:#666;margin-top:8px;">
+	              <strong>Referente:</strong> ${esc(bib.biblio_referente)}
+	              ${bib.biblio_referente_tel ? ' · ' + esc(bib.biblio_referente_tel) : ''}
+	              ${bib.biblio_referente_email ? ' · ' + esc(bib.biblio_referente_email) : ''}
+	            </div>` : ''}
+
+	          ${coordinate ? `
+	            <div style="margin-top:9px;font-size:12px;">
+	              <a href="${mappaUrl}" target="_blank" rel="noopener noreferrer"
+	                style="color:#287b91;font-weight:600;text-decoration:none;">
+	                📍 Apri posizione sulla mappa
+	              </a>
+	            </div>` : ''}
+
+	        </div>
+	      </div>`;
+	  });
+
+	} else {
+	  biblioHtml += '<div style="text-align:center;padding:20px;color:#888;">Nessuna biblioteca trovata.</div>';
+	}
+
+	biblioHtml += '</div>';
+
 
   // Restituisce SOLO il contenuto interno della modale
   return `

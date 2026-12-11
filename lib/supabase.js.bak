@@ -124,87 +124,112 @@ export async function getLocalitaDettaglio(tipo, id) {
   }
 }
 
+
 export async function getSegnalazioniPerLocalita(tipo, id) {
   try {
-    // Costruiamo il campo corretto per il filtro sulla vista unificata
-    const campo = tipo === 'provincia' ? 'provincia' : (tipo === 'comune' ? 'comune' : 'frazione');
-    // Nota: la vista v_segnalazioni_unificate ha i campi 'provincia', 'comune', 'frazione' come testi, non come ID.
-    // Ma noi abbiamo l'ID. Quindi dobbiamo prima trovare il nome della località.
-    
-    // 1. Trova il nome della località dalla tabella corretta
-    let tabella = '';
-    if (tipo === 'provincia') tabella = 'province';
-    else if (tipo === 'comune') tabella = 'comuni';
-    else if (tipo === 'frazione') tabella = 'frazioni';
-    
-    const locData = await leggi(tabella, `id=eq.${encodeURIComponent(id)}&select=nome`);
-    if (!locData || locData.length === 0) return { opere: [], biblioteche: [] };
-    const nomeLocalita = locData[0].nome;
-    
-    // 2. Prendi TUTTE le segnalazioni accettate direttamente dalla vista unificata
-    // filtrando per il nome della località (invece che per l'ID)
-    const segnalazioni = await leggi('v_segnalazioni_unificate', `select=*&stato=eq.accettata&or=(provincia.eq.${encodeURIComponent(nomeLocalita)},comune.eq.${encodeURIComponent(nomeLocalita)},frazione.eq.${encodeURIComponent(nomeLocalita)})`);
-    
-    // 3. Filtriamo per tipo
-    const opere = segnalazioni.filter(s => s.tipo_record === 'opera');
-    const biblioteche = segnalazioni.filter(s => s.tipo_record === 'biblioteca');
-    
-    // 4. Aggiungi le foto
+
+    // 1. Individua il campo ID corretto nella vista espansa
+    const campiLocalita = {
+      provincia: 'provincia_id',
+      comune: 'comune_id',
+      frazione: 'frazione_id'
+    };
+
+    const campo = campiLocalita[tipo];
+
+    if (!campo) {
+      console.error('Tipo di località non valido:', tipo);
+      return { opere: [], biblioteche: [] };
+    }
+
+    // 2. Recupera gli ID delle segnalazioni associate
+    // alla località, utilizzando il suo ID e non il nome
+    const associazioni = await leggi(
+      'v_segnalazioni_localita_espansa',
+      `select=segnalazione_id&${campo}=eq.${encodeURIComponent(id)}`
+    );
+    if (!associazioni || associazioni.length === 0) {
+      return { opere: [], biblioteche: [] };
+    }
+
+    // Elimina eventuali duplicati
+    const idsUnici = [
+      ...new Set(
+        associazioni
+          .map(r => r.segnalazione_id)
+          .filter(Boolean)
+      )
+    ];
+
+    if (idsUnici.length === 0) {
+      return { opere: [], biblioteche: [] };
+    }
+
+    // 3. Recupera i dati completi dalla vista unificata.
+    // IMPORTANTE: stesso criterio della vista dei conteggi:
+    // stato NULL oppure accettata.
+    const listaIds = idsUnici
+      .map(x => `"${String(x).replace(/"/g, '')}"`)
+      .join(',');
+
+    const segnalazioni = await leggi(
+      'v_segnalazioni_unificate',
+      `select=*&id=in.(${encodeURIComponent(listaIds)})&or=(stato.is.null,stato.eq.accettata)`
+    );
+
+    // 4. Separa opere e biblioteche
+    const opere = segnalazioni.filter(
+      s => s.tipo_record === 'opera'
+    );
+
+    const biblioteche = segnalazioni.filter(
+      s => s.tipo_record === 'biblioteca'
+    );
+
+    // 5. Recupera le immagini delle opere
     if (opere.length > 0) {
-      const opIds = opere.map(o => `"${o.id}"`).join(',');
-      const imgsOp = await leggi('immagini', `ref_collection=eq.segnalazioni_opere&ref_id=in.(${encodeURIComponent(opIds)})&order=ordine.asc`);
+
+      const opIds = opere
+        .map(o => `"${o.id}"`)
+        .join(',');
+
+      const imgsOp = await leggi(
+        'immagini',
+        `ref_collection=eq.segnalazioni_opere&ref_id=in.(${encodeURIComponent(opIds)})&order=ordine.asc`
+      );
+
       opere.forEach(o => {
-        const img = imgsOp.find(i => String(i.ref_id) === String(o.id) && i.tipo !== 'pdf');
+        const img = imgsOp.find(
+          i => String(i.ref_id) === String(o.id) && i.tipo !== 'pdf'
+        );
+
         o.foto = img ? img.url : null;
       });
     }
-    
 
-		if (biblioteche.length > 0) {
-		  const bibIds = biblioteche.map(b => `"${b.id}"`).join(',');
+    // 6. Recupera le immagini delle biblioteche
+    if (biblioteche.length > 0) {
 
-		  // 1. Recupera le immagini
-		  const imgsBib = await leggi(
-		    'immagini',
-		    `ref_collection=eq.segnalazioni_biblioteche&ref_id=in.(${encodeURIComponent(bibIds)})&order=ordine.asc`
-		  );
+      const bibIds = biblioteche
+        .map(b => `"${b.id}"`)
+        .join(',');
 
-		  // 2. Recupera i dettagli delle biblioteche
-		  let dettagliBib = [];
+      const imgsBib = await leggi(
+        'immagini',
+        `ref_collection=eq.segnalazioni_biblioteche&ref_id=in.(${encodeURIComponent(bibIds)})&order=ordine.asc`
+      );
 
-		  try {
-		    dettagliBib = await leggi(
-		      'dettagli_biblioteche',
-		      `select=*&segnalazione_id=in.(${encodeURIComponent(bibIds)})`
-		    );
-		  } catch (e) {
-		    console.error('Errore caricamento dettagli biblioteche:', e);
-		  }
+      biblioteche.forEach(b => {
+        const img = imgsBib.find(
+          i => String(i.ref_id) === String(b.id) && i.tipo !== 'pdf'
+        );
 
-		  // 3. Associa immagini e dettagli a ogni biblioteca
-		  biblioteche.forEach(b => {
+        b.foto = img ? img.url : null;
+      });
+    }
 
-		    const img = imgsBib.find(
-		      i => String(i.ref_id) === String(b.id) && i.tipo !== 'pdf'
-		    );
-
-		    b.foto = img ? img.url : null;
-
-		    const dettaglio = dettagliBib.find(
-		      d => String(d.segnalazione_id) === String(b.id)
-		    );
-
-		    if (dettaglio) {
-		      b.biblio_nome = dettaglio.nome;
-		      b.biblio_indirizzo = dettaglio.indirizzo;
-		      b.biblio_orario_apertura = dettaglio.orario_apertura;
-		      b.biblio_patrimonio_volumi = dettaglio.patrimonio_volumi;
-		    }
-		  });
-		}
-
-    
     return { opere, biblioteche };
+
   } catch (e) {
     console.error('Errore getSegnalazioniPerLocalita:', e);
     return { opere: [], biblioteche: [] };

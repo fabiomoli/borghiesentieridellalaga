@@ -336,11 +336,38 @@ function htmlCardCompatta(articolo) {
   }
   if (eComunicato) img += '<div class="mag-watermark">COMUNICATO STAMPA</div>';
   var url = urlContenuto(articolo);
+  // Genera le pillole degli extra (se presenti)
+  let extraPills = '';
+  const _extra = [];
+  if (articolo.testimonianze_html && articolo.testimonianze_html.trim() !== '') _extra.push({ id: 'test', label: 'Testimonianze' });
+  if (articolo.rassegna_stampa_html && articolo.rassegna_stampa_html.trim() !== '') _extra.push({ id: 'ras', label: 'Rassegna' });
+  if (articolo.galleria_evento_html && articolo.galleria_evento_html.trim() !== '') _extra.push({ id: 'gal', label: 'Galleria' });
+  if (articolo.generic_html && articolo.generic_html.trim() !== '') {
+    // Per il generico, potremmo estrarre la label da #nomeHtml
+    let label = 'Extra';
+    try {
+      const doc = new DOMParser().parseFromString(articolo.generic_html, 'text/html');
+      const el = doc.getElementById('nomeHtml');
+      if (el && el.textContent.trim()) label = el.textContent.trim();
+    } catch(e) {}
+    _extra.push({ id: 'gen', label: label });
+  }
+
+  if (_extra.length > 0) {
+    extraPills = '<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; justify-content:center;">';
+    _extra.forEach(p => {
+      extraPills += `<span style="font-size:9px; font-weight:700; text-transform:uppercase; padding:2px 6px; border-radius:10px; background:#e8f4f0; color:#2d6b54; letter-spacing:0.5px;">${p.label}</span>`;
+    });
+    extraPills += '</div>';
+  }  
+  
   return '<div class="mag-card">'
     + '<a href="' + esc(url) + '" class="mag-card-link" title="' + titolo + '">'
     + '<div class="' + classeImg + '">' + img + '</div>'
     + '<div class="mag-card-cap">' + (data ? '<b>' + data + '</b> - ' : '') + titolo + '</div>'
-    + '</a>' + localitaCard(articolo) + '</div>';
+    + '</a>' + localitaCard(articolo) 
+    + extraPills    
+    + '</div>';
 }
 // =====================================================
 // PAGINAZIONE ASINCRONA DEI FEED LATERALI (VERSIONE COMPLETA)
@@ -626,7 +653,7 @@ window.apriModaleLocalita = async function(tipo, id) {
   
   // Crea il contenitore della modale
   const modal = document.createElement('div');
-  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:600px;max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
+  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:670px;max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
   
   // Loader iniziale
   modal.innerHTML = '<div style="text-align:center;padding:40px;color:#333;">Caricamento...</div>';
@@ -678,3 +705,95 @@ window.apriModaleLocalita = async function(tipo, id) {
     modal.innerHTML = `<div style="text-align:center;padding:40px;color:#c0392b;">Errore: ${err.message}</div>`;
   }
 };
+// =====================================================
+// PAGINAZIONE ASINCRONA LOCALITÀ (OSSERVATORIO)
+// =====================================================
+(function() {
+  var SB_BASE = 'https://qzmhvuctgjvvqtybxmzo.supabase.co/rest/v1/';
+  var SB_KEY = 'sb_publishable_DDJ4rscV8KgwsdYVGFJ2RQ_z1Y_ta2Y';
+  var limit = 15;
+  var offset = 0;
+
+  function leggi(query) {
+    return fetch(SB_BASE + 'v_segnalazioni_count?' + query, { headers: { apikey: SB_KEY } }).then(function(r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  function ottimizzaFoto(url) {
+    if (!url) return 'https://res.cloudinary.com/diqe1lbox/image/upload/v1784743885/paese-montagna-placeholder_re7c5k.svg';
+    return 'https://wsrv.nl/?url=' + encodeURIComponent(url) + '&w=400&output=webp&q=80&default=' + encodeURIComponent(url);
+  }
+
+  function renderCard(l) {
+    return `
+      <div class="oss-loc-card" style="border: 1px solid #e0e0e0; border-radius: 8px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.03); overflow: hidden; display: flex; flex-direction: column;">
+        <img src="${ottimizzaFoto(l.foto)}" loading="lazy" style="width: 100%; height: 90px; object-fit: cover;" alt="${l.nome}">
+        <a href="javascript:void(0)" onclick="window.apriModaleLocalita('${l.tipo}', '${l.id}')" style="text-decoration: none; display: block; padding: 12px 15px;">
+          <div style="font-weight: 700; color: #00838f; font-size: 1.05rem;">${l.nome}</div>
+          <div style="font-size: 0.85rem; color: #666; margin-top: 4px;">${l.n} ${l.n === 1 ? 'opera' : 'opere'}</div>
+        </a>
+      </div>
+    `;
+  }
+
+  document.addEventListener('click', async function(ev) {
+    var btn = ev.target.closest('.oss-loc-arrow');
+    if (!btn) return;
+    
+    ev.preventDefault();
+    var dir = btn.getAttribute('data-dir');
+    var newOffset = dir === 'down' ? offset + limit : Math.max(0, offset - limit);
+    
+    if (dir === 'up' && offset === 0) return;
+
+    var container = document.getElementById('oss-sidebar-list');
+    if (!container) return;
+
+    // Effetto di caricamento
+    container.style.opacity = '0.4';
+    container.style.pointerEvents = 'none';
+
+    try {
+      // Chiediamo a Supabase le località con l'offset specificato
+      // NOTA: Per far funzionare questo, dobbiamo anche recuperare le foto.
+      // Siccome la vista v_segnalazioni_count non ha le foto, 
+      // facciamo una chiamata a parte per le foto, oppure le mettiamo nella vista.
+      // Per ora simuliamo che le foto siano già presenti o usiamo un fallback.
+      var data = await leggi('select=chiave,n,tipo,id,nome&order=n.desc&limit=' + limit + '&offset=' + newOffset);
+      
+      if (data && data.length > 0) {
+        offset = newOffset;
+        
+        // Arricchiamo con le foto (chiamata extra)
+        var ids = data.map(l => '"' + l.id + '"').join(',');
+        var colls = { provincia: 'province', comune: 'comuni', frazione: 'frazioni' };
+        var fotoData = await fetch(SB_BASE + 'immagini?select=ref_collection,ref_id,url&ref_collection=in.(province,comuni,frazioni)&ref_id=in.(' + encodeURIComponent(ids) + ')&order=ordine.asc', { headers: { apikey: SB_KEY } }).then(r => r.json());
+        
+        data.forEach(function(l) {
+          var coll = colls[l.tipo];
+          var img = fotoData.find(x => x.ref_collection === coll && String(x.ref_id) === String(l.id));
+          l.foto = img ? img.url : null;
+        });
+
+        container.innerHTML = data.map(renderCard).join('');
+        
+        // Aggiorna frecce
+        var upArrow = document.querySelector('.oss-loc-arrow[data-dir="up"]');
+        var downArrow = document.querySelector('.oss-loc-arrow[data-dir="down"]');
+        if (upArrow) upArrow.disabled = (offset === 0);
+        if (downArrow) downArrow.disabled = (data.length < limit);
+      } else {
+        // Se non ci sono altri dati, disabilita la freccia giù
+        var downArrow = document.querySelector('.oss-loc-arrow[data-dir="down"]');
+        if (downArrow) downArrow.disabled = true;
+      }
+    } catch (e) {
+      console.error('Errore paginazione località:', e);
+    } finally {
+      container.style.opacity = '1';
+      container.style.pointerEvents = 'auto';
+    }
+  });
+})();

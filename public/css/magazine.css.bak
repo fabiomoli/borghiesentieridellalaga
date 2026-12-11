@@ -136,16 +136,6 @@ body {
 /* =====================================================
    4. FEED LATERALI E CARD COMPATTE
    ===================================================== */
-.mag-sidebar-title {
-  font-family: 'Josefin Sans', sans-serif; 
-  color: #00838f;
-  font-size: 15px; 
-  margin-bottom: 15px; 
-  padding-bottom: 8px;
-  border-bottom: 2px solid #e0f4f5; 
-  text-transform: uppercase; 
-  letter-spacing: 1px;
-}
 
 .mag-feed { display: flex; flex-direction: column; gap: 18px; }
 
@@ -441,11 +431,17 @@ body {
 
 /* 2. Titoli delle colonne in bianco */
 .mag-sidebar-title {
+  font-family: 'Josefin Sans', sans-serif; 
   color: #ffffff !important;
+  font-size: 15px; 
+  margin-bottom: 15px; 
+  padding-bottom: 8px;
+  border-bottom: 2px solid #e0f4f5; 
+  text-transform: uppercase; 
+  letter-spacing: 1px;
   border-bottom: 2px solid rgba(255, 255, 255, 0.4) !important;
   text-shadow: 0 1px 3px rgba(0,0,0,0.3) !important;
 }
-
 /* 3. La Card diventa un riquadro bianco */
 .mag-card {
   background: #ffffff !important;
@@ -576,3 +572,6 @@ body {
   .oss-col-sx { flex: none; width: 100%; order: 2; }
   .oss-col-dx { width: 100%; order: 1; }
 }
+
+/* La barra verde interna dell'osservatorio è sostituita dal menu dell'header */
+.mag-oss .oss-top-nav-wrapper { display: none !important; }
