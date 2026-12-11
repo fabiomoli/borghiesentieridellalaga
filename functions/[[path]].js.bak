@@ -52,7 +52,42 @@ export async function onRequest(context) {
       'Cache-Control': 'no-store'
     });
   }
+  // ─── ROTTA PER LA MODALE DELLA LOCALITA ───
+  if (url.pathname.startsWith('/osservatorio/localita/')) {
+    const parti = url.pathname.split('/').filter(Boolean);
+    if (parti.length === 4) {
+      const tipo = parti[2]; // 'provincia', 'comune', 'frazione'
+      const id = parti[3];
+      
+      try {
+        // 1. Prendi i dati della località e le foto
+        const { getLocalitaDettaglio, getSegnalazioniPerLocalita } = await import('../lib/supabase.js');
+        
+        const dettaglio = await getLocalitaDettaglio(tipo, id);
+        if (!dettaglio) {
+          return risposta('Località non trovata', 404);
+        }
 
+        // 2. Prendi le opere e le biblioteche associate
+        const segnalazioni = await getSegnalazioniPerLocalita(tipo, id);
+        const opere = segnalazioni.filter(s => s.tipo_record === 'opera');
+        const biblioteche = segnalazioni.filter(s => s.tipo_record === 'biblioteca');
+
+        // 3. Genera l'HTML della modale
+        const { renderModaleLocalita } = await import('../lib/layout.js');
+        return risposta(renderModaleLocalita({
+          localita: dettaglio,
+          opere: opere,
+          biblioteche: biblioteche
+        }), 200, {
+          'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
+        });
+      } catch (e) {
+        console.error('Errore modale località:', e);
+        return risposta('Errore interno', 500);
+      }
+    }
+  }
   // ─── ROTTE MAGAZINE (invariate) ───
   if (segmenti.length === 0 || TIPI.indexOf(segmenti[0]) < 0) {
     if (typeof context.next === 'function') return context.next();

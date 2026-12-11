@@ -96,3 +96,49 @@ export async function aggiungiFotoLocalita(localita) {
   }
   return localita;
 }
+export async function getLocalitaDettaglio(tipo, id) {
+  let tabella = '';
+  if (tipo === 'provincia') tabella = 'province';
+  else if (tipo === 'comune') tabella = 'comuni';
+  else if (tipo === 'frazione') tabella = 'frazioni';
+  else return null;
+
+  try {
+    const righe = await leggi(tabella, 'id=eq.' + encodeURIComponent(id) + '&select=*');
+    if (!righe || righe.length === 0) return null;
+    
+    const localita = righe[0];
+    
+    // Aggiungi le immagini se non ci sono
+    if (!localita.foto) {
+      const foto = await leggi('immagini', 'ref_collection=eq.' + tabella + '&ref_id=eq.' + encodeURIComponent(id) + '&order=ordine.asc&limit=1');
+      if (foto && foto.length > 0) {
+        localita.foto = foto[0].url;
+      }
+    }
+    return localita;
+  } catch (e) {
+    console.error('Errore getLocalitaDettaglio:', e);
+    return null;
+  }
+}
+
+export async function getSegnalazioniPerLocalita(tipo, id) {
+  try {
+    const campo = tipo === 'provincia' ? 'provincia_id' : (tipo === 'comune' ? 'comune_id' : 'frazione_id');
+    const query = `select=*, segnalazioni!inner(*)&segnalazioni.stato=eq.accettata&${campo}=eq.${encodeURIComponent(id)}`;
+    // Usiamo la vista espansa che hai già creato
+    const righe = await leggi('v_segnalazioni_localita_espansa', `select=segnalazione_id&${campo}=eq.${encodeURIComponent(id)}`);
+    if (!righe || righe.length === 0) return [];
+    
+    const ids = [...new Set(righe.map(r => r.segnalazione_id))];
+    if (ids.length === 0) return [];
+    
+    // Recupera i dettagli delle segnalazioni
+    const segnalazioni = await leggi('segnalazioni', `id=in.(${ids.map(id => `"${id}"`).join(',')})&stato=eq.accettata`);
+    return segnalazioni;
+  } catch (e) {
+    console.error('Errore getSegnalazioniPerLocalita:', e);
+    return [];
+  }
+}

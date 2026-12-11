@@ -1,6 +1,6 @@
 import { SITE, TIPI } from '../lib/config.js';
-import { trovaPagina, trovaLink, getFeeds, trovaLinkPerSlug, getLocalitaConPiuOpere, aggiungiFotoLocalita } from '../lib/supabase.js';
-import { renderArticolo, render404, tipoDa, eDinamico, renderOsservatorio, renderGestione } from '../lib/layout.js';
+import { trovaPagina, trovaLink, getFeeds, trovaLinkPerSlug, getLocalitaConPiuOpere, aggiungiFotoLocalita, getLocalitaDettaglio, getSegnalazioniPerLocalita } from '../lib/supabase.js';
+import { renderArticolo, render404, tipoDa, eDinamico, renderOsservatorio, renderGestione, renderModaleLocalita } from '../lib/layout.js';
 
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
 
@@ -16,7 +16,7 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   const segmenti = url.pathname.split('/').filter(Boolean);
 
-  // ─── ROTTA OSSERVATORIO ───
+  // ─── ROTTA OSSERVATORIO (pagina principale) ───
   if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
     const htmlRes = await context.env.ASSETS.fetch(new URL('/osservatorio/index.html', url));
     if (!htmlRes.ok) {
@@ -39,7 +39,7 @@ export async function onRequest(context) {
     });
   }
 
-  // ─── ROTTA GESTIONE OSSERVATORIO (la pagina di gestione dentro il layout del magazine) ───
+  // ─── ROTTA GESTIONE OSSERVATORIO ───
   if (url.pathname === '/osservatorio/gestione' || url.pathname === '/osservatorio/gestione/') {
     let gRes = await context.env.ASSETS.fetch(new URL('/osservatorio/gestione.html', url));
     if (gRes.status >= 300 && gRes.status < 400 && gRes.headers.get('Location')) {
@@ -52,29 +52,20 @@ export async function onRequest(context) {
       'Cache-Control': 'no-store'
     });
   }
-  // ─── ROTTA PER LA MODALE DELLA LOCALITA ───
+
+  // ─── ROTTA MODALE LOCALITA ───
   if (url.pathname.startsWith('/osservatorio/localita/')) {
     const parti = url.pathname.split('/').filter(Boolean);
     if (parti.length === 4) {
-      const tipo = parti[2]; // 'provincia', 'comune', 'frazione'
+      const tipo = parti[2];
       const id = parti[3];
       
       try {
-        // 1. Prendi i dati della località e le foto
-        const { getLocalitaDettaglio, getSegnalazioniPerLocalita } = await import('../lib/supabase.js');
-        
         const dettaglio = await getLocalitaDettaglio(tipo, id);
         if (!dettaglio) {
           return risposta('Località non trovata', 404);
         }
-
-        // 2. Prendi le opere e le biblioteche associate
-        const segnalazioni = await getSegnalazioniPerLocalita(tipo, id);
-        const opere = segnalazioni.filter(s => s.tipo_record === 'opera');
-        const biblioteche = segnalazioni.filter(s => s.tipo_record === 'biblioteca');
-
-        // 3. Genera l'HTML della modale
-        const { renderModaleLocalita } = await import('../lib/layout.js');
+        const { opere, biblioteche } = await getSegnalazioniPerLocalita(tipo, id);
         return risposta(renderModaleLocalita({
           localita: dettaglio,
           opere: opere,
@@ -84,10 +75,11 @@ export async function onRequest(context) {
         });
       } catch (e) {
         console.error('Errore modale località:', e);
-        return risposta('Errore interno', 500);
+        return risposta('Errore interno: ' + e.message, 500);
       }
     }
   }
+
   // ─── ROTTE MAGAZINE (invariate) ───
   if (segmenti.length === 0 || TIPI.indexOf(segmenti[0]) < 0) {
     if (typeof context.next === 'function') return context.next();
