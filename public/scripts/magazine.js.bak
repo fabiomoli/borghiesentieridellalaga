@@ -613,48 +613,32 @@ document.addEventListener('click', function(e) {
     }
   }, 300); 
 });
-// --- MODALE LOCALITA (caricata via iframe) ---
-window.apriModaleLocalita = function(tipo, id) {
-  // Se esiste già una modale, la rimuoviamo
+window.apriModaleLocalita = async function(tipo, id) {
+  // Rimuovi eventuale modale esistente
   const oldBd = document.getElementById('bslg-loc-bd');
   if (oldBd) oldBd.remove();
 
-  // Creiamo il backdrop
+  // Crea il backdrop
   const bd = document.createElement('div');
   bd.id = 'bslg-loc-bd';
   bd.className = 'bslg-open';
   bd.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:100010;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
   
-  // Creiamo il contenitore dell'iframe
-  const iframeWrap = document.createElement('div');
-  iframeWrap.style.cssText = 'position:relative;width:780px;max-width:96vw;max-height:94vh;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden;';
+  // Crea il contenitore della modale
+  const modal = document.createElement('div');
+  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:600px;max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
   
-  // Creiamo l'iframe
-  const iframe = document.createElement('iframe');
-  iframe.src = `/osservatorio/localita/${tipo}/${id}`;
-  iframe.style.cssText = 'width:100%;height:80vh;border:none;display:block;';
-  iframe.onload = function() {
-    // L'iframe ha caricato, nascondiamo eventuale loader
-  };
+  // Loader iniziale
+  modal.innerHTML = '<div style="text-align:center;padding:40px;color:#333;">Caricamento...</div>';
   
-  // Pulsante di chiusura (fuori dall'iframe, per sicurezza)
-  const closeBtn = document.createElement('button');
-  closeBtn.innerHTML = '&times;';
-  closeBtn.style.cssText = 'position:absolute;top:12px;right:12px;z-index:9999;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,0.5);border:none;color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;';
-  closeBtn.addEventListener('click', () => {
-    bd.remove();
-  });
-  
-  iframeWrap.appendChild(iframe);
-  iframeWrap.appendChild(closeBtn);
-  bd.appendChild(iframeWrap);
+  bd.appendChild(modal);
   document.body.appendChild(bd);
-  
-  // Chiudi cliccando sullo sfondo
+
+  // Chiudi cliccando fuori
   bd.addEventListener('click', (e) => {
     if (e.target === bd) bd.remove();
   });
-  
+
   // Chiudi con ESC
   const escHandler = (e) => {
     if (e.key === 'Escape') {
@@ -663,4 +647,34 @@ window.apriModaleLocalita = function(tipo, id) {
     }
   };
   document.addEventListener('keydown', escHandler);
+
+  try {
+    // Chiamata al server
+    const res = await fetch(`/osservatorio/localita/${tipo}/${id}`);
+    if (!res.ok) throw new Error('Errore nel caricamento');
+    const html = await res.text();
+    
+    // Inietta l'HTML
+    modal.innerHTML = html;
+
+    // Aggiungi listener per i tab
+    modal.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        modal.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('active');
+          b.style.color = '#aaa';
+          b.style.borderBottom = '2px solid transparent';
+        });
+        btn.classList.add('active');
+        btn.style.color = '#8d7700';
+        btn.style.borderBottom = '2px solid #8d7700';
+        
+        const target = btn.dataset.target;
+        modal.querySelector('#segn-opere-list').style.display = target === 'segn-opere-list' ? 'block' : 'none';
+        modal.querySelector('#segn-bib-list').style.display = target === 'segn-bib-list' ? 'block' : 'none';
+      });
+    });
+  } catch (err) {
+    modal.innerHTML = `<div style="text-align:center;padding:40px;color:#c0392b;">Errore: ${err.message}</div>`;
+  }
 };

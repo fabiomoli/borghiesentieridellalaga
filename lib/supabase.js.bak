@@ -78,8 +78,8 @@ export async function getLocalitaConPiuOpere(limite = 15) {
   const query = 'select=chiave,n,tipo,id,nome&order=n.desc&limit=' + limite;
   return await leggi('v_segnalazioni_count', query);
 }
-// Aggiunge a ogni localit� la prima foto (non PDF) della tabella `immagini`, nel campo `foto`.
-// Una sola richiesta per tutte le localit�; se fallisce restituisce la lista invariata.
+// Aggiunge a ogni località la prima foto (non PDF) della tabella `immagini`, nel campo `foto`.
+// Una sola richiesta per tutte le località; se fallisce restituisce la lista invariata.
 const COLL_IMMAGINI = { provincia: 'province', comune: 'comuni', frazione: 'frazioni' };
 export async function aggiungiFotoLocalita(localita) {
   if (!localita || !localita.length) return localita || [];
@@ -92,10 +92,12 @@ export async function aggiungiFotoLocalita(localita) {
       if (r) l.foto = r.url;
     });
   } catch (e) {
-    console.error('Foto localit�:', e);
+    console.error('Foto località:', e);
   }
   return localita;
 }
+// ─── FUNZIONI PER LA MODALE LOCALITA ───
+
 export async function getLocalitaDettaglio(tipo, id) {
   let tabella = '';
   if (tipo === 'provincia') tabella = 'province';
@@ -109,13 +111,12 @@ export async function getLocalitaDettaglio(tipo, id) {
     
     const localita = righe[0];
     
-    // Aggiungi le immagini se non ci sono
-    if (!localita.foto) {
-      const foto = await leggi('immagini', 'ref_collection=eq.' + tabella + '&ref_id=eq.' + encodeURIComponent(id) + '&order=ordine.asc&limit=1');
-      if (foto && foto.length > 0) {
-        localita.foto = foto[0].url;
-      }
+    // Aggiungi l'immagine principale (se esiste)
+    const foto = await leggi('immagini', 'ref_collection=eq.' + tabella + '&ref_id=eq.' + encodeURIComponent(id) + '&order=ordine.asc&limit=1');
+    if (foto && foto.length > 0) {
+      localita.foto = foto[0].url;
     }
+    
     return localita;
   } catch (e) {
     console.error('Errore getLocalitaDettaglio:', e);
@@ -125,20 +126,87 @@ export async function getLocalitaDettaglio(tipo, id) {
 
 export async function getSegnalazioniPerLocalita(tipo, id) {
   try {
-    const campo = tipo === 'provincia' ? 'provincia_id' : (tipo === 'comune' ? 'comune_id' : 'frazione_id');
-    const query = `select=*, segnalazioni!inner(*)&segnalazioni.stato=eq.accettata&${campo}=eq.${encodeURIComponent(id)}`;
-    // Usiamo la vista espansa che hai gi� creato
-    const righe = await leggi('v_segnalazioni_localita_espansa', `select=segnalazione_id&${campo}=eq.${encodeURIComponent(id)}`);
-    if (!righe || righe.length === 0) return [];
+    // Costruiamo il campo corretto per il filtro sulla vista unificata
+    const campo = tipo === 'provincia' ? 'provincia' : (tipo === 'comune' ? 'comune' : 'frazione');
+    // Nota: la vista v_segnalazioni_unificate ha i campi 'provincia', 'comune', 'frazione' come testi, non come ID.
+    // Ma noi abbiamo l'ID. Quindi dobbiamo prima trovare il nome della località.
     
-    const ids = [...new Set(righe.map(r => r.segnalazione_id))];
-    if (ids.length === 0) return [];
+    // 1. Trova il nome della località dalla tabella corretta
+    let tabella = '';
+    if (tipo === 'provincia') tabella = 'province';
+    else if (tipo === 'comune') tabella = 'comuni';
+    else if (tipo === 'frazione') tabella = 'frazioni';
     
-    // Recupera i dettagli delle segnalazioni
-    const segnalazioni = await leggi('segnalazioni', `id=in.(${ids.map(id => `"${id}"`).join(',')})&stato=eq.accettata`);
-    return segnalazioni;
+    const locData = await leggi(tabella, `id=eq.${encodeURIComponent(id)}&select=nome`);
+    if (!locData || locData.length === 0) return { opere: [], biblioteche: [] };
+    const nomeLocalita = locData[0].nome;
+    
+    // 2. Prendi TUTTE le segnalazioni accettate direttamente dalla vista unificata
+    // filtrando per il nome della località (invece che per l'ID)
+    const segnalazioni = await leggi('v_segnalazioni_unificate', `select=*&stato=eq.accettata&or=(provincia.eq.${encodeURIComponent(nomeLocalita)},comune.eq.${encodeURIComponent(nomeLocalita)},frazione.eq.${encodeURIComponent(nomeLocalita)})`);
+    
+    // 3. Filtriamo per tipo
+    const opere = segnalazioni.filter(s => s.tipo_record === 'opera');
+    const biblioteche = segnalazioni.filter(s => s.tipo_record === 'biblioteca');
+    
+    // 4. Aggiungi le foto
+    if (opere.length > 0) {
+      const opIds = opere.map(o => `"${o.id}"`).join(',');
+      const imgsOp = await leggi('immagini', `ref_collection=eq.segnalazioni_opere&ref_id=in.(${encodeURIComponent(opIds)})&order=ordine.asc`);
+      opere.forEach(o => {
+        const img = imgsOp.find(i => String(i.ref_id) === String(o.id) && i.tipo !== 'pdf');
+        o.foto = img ? img.url : null;
+      });
+    }
+    
+
+		if (biblioteche.length > 0) {
+		  const bibIds = biblioteche.map(b => `"${b.id}"`).join(',');
+
+		  // 1. Recupera le immagini
+		  const imgsBib = await leggi(
+		    'immagini',
+		    `ref_collection=eq.segnalazioni_biblioteche&ref_id=in.(${encodeURIComponent(bibIds)})&order=ordine.asc`
+		  );
+
+		  // 2. Recupera i dettagli delle biblioteche
+		  let dettagliBib = [];
+
+		  try {
+		    dettagliBib = await leggi(
+		      'dettagli_biblioteche',
+		      `select=*&segnalazione_id=in.(${encodeURIComponent(bibIds)})`
+		    );
+		  } catch (e) {
+		    console.error('Errore caricamento dettagli biblioteche:', e);
+		  }
+
+		  // 3. Associa immagini e dettagli a ogni biblioteca
+		  biblioteche.forEach(b => {
+
+		    const img = imgsBib.find(
+		      i => String(i.ref_id) === String(b.id) && i.tipo !== 'pdf'
+		    );
+
+		    b.foto = img ? img.url : null;
+
+		    const dettaglio = dettagliBib.find(
+		      d => String(d.segnalazione_id) === String(b.id)
+		    );
+
+		    if (dettaglio) {
+		      b.biblio_nome = dettaglio.nome;
+		      b.biblio_indirizzo = dettaglio.indirizzo;
+		      b.biblio_orario_apertura = dettaglio.orario_apertura;
+		      b.biblio_patrimonio_volumi = dettaglio.patrimonio_volumi;
+		    }
+		  });
+		}
+
+    
+    return { opere, biblioteche };
   } catch (e) {
     console.error('Errore getSegnalazioniPerLocalita:', e);
-    return [];
+    return { opere: [], biblioteche: [] };
   }
 }

@@ -626,7 +626,7 @@ window.apriModaleLocalita = async function(tipo, id) {
   
   // Crea il contenitore della modale
   const modal = document.createElement('div');
-  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:600px;max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
+  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:670px;max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
   
   // Loader iniziale
   modal.innerHTML = '<div style="text-align:center;padding:40px;color:#333;">Caricamento...</div>';

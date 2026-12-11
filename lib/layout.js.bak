@@ -559,15 +559,21 @@ export function renderModaleLocalita(p) {
   if (p.opere && p.opere.length > 0) {
     p.opere.forEach(op => {
       const imgUrl = op.foto ? `https://wsrv.nl/?url=${encodeURIComponent(op.foto)}&w=260&output=webp&q=80` : imgFallback;
+      
+      const autoriStr = Array.isArray(op.autori) ? op.autori.join(', ') : (op.autori || '');
+      const argomentiStr = Array.isArray(op.argomenti) ? op.argomenti.join(', ') : (op.argomenti || '');
+      const sinossiStr = op.sinossi || '';
+      
       opereHtml += `
         <div class="fl-segn-card" style="border: 1px solid rgb(232, 224, 204); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; background: rgb(255, 251, 230); cursor: pointer; display: flex; gap: 12px;">
           <div style="width: 80px; height: 80px; flex-shrink: 0; border-radius: 6px; overflow: hidden; background: #f0f0f0;">
             <img src="${imgUrl}" style="width: 100%; height: 100%; object-fit: cover;" alt="">
           </div>
           <div style="flex: 1; min-width: 0;">
-            <div style="font-size: 14px; font-weight: 600; color: rgb(90, 69, 0); margin-bottom: 4px;">${esc(op.titolo)}</div>
-            <div style="font-size: 12px; color: rgb(136, 136, 136); margin-bottom: 4px;">${esc(op.autori || '')} ${op.anno ? `(${esc(op.anno)})` : ''}</div>
-            ${op.sinossi ? `<div style="font-size: 12px; color: rgb(85, 85, 85); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${esc(op.sinossi)}</div>` : ''}
+            <div style="font-size: 14px; font-weight: 600; color: rgb(90, 69, 0); margin-bottom: 4px;">${esc(op.titolo || '')}</div>
+            ${(autoriStr || op.anno) ? `<div style="font-size: 12px; color: rgb(136, 136, 136); margin-bottom: 4px;">${esc(autoriStr)} ${op.anno ? `(${esc(op.anno)})` : ''}</div>` : ''}
+            ${argomentiStr ? `<div style="font-size: 11px; color: rgb(141, 119, 0); margin-bottom: 4px;">${esc(argomentiStr)}</div>` : ''}
+            ${sinossiStr ? `<div style="font-size: 12px; color: rgb(85, 85, 85); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${esc(sinossiStr)}</div>` : ''}
           </div>
         </div>`;
     });
@@ -587,7 +593,7 @@ export function renderModaleLocalita(p) {
             <img src="${imgUrl}" style="width: 100%; height: 100%; object-fit: cover;" alt="">
           </div>
           <div style="flex: 1; min-width: 0;">
-            <div style="font-size: 14px; font-weight: 600; color: rgb(0, 88, 120); margin-bottom: 4px;">${esc(bib.biblio_nome)}</div>
+            <div style="font-size: 14px; font-weight: 600; color: rgb(0, 88, 120); margin-bottom: 4px;">${esc(bib.biblio_nome || '')}</div>
             ${bib.biblio_indirizzo ? `<div style="font-size: 11px; color: rgb(74, 144, 164); margin-bottom: 4px;">📍 ${esc(bib.biblio_indirizzo)}</div>` : ''}
             ${bib.biblio_orario_apertura ? `<div style="font-size: 11px; color: rgb(102, 102, 102); margin-bottom: 4px;">🕒 ${esc(bib.biblio_orario_apertura)}</div>` : ''}
             ${bib.biblio_patrimonio_volumi ? `<div style="font-size: 11px; color: rgb(136, 136, 136);">📦 ${esc(bib.biblio_patrimonio_volumi)} volumi</div>` : ''}
