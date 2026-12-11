@@ -374,18 +374,15 @@ function htmlCardCompatta(articolo) {
   if (articolo.generic_html && articolo.generic_html.trim() !== '') {
     // Per il generico, potremmo estrarre la label da #nomeHtml
     let label = 'Extra';
-    try {
-      const doc = new DOMParser().parseFromString(articolo.generic_html, 'text/html');
-      const el = doc.getElementById('nomeHtml');
-      if (el && el.textContent.trim()) label = el.textContent.trim();
-    } catch(e) {}
+    const mLabel = String(articolo.generic_html).match(/<div\b[^>]*\bid\s*=\s*["']nomeHtml["'][^>]*>([\s\S]*?)<\/div>/i);
+    if (mLabel && testoPiano(mLabel[1])) label = testoPiano(mLabel[1]);
     _extra.push({ id: 'gen', label: label });
   }
 
   if (_extra.length > 0) {
     extraPills = '<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; justify-content:center;">';
     _extra.forEach(p => {
-      extraPills += `<span style="font-size:9px; font-weight:700; text-transform:uppercase; padding:2px 6px; border-radius:10px; background:#e8f4f0; color:#2d6b54; letter-spacing:0.5px;">${p.label}</span>`;
+      extraPills += `<a href="#" class="mag-extra-pill" data-id="${esc(articolo.id)}" data-tipo="${p.id}" style="font-size:9px; font-weight:700; text-transform:uppercase; padding:2px 6px; border-radius:10px; background:#e8f4f0; color:#2d6b54; letter-spacing:0.5px; cursor:pointer; text-decoration:none;">${esc(p.label)}</a>`;
     });
     extraPills += '</div>';
   }  

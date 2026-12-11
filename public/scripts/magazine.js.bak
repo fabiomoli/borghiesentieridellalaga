@@ -799,35 +799,19 @@ window.apriModaleLocalita = async function(tipo, id) {
     }
   });
 })();
-window.apriExtra = function(id, tipo) {
-  const dati = window._bslExtra && window._bslExtra[id];
-  if (!dati) return;
+// ─── Extra delle card (testimonianze, rassegna, galleria, generico): modale con l'HTML della tabella links ───
+window._bslExtra = window._bslExtra || {};
 
-  let htmlContent = '';
-  let titoloModale = 'Approfondimento';
+window.apriExtra = async function(id, tipo) {
+  const CAMPI = {
+    test: ['testimonianze_html', 'Testimonianze'],
+    ras: ['rassegna_stampa_html', 'Rassegna stampa'],
+    gal: ['galleria_evento_html', "Com'è andata"],
+    gen: ['generic_html', 'Approfondimento']
+  };
+  const c = CAMPI[tipo];
+  if (!id || !c) return;
 
-  if (tipo === 'test') {
-    htmlContent = dati.testimonianze;
-    titoloModale = 'Testimonianze';
-  } else if (tipo === 'ras') {
-    htmlContent = dati.rassegna;
-    titoloModale = 'Rassegna Stampa';
-  } else if (tipo === 'gal') {
-    htmlContent = dati.galleria;
-    titoloModale = "Com'è andata";
-  } else if (tipo === 'gen') {
-    htmlContent = dati.generico;
-    // Prova a estrarre la label dal generico
-    try {
-      const doc = new DOMParser().parseFromString(htmlContent, 'text/html');
-      const el = doc.getElementById('nomeHtml');
-      if (el && el.textContent.trim()) titoloModale = el.textContent.trim();
-    } catch(e) {}
-  }
-
-  if (!htmlContent) return;
-
-  // Rimuovi eventuale modale esistente
   const oldBd = document.getElementById('bsl-extra-bd');
   if (oldBd) oldBd.remove();
 
@@ -836,25 +820,76 @@ window.apriExtra = function(id, tipo) {
   bd.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:100010;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
 
   const modal = document.createElement('div');
-  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:800px;max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
+  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:auto;min-width:min(340px,96vw);max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
 
-  modal.innerHTML = `
-    <div style="padding: 20px 24px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: #fff; z-index: 10; border-radius: 14px 14px 0 0;">
-      <h2 style="margin: 0; font-size: 18px; color: #00838f; font-family: 'Josefin Sans', sans-serif;">${titoloModale}</h2>
-      <button onclick="document.getElementById('bsl-extra-bd').remove()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #666;">&times;</button>
-    </div>
-    <div style="padding: 24px; font-size: 15px; line-height: 1.6; color: #333;">
-      ${htmlContent}
-    </div>
-  `;
+  const head = document.createElement('div');
+  head.style.cssText = 'padding:20px 24px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:10;border-radius:14px 14px 0 0;';
+  const h2 = document.createElement('h2');
+  h2.style.cssText = "margin:0;font-size:18px;color:#00838f;font-family:'Josefin Sans',sans-serif;";
+  h2.textContent = c[1];
+  const x = document.createElement('button');
+  x.type = 'button';
+  x.innerHTML = '&times;';
+  x.setAttribute('aria-label', 'Chiudi');
+  x.style.cssText = 'background:none;border:none;font-size:24px;cursor:pointer;color:#666;';
+  head.appendChild(h2);
+  head.appendChild(x);
 
+  const corpo = document.createElement('div');
+  corpo.style.cssText = 'padding:24px;font-size:15px;line-height:1.6;color:#333;';
+  corpo.textContent = 'Caricamento...';
+
+  modal.appendChild(head);
+  modal.appendChild(corpo);
   bd.appendChild(modal);
   document.body.appendChild(bd);
 
-  bd.addEventListener('click', (e) => {
-    if (e.target === bd) bd.remove();
-  });
+  const chiudi = () => { bd.remove(); document.removeEventListener('keydown', escHandler); };
+  const escHandler = (e) => { if (e.key === 'Escape') chiudi(); };
+  document.addEventListener('keydown', escHandler);
+  x.addEventListener('click', chiudi);
+  bd.addEventListener('click', (e) => { if (e.target === bd) chiudi(); });
+
+  try {
+    const chiave = id + ':' + tipo;
+    let html = window._bslExtra[chiave];
+    if (html === undefined) {
+      const res = await fetch('https://qzmhvuctgjvvqtybxmzo.supabase.co/rest/v1/links?id=eq.' + encodeURIComponent(id) + '&select=' + c[0], {
+        headers: { apikey: 'sb_publishable_DDJ4rscV8KgwsdYVGFJ2RQ_z1Y_ta2Y' }
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const righe = await res.json();
+      html = (righe[0] && righe[0][c[0]]) || '';
+      window._bslExtra[chiave] = html;
+    }
+    if (!String(html).trim()) { corpo.textContent = 'Nessun contenuto disponibile.'; return; }
+
+    if (tipo === 'gen') {
+      const m = String(html).match(/<div\b[^>]*\bid\s*=\s*["']nomeHtml["'][^>]*>([\s\S]*?)<\/div>/i);
+      if (m && m[1].replace(/<[^>]+>/g, '').trim()) h2.textContent = m[1].replace(/<[^>]+>/g, '').trim();
+    }
+
+    corpo.innerHTML = html;
+    // innerHTML non esegue gli <script> (es. lightbox delle gallerie): li ricreiamo
+    corpo.querySelectorAll('script').forEach((vecchio) => {
+      const nuovo = document.createElement('script');
+      Array.from(vecchio.attributes).forEach((at) => nuovo.setAttribute(at.name, at.value));
+      nuovo.text = vecchio.textContent;
+      vecchio.parentNode.replaceChild(nuovo, vecchio);
+    });
+  } catch (err) {
+    corpo.textContent = 'Errore nel caricamento: ' + err.message;
+  }
 };
+
+// Click sulle pillole degli extra nelle card (anche quelle aggiunte dopo, con le frecce)
+document.addEventListener('click', function (ev) {
+  var p = ev.target.closest && ev.target.closest('.mag-extra-pill');
+  if (!p) { return; }
+  ev.preventDefault();
+  window.apriExtra(p.getAttribute('data-id'), p.getAttribute('data-tipo'), p.getAttribute('data-titolo'),);
+});
+
 window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
   // Rimuovi eventuale modale esistente
   const oldBd = document.getElementById('bslg-loc-bd');
@@ -864,12 +899,12 @@ window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
   bd.id = 'bslg-loc-bd';
   bd.className = 'bslg-open';
   bd.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:100010;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
-  
+
   const modal = document.createElement('div');
-  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:900px;max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
-  
+  modal.style.cssText = 'background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:600px;max-height:90vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;';
+
   modal.innerHTML = '<div style="text-align:center;padding:40px;color:#333;">Caricamento...</div>';
-  
+
   bd.appendChild(modal);
   document.body.appendChild(bd);
 
@@ -886,20 +921,16 @@ window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
   document.addEventListener('keydown', escHandler);
 
   try {
-    const res = await fetch(`/osservatorio/localita/${tipo}/${id}`);
+    // solo=1: il server non cerca opere e biblioteche (servono solo all'osservatorio)
+    const res = await fetch('/osservatorio/localita/' + encodeURIComponent(tipo) + '/' + encodeURIComponent(id) + '?solo=1');
     if (!res.ok) throw new Error('Errore nel caricamento');
-    const html = await res.text();
-    
-    modal.innerHTML = html;
+    modal.innerHTML = await res.text();
 
     // Nascondi il contenitore dei tab e delle liste
-    const tabButtons = modal.querySelectorAll('.tab-btn');
-    tabButtons.forEach(btn => {
-      // Il contenitore è il div che contiene i tab e le liste
+    modal.querySelectorAll('.tab-btn').forEach(btn => {
       const container = btn.closest('div')?.parentElement;
       if (container) container.style.display = 'none';
     });
-
   } catch (err) {
     modal.innerHTML = `<div style="text-align:center;padding:40px;color:#c0392b;">Errore: ${err.message}</div>`;
   }

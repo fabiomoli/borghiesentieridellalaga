@@ -802,12 +802,12 @@ window.apriModaleLocalita = async function(tipo, id) {
 // ─── Extra delle card (testimonianze, rassegna, galleria, generico): modale con l'HTML della tabella links ───
 window._bslExtra = window._bslExtra || {};
 
-window.apriExtra = async function(id, tipo) {
+window.apriExtra = async function(id, tipo, titolo) {
   const CAMPI = {
-    test: ['testimonianze_html', 'Testimonianze'],
-    ras: ['rassegna_stampa_html', 'Rassegna stampa'],
-    gal: ['galleria_evento_html', "Com'è andata"],
-    gen: ['generic_html', 'Approfondimento']
+    test: ['testimonianze_html', titolo],
+    ras: ['rassegna_stampa_html', titolo],
+    gal: ['galleria_evento_html', titolo],
+    gen: ['generic_html', titolo]
   };
   const c = CAMPI[tipo];
   if (!id || !c) return;
@@ -887,7 +887,7 @@ document.addEventListener('click', function (ev) {
   var p = ev.target.closest && ev.target.closest('.mag-extra-pill');
   if (!p) { return; }
   ev.preventDefault();
-  window.apriExtra(p.getAttribute('data-id'), p.getAttribute('data-tipo'));
+  window.apriExtra(p.getAttribute('data-id'), p.getAttribute('data-tipo'), p.getAttribute('data-titolo'));
 });
 
 window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
