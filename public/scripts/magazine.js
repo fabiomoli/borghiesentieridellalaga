@@ -844,7 +844,7 @@ window.apriExtra = async function(id, tipo, titolo) {
   bd.appendChild(modal);
   document.body.appendChild(bd);
 
-  const chiudi = () => { bd.remove(); document.removeEventListener('keydown', escHandler); };
+  const chiudi = () => { bd.remove(); document.removeEventListener('keydown', escHandler); document.getElementById('bsl-extra-bd').style.background='transparent' };
   const escHandler = (e) => { if (e.key === 'Escape') chiudi(); };
   document.addEventListener('keydown', escHandler);
   x.addEventListener('click', chiudi);
