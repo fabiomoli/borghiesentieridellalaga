@@ -1,5 +1,5 @@
 import { SITE, TIPI } from '../lib/config.js';
-import { trovaPagina, trovaLink, getFeeds, trovaLinkPerSlug, getLocalitaConPiuOpere, aggiungiFotoLocalita, getLocalitaDettaglio, getSegnalazioniPerLocalita } from '../lib/supabase.js';
+import { trovaPagina, trovaPaginaPerLink, trovaLink, getFeeds, trovaLinkPerSlug, getLocalitaConPiuOpere, aggiungiFotoLocalita, getLocalitaDettaglio, getSegnalazioniPerLocalita } from '../lib/supabase.js';
 import { renderArticolo, render404, tipoDa, eDinamico, renderOsservatorio, renderGestione, renderModaleLocalita } from '../lib/layout.js';
 
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
@@ -100,7 +100,13 @@ export async function onRequest(context) {
   const slug = segmenti[1];
   let esito;
   try {
-    const pagina = await trovaPagina(slug);
+    let pagina = await trovaPagina(slug);
+    if (!pagina) {
+      // pagine.slug può essere rimasto quello vecchio: la pagina si ritrova tramite l'ID dell'articolo (links.page_slug -> pagine.link_id)
+      const lk = await trovaLinkPerSlug(slug);
+      const perId = lk ? await trovaPaginaPerLink(lk.id) : null;
+      if (perId) pagina = Object.assign({}, perId, { slug: slug });
+    }
     const link = pagina ? await trovaLink(pagina) : null;
     if (!pagina) {
       const l = await trovaLinkPerSlug(slug);

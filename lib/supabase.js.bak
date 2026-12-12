@@ -37,6 +37,25 @@ export async function trovaLink(pagina) {
 
 const NORM = x => String(x || '').trim().toUpperCase();
 
+// Segna in ogni riga quali extra esistono (testimonianze, rassegna, galleria, generico) senza scaricare i loro HTML:
+// una richiesta leggera (solo id) per campo. Il contenuto si legge solo al click sulla pillola.
+// Nella riga mettiamo un segnaposto ('1') nei campi presenti; per il generico teniamo solo l'etichetta (#nomeHtml).
+async function segnaExtra(righe) {
+  if (!righe.length) return;
+  const ids = Array.from(new Set(righe.map(r => String(r.id).replace(/"/g, '')))).map(x => '"' + x + '"').join(',');
+  const inIds = 'id=in.(' + encodeURIComponent(ids) + ')';
+  const perId = {};
+  righe.forEach(r => { (perId[r.id] = perId[r.id] || []).push(r); });
+  const campi = ['testimonianze_html', 'rassegna_stampa_html', 'galleria_evento_html'];
+  const risultati = await Promise.all(campi.map(c => leggi('links', 'select=id&' + inIds + '&' + c + '=not.is.null')));
+  campi.forEach((c, i) => risultati[i].forEach(x => (perId[x.id] || []).forEach(r => { r[c] = '1'; })));
+  const gen = await leggi('links', 'select=id,generic_html&' + inIds + '&generic_html=not.is.null');
+  gen.forEach(g => {
+    const m = String(g.generic_html || '').match(/<div\b[^>]*\bid\s*=\s*["']nomeHtml["'][^>]*>([\s\S]*?)<\/div>/i);
+    (perId[g.id] || []).forEach(r => { r.generic_html = '<div id="nomeHtml">' + (m ? m[1] : '') + '</div>'; });
+  });
+}
+
 // Una richiesta per gruppo, filtrata su Supabase (ilike = senza distinguere maiuscole)
 export async function getFeeds(gruppi, limite = 5) {
   const errori = [];
@@ -64,6 +83,11 @@ export async function getFeeds(gruppi, limite = 5) {
     }
   } catch (e) {
     errori.push('correlati: ' + String(e.message || e).slice(0, 120).replace(/-->/g, '--'));
+  }
+  try {
+    await segnaExtra([].concat.apply([], liste));
+  } catch (e) {
+    errori.push('extra: ' + String(e.message || e).slice(0, 120).replace(/-->/g, '--'));
   }
   liste.errori = errori;
   return liste;

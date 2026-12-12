@@ -65,7 +65,9 @@ export async function onRequest(context) {
         if (!dettaglio) {
           return risposta('Località non trovata', 404);
         }
-        const { opere, biblioteche } = await getSegnalazioniPerLocalita(tipo, id);
+        // ?solo=1 (blog e articoli): niente opere e biblioteche, quindi nemmeno le query
+        const soloTesti = url.searchParams.get('solo') === '1';
+        const { opere, biblioteche } = soloTesti ? { opere: [], biblioteche: [] } : await getSegnalazioniPerLocalita(tipo, id);
         return risposta(renderModaleLocalita({
           localita: dettaglio,
           opere: opere,
