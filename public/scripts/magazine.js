@@ -432,6 +432,7 @@ function localitaCard(articolo) {
   if (!pin.length) return '';
   return '<div class="mag-card-loc">' + pin.join('') + '</div>';
 }
+/*
 function htmlCardCompatta(articolo) {
   if (!articolo) return '';
   var d = dataIso(articolo.dataevento);
@@ -461,7 +462,7 @@ function htmlCardCompatta(articolo) {
     + '<div class="mag-card-cap">' + (data ? '<b>' + data + '</b><br>' : '') + titolo + '</div>'
     + '</a>' + localitaCard(articolo) + '</div>';
 }
-
+*/
 // 3. Funzione per leggere da Supabase (autocontenuta)
 async function fetchFeedPage(feed, newOffset) {
   var SB_BASE = 'https://qzmhvuctgjvvqtybxmzo.supabase.co/rest/v1/';
