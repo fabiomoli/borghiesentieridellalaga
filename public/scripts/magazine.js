@@ -319,6 +319,7 @@ function localitaCard(articolo) {
   if (!pin.length) return '';
   return '<div class="mag-card-loc">' + pin.join('') + '</div>';
 }
+/*
 function htmlCardCompatta(articolo) {
   if (!articolo) return '';
   var d = dataIso(articolo.dataevento);
@@ -375,6 +376,7 @@ function htmlCardCompatta(articolo) {
     + extraPills    
     + '</div>';
 }
+*/
 // =====================================================
 // PAGINAZIONE ASINCRONA DEI FEED LATERALI (VERSIONE COMPLETA)
 // =====================================================
@@ -433,7 +435,11 @@ function localitaCard(articolo) {
 function htmlCardCompatta(articolo) {
   if (!articolo) return '';
   var d = dataIso(articolo.dataevento);
-  var data = d ? d.split('-').reverse().join('/') : '';
+  let data;
+  if (articolo.text_time)
+  	data = articolo.text_time;
+  else	
+  	data = d ? d.split('-').reverse().join('/') : '';  
   var titolo = esc(testoPiano(articolo.titolo || ''));
   var eComunicato = /comunicato\s+stampa/i.test(testoPiano(articolo.titolo || '').replace(/\u00a0/g, ' ')) || tipoDa(articolo.blog) === 'pubblicazioni' && /comunicat/i.test(articolo.titolo || '');
   var correlati = Array.isArray(articolo.correlati) ? articolo.correlati.filter(Boolean) : [];
@@ -452,7 +458,7 @@ function htmlCardCompatta(articolo) {
   return '<div class="mag-card">'
     + '<a href="' + esc(url) + '" class="mag-card-link" title="' + titolo + '">'
     + '<div class="' + classeImg + '">' + img + '</div>'
-    + '<div class="mag-card-cap">' + (data ? '<b>' + data + '</b> - ' : '') + titolo + '</div>'
+    + '<div class="mag-card-cap">' + (data ? '<b>' + data + '</b><br>' : '') + titolo + '</div>'
     + '</a>' + localitaCard(articolo) + '</div>';
 }
 
