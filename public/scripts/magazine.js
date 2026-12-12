@@ -864,10 +864,11 @@ window.apriExtra = async function(id, tipo, titolo) {
     }
     if (!String(html).trim()) { corpo.textContent = 'Nessun contenuto disponibile.'; return; }
 
-    if (tipo === 'gen') {
+/*    if (tipo === 'gen') {
       const m = String(html).match(/<div\b[^>]*\bid\s*=\s*["']nomeHtml["'][^>]*>([\s\S]*?)<\/div>/i);
       if (m && m[1].replace(/<[^>]+>/g, '').trim()) h2.textContent = m[1].replace(/<[^>]+>/g, '').trim();
     }
+*/    
 
     corpo.innerHTML = html;
     // innerHTML non esegue gli <script> (es. lightbox delle gallerie): li ricreiamo
