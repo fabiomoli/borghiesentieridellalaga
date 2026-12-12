@@ -432,7 +432,7 @@ function localitaCard(articolo) {
   if (!pin.length) return '';
   return '<div class="mag-card-loc">' + pin.join('') + '</div>';
 }
-
+/*
 function htmlCardCompatta(articolo) {
   if (!articolo) return '';
   const d = dataIso(articolo.dataevento);
@@ -487,7 +487,7 @@ function htmlCardCompatta(articolo) {
     + extraPills
     + '</div>';
 }
-
+*/
 // 3. Funzione per leggere da Supabase (autocontenuta)
 async function fetchFeedPage(feed, newOffset) {
   var SB_BASE = 'https://qzmhvuctgjvvqtybxmzo.supabase.co/rest/v1/';
@@ -506,7 +506,7 @@ async function fetchFeedPage(feed, newOffset) {
     ? 'or=(blog.ilike.BLOG,blog.ilike.CRONACHE%20DALLA%20LAGA)'
     : 'or=(blog.ilike.FESTIVAL%202026%20BLOG,blog.ilike.PUBBLICAZIONI)';
   
-  var q = 'select=id,titolo,image,dataevento,blog,url,page_slug,testimonianze_html,rassegna_stampa_html,galleria_evento_html,generic_html,links_localita(ordine,province(id,nome,detail_url),comuni(id,nome,detail_url),frazioni(id,nome,detail_url))&' + filter + '&order=dataevento.desc.nullslast&limit=5&offset=' + newOffset;
+  var q = 'select=id,titolo,image,dataevento,text_time,blog,url,page_slug,testimonianze_html,rassegna_stampa_html,galleria_evento_html,generic_html,links_localita(ordine,province(id,nome,detail_url),comuni(id,nome,detail_url),frazioni(id,nome,detail_url))&' + filter + '&order=dataevento.desc.nullslast&limit=5&offset=' + newOffset;
   
   try {
     var data = await leggi(q, 'links');
