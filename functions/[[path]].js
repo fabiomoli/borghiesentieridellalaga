@@ -15,7 +15,28 @@ export async function onRequest(context) {
   }
   const url = new URL(request.url);
   const segmenti = url.pathname.split('/').filter(Boolean);
-
+  // ─── ROTTA DI TEST ETA (temporanea, da rimuovere) ───
+  if (url.pathname === '/test-eta') {
+    const { renderTemplate } = await import('../lib/renderer.js');
+    const { cardFeedTemplate } = await import('../lib/templates/card-feed.js');
+    const { preparaDatiCard } = await import('../lib/card-logic.js');
+    const articoloTest = {
+      id: 'test-1',
+      titolo: 'Articolo di prova',
+      dataevento: '2026-12-25',
+      image: 'https://res.cloudinary.com/diqe1lbox/image/upload/v1782995860/rassegna-stampa/msafjdky2zfpdgldyxq7.jpg',
+      blog: 'BLOG',
+      url: 'https://www.borghiesentieridellalaga.it/test',
+      page_slug: 'test',
+      links_localita: []
+    };
+    const dati = preparaDatiCard(articoloTest);
+    const html = renderTemplate(cardFeedTemplate, dati);
+    return new Response(
+      '<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="/css/magazine.css"><link rel="stylesheet" href="/css/generatoreBlog.css"></head><body style="padding:40px;max-width:400px;margin:0 auto;">' + html + '</body></html>',
+      { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+    );
+  }
   // ─── ROTTA OSSERVATORIO (pagina principale) ───
   if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
     const htmlRes = await context.env.ASSETS.fetch(new URL('/osservatorio/index.html', url));
