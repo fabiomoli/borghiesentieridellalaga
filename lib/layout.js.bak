@@ -350,8 +350,9 @@ function localitaCard(articolo) {
 }
 
 function htmlCardCompatta(articolo) {
-	return cardFeed(articolo).toString()	
-/*  if (!articolo) return '';
+	return cardFeed(articolo).toString();	
+/*	
+ if (!articolo) return '';
   const d = dataIso(articolo.dataevento);
   let data;
   if (articolo.text_time)
@@ -405,6 +406,7 @@ function htmlCardCompatta(articolo) {
     + '</div>';
 */    
 }
+
 export function renderArticolo(p) {
   const parti = estraiParti(p.pagina.html);
   const link = p.link;

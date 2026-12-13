@@ -1,4 +1,4 @@
-import { cardFeed } from './componenti/card-feed.js';
+import { cardFeed } from '/scripts/componenti/card-feed.js';
 (function () {
   var SB_BASE = 'https://qzmhvuctgjvvqtybxmzo.supabase.co/rest/v1/';
   var SB_KEY = 'sb_publishable_DDJ4rscV8KgwsdYVGFJ2RQ_z1Y_ta2Y';

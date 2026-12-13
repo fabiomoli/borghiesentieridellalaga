@@ -1,3 +1,4 @@
+import { cardFeed } from './componenti/card-feed.js';
 (function () {
   var SB_BASE = 'https://qzmhvuctgjvvqtybxmzo.supabase.co/rest/v1/';
   var SB_KEY = 'sb_publishable_DDJ4rscV8KgwsdYVGFJ2RQ_z1Y_ta2Y';
@@ -434,7 +435,8 @@ function localitaCard(articolo) {
 }
 
 function htmlCardCompatta(articolo) {
-  if (!articolo) return '';
+	return cardFeed(articolo).toString();		
+/*  if (!articolo) return '';
   const d = dataIso(articolo.dataevento);
   let data;
   if (articolo.text_time)
@@ -486,6 +488,7 @@ function htmlCardCompatta(articolo) {
     + localitaCard(articolo)
     + extraPills
     + '</div>';
+*/    
 }
 
 // 3. Funzione per leggere da Supabase (autocontenuta)
