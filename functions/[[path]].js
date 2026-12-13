@@ -37,6 +37,20 @@ export async function onRequest(context) {
       { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
     );
   }
+  // ─── ROTTA DI TEST ETA MINIMAL (temporanea, da rimuovere) ───
+  if (url.pathname === '/test-eta-minimal') {
+    try {
+      const { Eta } = await import('../lib/vendor/eta.js');
+      const eta = new Eta();
+      const html = eta.renderString('<h1><%= it.messaggio %></h1>', { messaggio: 'Eta minimal funziona!' });
+      return new Response(html, { headers: { 'Content-Type': 'text/html' } });
+    } catch (e) {
+      return new Response('Errore: ' + e.message + '\n' + e.stack, {
+        status: 500,
+        headers: { 'Content-Type': 'text/plain' }
+      });
+    }
+  }  
   // ─── ROTTA OSSERVATORIO (pagina principale) ───
   if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
     const htmlRes = await context.env.ASSETS.fetch(new URL('/osservatorio/index.html', url));
