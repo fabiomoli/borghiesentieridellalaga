@@ -1,6 +1,7 @@
 import { SITE, TIPI } from '../lib/config.js';
 import { trovaPagina, trovaPaginaPerLink, trovaLink, getFeeds, trovaLinkPerSlug, getLocalitaConPiuOpere, aggiungiFotoLocalita, getLocalitaDettaglio, getSegnalazioniPerLocalita } from '../lib/supabase.js';
-import { renderArticolo, render404, tipoDa, eDinamico, renderOsservatorio, renderGestione, renderModaleLocalita } from '../lib/layout.js';
+import { renderArticolo, render404, eDinamico, renderOsservatorio, renderGestione, renderModaleLocalita } from '../lib/layout.js';
+import { tipoDa } from '../lib/util/comuni.js';
 
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
 
