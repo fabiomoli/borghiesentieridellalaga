@@ -68,7 +68,7 @@ export async function onRequest(context) {
       };
       const htmlCard = cardFeed(articoloTest);
       return new Response(
-        `<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="/css/magazine.css"><link rel="stylesheet" href="/css/generatoreBlog.css"></head><body style="padding:40px;max-width:400px;margin:0 auto;">${htmlCard}</body></html>`,
+        `<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/magazine.css"><link rel="stylesheet" href="/css/generatoreBlog.css"></head><body style="padding:40px;max-width:400px;margin:0 auto;">${htmlCard}</body></html>`,
         { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
       );
     } catch (e) {
