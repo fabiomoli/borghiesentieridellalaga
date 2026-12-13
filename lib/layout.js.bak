@@ -1,5 +1,5 @@
 import { SITE, MENU, BLOG_TIPO, TIPO_DEFAULT } from './config.js';
-import { cardFeed } from './componenti/card-feed.js';
+import { cardFeed } from '/scripts/componenti/card-feed.js';
 
 const ETICHETTE = { eventi: 'Eventi', articoli: 'Articoli', pubblicazioni: 'Pubblicazioni' };
 
