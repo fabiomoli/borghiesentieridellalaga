@@ -1,6 +1,6 @@
 // lib/componenti/card-feed.js
-import { html, raw } from '../util/html.js';
-import { esc, testoPiano, dataIso, tipoDa, thumbCard, urlContenuto, localitaCard } from '../util/comuni.js';
+import { html, raw } from '/scripts/html.js';
+import { esc, testoPiano, dataIso, tipoDa, thumbCard, urlContenuto, localitaCard } from '/scripts/comuni.js';
 // NOTA: le funzioni helper (dataIso, thumbCard, ecc.) le spostiamo in lib/util/comuni.js
 // per non duplicarle. Se preferisci non toccare layout.js, possiamo importarle da lì.
 // Per ora, le teniamo qui come copia temporanea (le vedi al passo 3).
@@ -9,7 +9,11 @@ export function cardFeed(articolo) {
   if (!articolo) return html``;
 
   const data = dataIso(articolo.dataevento);
-  const dataFormattata = data ? data.split('-').reverse().join('/') : '';
+  let dataFormattata;
+  if (articolo.text_time)  
+    dataFormattata = articolo.text_time;
+  else 
+    dataFormattata = data ? data.split('-').reverse().join('/') : '';
   const titolo = testoPiano(articolo.titolo || '');
   const correlati = Array.isArray(articolo.correlati) ? articolo.correlati.filter(Boolean) : [];
 
@@ -53,7 +57,7 @@ export function cardFeed(articolo) {
     <div class="mag-card">
       <a href="${urlContenuto(articolo)}" class="mag-card-link" title="${titolo}">
         <div class="${classeImg}">${imgHtml}</div>
-        <div class="mag-card-cap">${dataFormattata ? html`<b>${dataFormattata}</b> - ` : html``}${titolo}</div>
+        <div class="mag-card-cap">${dataFormattata ? html`<b>${dataFormattata}</b><br>` : html``}${titolo}</div>
       </a>
       ${localitaHtml}
       ${extraPills}
