@@ -51,6 +51,33 @@ export async function onRequest(context) {
       });
     }
   }  
+  // ─── ROTTA DI TEST CARD (temporanea, da rimuovere) ───
+  if (url.pathname === '/test-card') {
+    try {
+      const { cardFeed } = await import('../lib/componenti/card-feed.js');
+      const articoloTest = {
+        id: 'test-1',
+        titolo: 'Articolo di prova',
+        dataevento: '2026-12-25',
+        image: 'https://res.cloudinary.com/diqe1lbox/image/upload/v1782995860/rassegna-stampa/msafjdky2zfpdgldyxq7.jpg',
+        blog: 'BLOG',
+        url: 'https://www.borghiesentieridellalaga.it/test',
+        page_slug: 'test',
+        links_localita: [],
+        testimonianze_html: '<p>Testimonianza di prova</p>'
+      };
+      const htmlCard = cardFeed(articoloTest);
+      return new Response(
+        `<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="/css/magazine.css"><link rel="stylesheet" href="/css/generatoreBlog.css"></head><body style="padding:40px;max-width:400px;margin:0 auto;">${htmlCard}</body></html>`,
+        { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+      );
+    } catch (e) {
+      return new Response('Errore: ' + e.message + '\n' + e.stack, {
+        status: 500,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      });
+    }
+  }  
   // ─── ROTTA OSSERVATORIO (pagina principale) ───
   if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
     const htmlRes = await context.env.ASSETS.fetch(new URL('/osservatorio/index.html', url));
