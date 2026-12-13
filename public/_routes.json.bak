@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/articoli/*", "/eventi/*", "/pubblicazioni/*", "/osservatorio/*", "/api/*", "/test-eta"],
+  "include": ["/articoli/*", "/eventi/*", "/pubblicazioni/*", "/osservatorio/*", "/api/*", "/test-eta", "/test-eta-minimal"],
   "exclude": []
 }
