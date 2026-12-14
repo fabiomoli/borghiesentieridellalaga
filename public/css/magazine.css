@@ -575,6 +575,7 @@ body {
 
 /* La barra verde interna dell'osservatorio è sostituita dal menu dell'header */
 .mag-oss .oss-top-nav-wrapper { display: none !important; }
+
 /* ─── Hamburger menu (mobile) ─── */
 .mag-header-hamburger {
   display: none;
@@ -585,13 +586,23 @@ body {
   cursor: pointer;
   padding: 4px 10px;
   line-height: 1;
-  margin-left: auto;
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  z-index: 1001;
 }
 
 @media (max-width: 768px) {
+  /* L'header deve essere il riferimento per il posizionamento assoluto */
+  .mag-header {
+    position: relative;
+  }
+
   .mag-header-hamburger {
     display: block;
   }
+
+  /* Il menu si apre fuori dall'header, sovrapposto al contenuto, senza alterarne l'altezza */
   .mag-header-nav {
     display: none;
     position: absolute;
