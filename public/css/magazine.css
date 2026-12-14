@@ -586,24 +586,30 @@ body {
   cursor: pointer;
   padding: 4px 10px;
   line-height: 1;
-  position: absolute;
-  top: 15px;
-  right: 15px;
-  z-index: 1001;
+}
+
+.mag-mobile-menu {
+  display: none;
 }
 
 @media (max-width: 768px) {
-  /* L'header deve essere il riferimento per il posizionamento assoluto */
-  .mag-header {
-    position: relative;
-  }
-
+  /* L'header è position:sticky, quindi l'hamburger in absolute si posiziona rispetto ad esso */
   .mag-header-hamburger {
     display: block;
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%);
+    z-index: 1001;
   }
 
-  /* Il menu si apre fuori dall'header, sovrapposto al contenuto, senza alterarne l'altezza */
+  /* Il menu desktop è nascosto su mobile */
   .mag-header-nav {
+    display: none;
+  }
+
+  /* Il menu mobile si apre fuori dall'header */
+  .mag-mobile-menu {
     display: none;
     position: absolute;
     top: 100%;
@@ -617,15 +623,20 @@ body {
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
     z-index: 999;
   }
-  .mag-header-nav.open {
+  .mag-mobile-menu.open {
     display: flex;
   }
-  .mag-header-nav a {
+  .mag-mobile-menu a {
     padding: 12px 20px;
-    text-align: left;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.15);
   }
-  .mag-header-nav a:last-child {
+  .mag-mobile-menu a:last-child {
     border-bottom: none;
   }
 }
