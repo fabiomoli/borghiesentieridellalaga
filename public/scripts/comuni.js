@@ -1,3 +1,4 @@
+import { SITE } from './config.js';
 // lib/util/comuni.js
 // Funzioni di aiuto condivise tra layout.js e i componenti.
 // Sono le stesse funzioni che oggi stanno dentro layout.js, ma isolate
@@ -96,4 +97,11 @@ export function localitaCard(articolo) {
   });
   if (!pin.length) return '';
   return '<div class="mag-card-loc">' + pin.join('') + '</div>';
+}
+export function faviconTag() {
+  if (!SITE.logo) return '';
+  const q = SITE.logo.indexOf('res.cloudinary.com') >= 0 && SITE.logo.indexOf('/upload/') >= 0;
+  const ico = q ? SITE.logo.replace('/upload/', '/upload/w_64,h_64,c_fill,f_png/').replace(/\.[a-z0-9]+$/i, '') + '.png' : SITE.logo;
+  const apple = q ? SITE.logo.replace('/upload/', '/upload/w_180,h_180,c_fill,f_png/').replace(/\.[a-z0-9]+$/i, '') + '.png' : SITE.logo;
+  return '<link rel="icon" type="image/png" sizes="64x64" href="' + esc(ico) + '">\n<link rel="apple-touch-icon" href="' + esc(apple) + '">';
 }
