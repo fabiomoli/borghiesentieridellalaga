@@ -1,4 +1,4 @@
-import { SITE } from './config.js';
+import { SITE } from '../config.js';
 // lib/util/comuni.js
 // Funzioni di aiuto condivise tra layout.js e i componenti.
 // Sono le stesse funzioni che oggi stanno dentro layout.js, ma isolate

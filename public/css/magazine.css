@@ -31,7 +31,7 @@ body {
 }
 .mag-header-logo:hover {
   text-decoration: none; /* Rimuove la sottolineatura anche al passaggio del mouse */
-  opacity: 0.9; /* Un leggero effetto hover per far capire che � cliccabile */
+  opacity: 0.9; /* Un leggero effetto hover per far capire che è cliccabile */
 }
 .mag-header-logo img { width: 50px; height: 50px; border-radius: 50%; background: #fff; object-fit: contain; padding: 2px; }
 .mag-header-title { display: flex; flex-direction: column; }
@@ -481,7 +481,7 @@ body {
   color: #00838f !important; /* La data torna ad essere verde */
 }
 
-/* 6. Localit� in fondo alla card */
+/* 6. Località in fondo alla card */
 .mag-card-loc {
   border-top: 1px solid #eef2f2 !important;
   margin-top: 8px !important;
@@ -489,7 +489,7 @@ body {
   justify-content: center !important;
 }
 
-/* 7. Adatta le pillole delle localit� per il nuovo sfondo */
+/* 7. Adatta le pillole delle località per il nuovo sfondo */
 .mag-card-pin {
   color: #005f68 !important;
   background: #e6f2f3 !important;
@@ -560,7 +560,7 @@ body {
 /* Senza feed la sidebar e' nascosta: il contenuto occupa tutta la larghezza */
 .mag-layout > .mag-sidebar-left[style*="display:none"] + .mag-main-content { grid-column: 1 / -1; }
 
-/* Nessun "foglio" bianco attorno: l'osservatorio ha gi� le sue card */
+/* Nessun "foglio" bianco attorno: l'osservatorio ha già le sue card */
 .mag-article-wrapper.mag-oss { padding: 0 !important; background: transparent !important; box-shadow: none !important; border: 0 !important; overflow: visible !important; }
 
 .oss-layout { display: flex; align-items: flex-start; gap: 24px; width: 100%; max-width: 1500px; margin: 0 auto; }
@@ -573,5 +573,48 @@ body {
   .oss-col-dx { width: 100%; order: 1; }
 }
 
-/* La barra verde interna dell'osservatorio � sostituita dal menu dell'header */
+/* La barra verde interna dell'osservatorio è sostituita dal menu dell'header */
 .mag-oss .oss-top-nav-wrapper { display: none !important; }
+/* ─── Hamburger menu (mobile) ─── */
+.mag-header-hamburger {
+  display: none;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 26px;
+  cursor: pointer;
+  padding: 4px 10px;
+  line-height: 1;
+  margin-left: auto;
+}
+
+@media (max-width: 768px) {
+  .mag-header-hamburger {
+    display: block;
+  }
+  .mag-header-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    background: #00838f;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px 0;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    z-index: 999;
+  }
+  .mag-header-nav.open {
+    display: flex;
+  }
+  .mag-header-nav a {
+    padding: 12px 20px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  .mag-header-nav a:last-child {
+    border-bottom: none;
+  }
+}
