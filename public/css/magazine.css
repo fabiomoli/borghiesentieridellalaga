@@ -587,7 +587,7 @@ body {
   .mag-hamburger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
   .mag-hamburger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
   /* tendina che si sovrappone alla pagina: non fa crescere l'header */
-  .mag-header .mag-header-nav { display: none; position: absolute !important; top: 100%; left: 0; right: 0; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 0; margin: 0; padding: 4px 15px 10px; background: #00838f; border-top: 1px solid rgba(255,255,255,.25); box-shadow: 0 12px 20px rgba(0,0,0,.25); }
+  .mag-header .mag-header-nav { display: none; position: absolute !important; width: 50%; top: 100%; right: 0; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 0; margin: 0; padding: 4px 15px 10px; background: #00838f; border-top: 1px solid rgba(255,255,255,.25); box-shadow: 0 12px 20px rgba(0,0,0,.25); }
   .mag-header .mag-header-nav.open { display: flex; }
   .mag-header .mag-header-nav a { padding: 12px 4px; border-bottom: 1px solid rgba(255,255,255,.15); text-align: left; }
   .mag-header .mag-header-nav a:last-child { border-bottom: 0; }
