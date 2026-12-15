@@ -97,10 +97,6 @@ ${raw(o.ld || '')}
 </head>
 <body>
 ${o.feedDiag ? html`<!-- ${o.feedDiag} -->` : html``}
-<button type="button" class="mag-mobile-hamburger" aria-label="Apri il menu" onclick="(function(b){var m=document.getElementById('mag-mobile-menu');var open=m.classList.toggle('open');b.setAttribute('aria-expanded',String(open));})(this)">&#9776;</button>
-<nav class="mag-mobile-menu" id="mag-mobile-menu">
-  ${raw(menuVoci)}
-</nav>	
 <header class="${panoClass}"${raw(panoStyleAttr.toString())}>
   <a href="${SITE.base + '/'}" class="mag-header-logo" style="text-decoration: none;">
     <img src="${SITE.logo}" alt="Logo">
