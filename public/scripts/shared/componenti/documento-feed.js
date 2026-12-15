@@ -120,6 +120,7 @@ ${raw(menuHeaderHtml)}
   b.addEventListener('click', function () { imposta(!n.classList.contains('open')); });
   n.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) { imposta(false); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { imposta(false); } });
+  document.addEventListener('click', function (e) { if (!e.target.closest('#mag-header-nav') && !e.target.closest('#mag-hamburger')) { imposta(false); } });
 })();
 </script>
 <div class="mag-layout">
