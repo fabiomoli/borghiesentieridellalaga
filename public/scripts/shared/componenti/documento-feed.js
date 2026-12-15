@@ -105,8 +105,12 @@ ${o.feedDiag ? html`<!-- ${o.feedDiag} -->` : html``}
       <span class="mag-header-magazine">${o.titoloHeader || 'Magazine'}</span>
     </div>
   </a>
-  <nav class="mag-header-nav">
-${raw(menuHeaderHtml)}
+  <button type="button" class="mag-header-hamburger" aria-label="Apri il menu" aria-expanded="false" onclick="window.toggleMobileMenu(this)">&#9776;</button>
+  <nav class="mag-header-nav" id="mag-header-nav">
+    ${raw(menuVoci)}
+  </nav>
+  <nav class="mag-mobile-menu" id="mag-mobile-menu">
+    ${raw(menuVoci)}
   </nav>
 </header>
 <div class="mag-layout">
