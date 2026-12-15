@@ -38,7 +38,7 @@ body {
 .mag-header-brand { font-size: 12px; font-weight: 400; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; }
 .mag-header-magazine { font-family: 'Josefin Sans', sans-serif; font-size: 24px; font-weight: bold; line-height: 1.1; }
 .mag-header-nav { display: flex; gap: 20px; }
-.mag-header-nav a { color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; transition: opacity 0.2s; }
+.mag-header-nav a { color: #fff; text-decoration: none; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; transition: opacity 0.2s; }
 .mag-header-nav a:hover { opacity: 0.7; }
 
 /* =====================================================
