@@ -168,6 +168,7 @@ ${raw(o.corpo)}
 </body>
 </html>`.toString();
 }
+/*
 export function generaFooterHtml(link) {
   // 1. Genera Pillole Località
   let pillsHtml = html``;
@@ -230,3 +231,4 @@ export function generaFooterHtml(link) {
 
   return { pillsHtml, navHtml, blocksHtml };
 }
+*/

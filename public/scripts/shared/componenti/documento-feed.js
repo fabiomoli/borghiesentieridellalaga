@@ -168,7 +168,7 @@ ${raw(o.corpo)}
 </body>
 </html>`.toString();
 }
-/*
+
 export function generaFooterHtml(link) {
   // 1. Genera Pillole Località
   let pillsHtml = html``;
@@ -211,11 +211,11 @@ export function generaFooterHtml(link) {
     { id: 'galleria', html: link.galleria_evento_html, titolo: "Com'è andata" }
   ];
 
-  const presenti = blocchi.filter(b => b.html && b.html.trim() !== '');
+  const presenti = blocchi.filter(b => b.html && String(b.html).trim() !== '');
   
   // Costruiamo i blocchi che andranno in fondo
   presenti.forEach(b => {
-    blocksHtml = html`${blocksHtml}<div class="bsl-footer-section" id="bsl-sez-${b.id}"><h2>${b.titolo}</h2>${b.html}</div>`;
+    blocksHtml = html`${blocksHtml}<div class="bsl-footer-section" id="bsl-sez-${b.id}"><h2>${b.titolo}</h2>${raw(b.html)}</div>`;
   });
 
   // Costruiamo la barra di navigazione
@@ -225,10 +225,9 @@ export function generaFooterHtml(link) {
       						 <span class="bsl-nav-logo">In questa pagina</span>
       						 <button type="button" class="bsl-nav-btn" aria-label="Apri il menu delle sezioni" aria-expanded="false">&#9776;</button>
       						 <div class="bsl-nav-menu">
-      						 ${ presenti.map(b => html`<a href="#bsl-sez-${b.id}">${b.titolo}</a>`).join('')}
+      						 ${ presenti.map(b => html`<a href="#bsl-sez-${b.id}">${b.titolo}</a>`) }
       						 </div></nav>`;
   }
 
   return { pillsHtml, navHtml, blocksHtml };
 }
-*/
