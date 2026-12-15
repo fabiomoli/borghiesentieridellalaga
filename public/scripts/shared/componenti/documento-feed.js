@@ -225,7 +225,7 @@ export function generaFooterHtml(link) {
       						 <button type="button" class="bsl-nav-btn" aria-label="Apri il menu delle sezioni" aria-expanded="false">&#9776;</button>
       						 <div class="bsl-nav-menu">
       						 ${ presenti.map(b => html`<a href="#bsl-sez-${b.id}">${b.titolo}</a>`).join('')}
-      						 </div></nav>';
+      						 </div></nav>`;
   }
 
   return { pillsHtml, navHtml, blocksHtml };
