@@ -1,5 +1,5 @@
-import { cardFeed } from '/scripts/componenti/card-feed.js';
-import { esc, testoPiano, dataIso, tipoDa, thumbCard, urlContenuto, localitaCard } from '/scripts/comuni.js';
+import { cardFeed } from '/scripts/shared/componenti/card-feed.js';
+import { esc, testoPiano, dataIso, tipoDa, thumbCard, urlContenuto, localitaCard } from '/scripts/shared/comuni.js';
 (function () {
   var SB_BASE = 'https://qzmhvuctgjvvqtybxmzo.supabase.co/rest/v1/';
   var SB_KEY = 'sb_publishable_DDJ4rscV8KgwsdYVGFJ2RQ_z1Y_ta2Y';
