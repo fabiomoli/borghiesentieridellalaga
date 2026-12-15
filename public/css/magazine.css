@@ -575,3 +575,55 @@ body {
 
 /* La barra verde interna dell'osservatorio è sostituita dal menu dell'header */
 .mag-oss .oss-top-nav-wrapper { display: none !important; }
+<style>${raw(FIX_STILE)}
+/* ─── Hamburger mobile (fuori dall'header) ─── */
+.mag-mobile-hamburger {
+  display: none;
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  z-index: 2000;
+  background: #00838f;
+  border: none;
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+.mag-mobile-menu {
+  display: none;
+  position: fixed;
+  top: 60px;
+  right: 0;
+  left: 0;
+  background: #00838f;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 8px 0;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  z-index: 1999;
+}
+.mag-mobile-menu.open {
+  display: flex;
+}
+.mag-mobile-menu a {
+  padding: 14px 20px;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+.mag-mobile-menu a:last-child {
+  border-bottom: none;
+}
+@media (max-width: 768px) {
+  .mag-mobile-hamburger { display: block; }
+  .mag-header-nav { display: none; }
+}
+</style>

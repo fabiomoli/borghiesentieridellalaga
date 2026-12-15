@@ -1,5 +1,5 @@
-import { cardFeed } from '/scripts/componenti/card-feed.js';
-import { esc, testoPiano, dataIso, tipoDa, thumbCard, urlContenuto, localitaCard } from '/scripts/util/comuni.js';
+import { cardFeed } from '/scripts/shared/componenti/card-feed.js';
+import { esc, testoPiano, dataIso, tipoDa, thumbCard, urlContenuto, localitaCard } from '/scripts/shared/comuni.js';
 (function () {
   var SB_BASE = 'https://qzmhvuctgjvvqtybxmzo.supabase.co/rest/v1/';
   var SB_KEY = 'sb_publishable_DDJ4rscV8KgwsdYVGFJ2RQ_z1Y_ta2Y';
@@ -890,3 +890,21 @@ window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
     modal.innerHTML = `<div style="text-align:center;padding:40px;color:#c0392b;">Errore: ${err.message}</div>`;
   }
 };
+// ─── Toggle menu mobile ───
+window.toggleMobileMenu = function(btn) {
+  const menu = document.getElementById('mag-mobile-menu');
+  if (!menu) return;
+  const open = menu.classList.toggle('open');
+  btn.setAttribute('aria-expanded', String(open));
+};
+
+// Chiudi il menu quando si clicca fuori
+document.addEventListener('click', function(e) {
+  const menu = document.getElementById('mag-mobile-menu');
+  if (!menu || !menu.classList.contains('open')) return;
+  const hamburger = document.querySelector('.mag-header-hamburger');
+  if (hamburger && hamburger.contains(e.target)) return;
+  if (menu.contains(e.target)) return;
+  menu.classList.remove('open');
+  if (hamburger) hamburger.setAttribute('aria-expanded', 'false');
+});

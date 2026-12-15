@@ -890,21 +890,3 @@ window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
     modal.innerHTML = `<div style="text-align:center;padding:40px;color:#c0392b;">Errore: ${err.message}</div>`;
   }
 };
-// ─── Toggle menu mobile ───
-window.toggleMobileMenu = function(btn) {
-  const menu = document.getElementById('mag-mobile-menu');
-  if (!menu) return;
-  const open = menu.classList.toggle('open');
-  btn.setAttribute('aria-expanded', String(open));
-};
-
-// Chiudi il menu quando si clicca fuori
-document.addEventListener('click', function(e) {
-  const menu = document.getElementById('mag-mobile-menu');
-  if (!menu || !menu.classList.contains('open')) return;
-  const hamburger = document.querySelector('.mag-header-hamburger');
-  if (hamburger && hamburger.contains(e.target)) return;
-  if (menu.contains(e.target)) return;
-  menu.classList.remove('open');
-  if (hamburger) hamburger.setAttribute('aria-expanded', 'false');
-});
