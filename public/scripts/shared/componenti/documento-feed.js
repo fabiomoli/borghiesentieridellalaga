@@ -168,3 +168,65 @@ ${raw(o.corpo)}
 </body>
 </html>`.toString();
 }
+export function generaFooterHtml(link) {
+  // 1. Genera Pillole Località
+  let pillsHtml = html``;
+  const localita = [];
+  const arr = Array.isArray(link.links_localita) ? link.links_localita : [];
+  arr.sort((a, b) => (a.ordine || 0) - (b.ordine || 0)).forEach(ll => {
+    if (ll.frazioni) localita.push({ tipo: 'frazione', id: ll.frazioni.id, nome: ll.frazioni.nome, sigla: ll.frazioni.comuni?.province?.sigla || '', url: ll.frazioni.detail_url });
+    else if (ll.comuni) localita.push({ tipo: 'comune', id: ll.comuni.id, nome: ll.comuni.nome, sigla: ll.comuni.province?.sigla || '', url: ll.comuni.detail_url });
+    else if (ll.province) localita.push({ tipo: 'provincia', id: ll.province.id, nome: ll.province.nome, sigla: ll.province.sigla || '', url: ll.province.detail_url });
+  });
+  if (link.localita_manuale && link.localita_manuale.trim() !== '') {
+    localita.push({ tipo: 'manuale', id: 'manuale', nome: link.localita_manuale.trim(), sigla: '', url: null });
+  }
+
+  if (localita.length > 0) {
+    pillsHtml = html`<div class="bsl-loc-wrap">`;
+    localita.forEach(l => {
+      const iconSvg = ICONS[l.tipo] || ICONS.manuale;
+      const nomeCompleto = l.nome + (l.sigla ? ` (${l.sigla})` : '');
+      
+      // Se c'è un URL specifico (detail_url), usiamo quello come link.
+      // Altrimenti, apriamo la modale "snella" (solo testi) per il magazine.
+      if (l.url) {
+        pillsHtml = html`${pillsHtml}<a href="${l.url}" class="bsl-loc-pill tipo-${l.tipo}">${iconSvg} <span>${nomeCompleto}</span></a>`;
+      } else if (l.tipo !== 'manuale') {
+        pillsHtml = html`${pillsHtml}<a href="javascript:void(0)" class="bsl-loc-pill tipo-${l.tipo}" onclick="window.apriModaleLocalitaSoloTesti('${l.tipo}', '${l.id}')">${iconSvg} <span>${nomeCompleto}</span></a>`;
+      } else {
+        pillsHtml += html`${pillsHtml}<span class="bsl-loc-pill tipo-manuale">${iconSvg} <span>${nomeCompleto}</span></span>`;
+      }
+    });
+    pillsHtml = html`${pillsHtml}</div>`;
+  }
+
+  // 2. Genera Blocchi Footer e Barra di Navigazione
+  let blocksHtml = html``;
+  const blocchi = [
+    { id: 'approfondimento', html: link.generic_html, titolo: 'Approfondimento' },
+    { id: 'testimonianze', html: link.testimonianze_html, titolo: 'Testimonianze' },
+    { id: 'rassegna', html: link.rassegna_stampa_html, titolo: 'Rassegna stampa' },
+    { id: 'galleria', html: link.galleria_evento_html, titolo: "Com'è andata" }
+  ];
+
+  const presenti = blocchi.filter(b => b.html && b.html.trim() !== '');
+  
+  // Costruiamo i blocchi che andranno in fondo
+  presenti.forEach(b => {
+    blocksHtml = html`${blocksHtml}<div class="bsl-footer-section" id="bsl-sez-${b.id}"><h2>${b.titolo}</h2>${b.html}</div>`;
+  });
+
+  // Costruiamo la barra di navigazione
+  let navHtml = html``;
+  if (presenti.length >= 1) {
+    navHtml = html`<nav class="bsl-nav" aria-label="Sezioni della pagina">
+      						 <span class="bsl-nav-logo">In questa pagina</span>
+      						 <button type="button" class="bsl-nav-btn" aria-label="Apri il menu delle sezioni" aria-expanded="false">&#9776;</button>
+      						 <div class="bsl-nav-menu">
+      						 ${ presenti.map(b => html`<a href="#bsl-sez-${b.id}">${b.titolo}</a>`).join('')}
+      						 </div></nav>';
+  }
+
+  return { pillsHtml, navHtml, blocksHtml };
+}
