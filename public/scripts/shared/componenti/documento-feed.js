@@ -105,10 +105,23 @@ ${o.feedDiag ? html`<!-- ${o.feedDiag} -->` : html``}
       <span class="mag-header-magazine">${o.titoloHeader || 'Magazine'}</span>
     </div>
   </a>
-  <nav class="mag-header-nav">
+  <button type="button" class="mag-hamburger" id="mag-hamburger" aria-label="Apri il menu" aria-expanded="false" aria-controls="mag-header-nav"><span></span><span></span><span></span></button>
 ${raw(menuHeaderHtml)}
-  </nav>
 </header>
+<script>
+(function () {
+  var b = document.getElementById('mag-hamburger'), n = document.getElementById('mag-header-nav');
+  if (!b || !n) { return; }
+  function imposta(aperto) {
+    n.classList.toggle('open', aperto);
+    b.setAttribute('aria-expanded', String(aperto));
+    b.setAttribute('aria-label', aperto ? 'Chiudi il menu' : 'Apri il menu');
+  }
+  b.addEventListener('click', function () { imposta(!n.classList.contains('open')); });
+  n.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) { imposta(false); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { imposta(false); } });
+})();
+</script>
 <div class="mag-layout">
 ${haFeed
   ? html`  <aside class="mag-sidebar-left">

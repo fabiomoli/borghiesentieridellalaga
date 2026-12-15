@@ -575,3 +575,18 @@ body {
 
 /* La barra verde interna dell'osservatorio è sostituita dal menu dell'header */
 .mag-oss .oss-top-nav-wrapper { display: none !important; }
+/* =====================================================
+   HEADER: menu a tendina (hamburger) su mobile
+   ===================================================== */
+.mag-hamburger { display: none; }
+@media (max-width: 768px) {
+  .mag-header { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; text-align: left; gap: 0; padding: 10px 15px; }
+  .mag-hamburger { display: inline-flex; flex-direction: column; justify-content: center; gap: 5px; width: 44px; height: 44px; padding: 10px; background: transparent; border: 0; cursor: pointer; }
+  .mag-hamburger span { display: block; height: 2px; background: #fff; border-radius: 2px; transition: transform .2s, opacity .2s; }
+  .mag-hamburger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .mag-hamburger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  .mag-hamburger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .mag-header-nav { display: none; flex-basis: 100%; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 0; margin-top: 10px; border-top: 1px solid rgba(255,255,255,.25); }
+  .mag-header-nav.open { display: flex; }
+  .mag-header-nav a { padding: 12px 4px; border-bottom: 1px solid rgba(255,255,255,.15); text-align: left; }
+}
