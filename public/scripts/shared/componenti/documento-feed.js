@@ -195,7 +195,7 @@ export function generaFooterHtml(link) {
       } else if (l.tipo !== 'manuale') {
         pillsHtml = html`${pillsHtml}<a href="javascript:void(0)" class="bsl-loc-pill tipo-${l.tipo}" onclick="window.apriModaleLocalitaSoloTesti('${l.tipo}', '${l.id}')">${iconSvg} <span>${nomeCompleto}</span></a>`;
       } else {
-        pillsHtml += html`${pillsHtml}<span class="bsl-loc-pill tipo-manuale">${iconSvg} <span>${nomeCompleto}</span></span>`;
+        pillsHtml = html`${pillsHtml}<span class="bsl-loc-pill tipo-manuale">${iconSvg} <span>${nomeCompleto}</span></span>`;
       }
     });
     pillsHtml = html`${pillsHtml}</div>`;
