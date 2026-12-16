@@ -28,14 +28,17 @@ export async function onRequest(context) {
     }
 
     const template = await res.text();
-
     const engine = new Liquid();
+
+    console.log('METODO:', typeof engine.parseAndRender);
 
     const html = await engine.parseAndRender(template, {
       titolo: 'Il mio primo template',
       messaggio: 'HTML esterno elaborato da LiquidJS.',
       mostra: true
     });
+
+    console.log('HTML GENERATO:', html);
 
     return risposta(html, 200);
 
