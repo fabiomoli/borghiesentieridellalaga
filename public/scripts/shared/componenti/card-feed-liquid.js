@@ -22,7 +22,7 @@ function preparaDatiCard(articolo) {
   const correlati = Array.isArray(articolo.correlati)
     ? articolo.correlati.filter(Boolean)
     : [];
-
+    alert(correlati);
   // Immagine
   let classeImg = 'mag-card-img';
   let immagine = '';
