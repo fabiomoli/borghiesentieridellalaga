@@ -38,8 +38,16 @@ export function documento(o) {
   }
 
   const generatoreCard = creaCardFeedLiquid(o.templateCard);
-  console.log('GENERATOR CARD:', generatoreCard);
-  console.log('RISULTATO CARD:', generatoreCard(o.feedBlog?.[0]));
+
+  const provaCard = generatoreCard(o.feedBlog?.[0]);
+
+if (provaCard && typeof provaCard.then === 'function') {
+  throw new Error('DEBUG: generatoreCard restituisce una Promise!');
+}
+
+if (typeof provaCard !== 'string') {
+  throw new Error('DEBUG: generatoreCard restituisce ' + typeof provaCard);
+}
 
   // Card delle due colonne.
   const feedSinistra = (o.feedBlog || [])
