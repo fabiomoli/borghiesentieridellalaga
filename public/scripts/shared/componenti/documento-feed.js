@@ -1,4 +1,4 @@
-import { SITE, ICONS-LOCALITA } from '../config.js';
+import { SITE, ICONS_LOCALITA } from '../config.js';
 import { html, raw } from '../html.js';
 import { esc, testoPiano, dataIso, tipoDa, thumbCard, urlContenuto, localitaCard, faviconTag } from '../comuni.js';
 import { cardFeed } from './card-feed.js';
