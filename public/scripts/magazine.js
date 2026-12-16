@@ -1,4 +1,19 @@
 import { cardFeed } from '/scripts/shared/componenti/card-feed.js';
+import { creaCardFeedLiquid } from '/scripts/shared/componenti/card-feed-liquid.js';
+// Carica il template Liquid e prepara il generatore delle card.
+// Il template è un normale file statico pubblicato in public.
+var cardFeedLiquidPromise = fetch('/shared/templates/card-feed.html')
+  .then(function(r) {
+    if (!r.ok) throw new Error('Template card-feed: HTTP ' + r.status);
+    return r.text();
+  })
+  .then(function(template) {
+    return creaCardFeedLiquid(template);
+  })
+  .catch(function(e) {
+    console.error('[LiquidJS] Errore caricamento template:', e);
+    return null;
+  });
 (function () {
   var SB_BASE = 'https://qzmhvuctgjvvqtybxmzo.supabase.co/rest/v1/';
   var SB_KEY = 'sb_publishable_DDJ4rscV8KgwsdYVGFJ2RQ_z1Y_ta2Y';
@@ -271,70 +286,7 @@ document.addEventListener('click', function (ev) {
     node = node.parentNode;
   }
 });
-// =====================================================
-// PAGINAZIONE ASINCRONA DEI FEED LATERALI
-// =====================================================
 
-// Funzioni di supporto copiate da layout.js per ricreare le card lato client
-
-/*
-function htmlCardCompatta(articolo) {
-  if (!articolo) return '';
-  var d = dataIso(articolo.dataevento);
-  let data;
-  if (articolo.text_time)
-  	data = articolo.text_time;
-  else	
-  	data = d ? d.split('-').reverse().join('/') : '';
-  var titolo = esc(testoPiano(articolo.titolo || ''));
-  var eComunicato = /comunicato\s+stampa/i.test(testoPiano(articolo.titolo || '').replace(/\u00a0/g, ' ')) || tipoDa(articolo.blog) === 'pubblicazioni' && /comunicat/i.test(articolo.titolo || '');
-  var correlati = Array.isArray(articolo.correlati) ? articolo.correlati.filter(Boolean) : [];
-  var img = '', classeImg = 'mag-card-img';
-  if (articolo.image) {
-    img = '<img src="' + esc(thumbCard(articolo.image)) + '" alt="' + titolo + '" loading="lazy" decoding="async">';
-  } else if (correlati.length) {
-    classeImg += ' mag-corr n' + Math.min(correlati.length, 4);
-    img = correlati.slice(0, 4).map(function(u) { return '<img src="' + esc(thumbCard(u)) + '" alt="" loading="lazy" decoding="async">'; }).join('');
-  } else {
-    classeImg += ' mag-noimg';
-    img = '<span>\uD83C\uDFD4</span>';
-  }
-  if (eComunicato) img += '<div class="mag-watermark">COMUNICATO STAMPA</div>';
-  var url = urlContenuto(articolo);
-  // Genera le pillole degli extra (se presenti)
-  let extraPills = '';
-  const _extra = [];
-  if (articolo.testimonianze_html && articolo.testimonianze_html.trim() !== '') _extra.push({ id: 'test', label: 'Testimonianze' });
-  if (articolo.rassegna_stampa_html && articolo.rassegna_stampa_html.trim() !== '') _extra.push({ id: 'ras', label: 'Rassegna' });
-  if (articolo.galleria_evento_html && articolo.galleria_evento_html.trim() !== '') _extra.push({ id: 'gal', label: 'Galleria' });
-  if (articolo.generic_html && articolo.generic_html.trim() !== '') {
-    // Per il generico, potremmo estrarre la label da #nomeHtml
-    let label = 'Extra';
-    try {
-      const doc = new DOMParser().parseFromString(articolo.generic_html, 'text/html');
-      const el = doc.getElementById('nomeHtml');
-      if (el && el.textContent.trim()) label = el.textContent.trim();
-    } catch(e) {}
-    _extra.push({ id: 'gen', label: label });
-  }
-
-  if (_extra.length > 0) {
-    extraPills = '<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; justify-content:center;">';
-    _extra.forEach(p => {
-      extraPills += `<span style="font-size:9px; font-weight:700; text-transform:uppercase; padding:2px 6px; border-radius:10px; background:#e8f4f0; color:#2d6b54; letter-spacing:0.5px;">${p.label}</span>`;
-    });
-    extraPills += '</div>';
-  }  
- 
-  return '<div class="mag-card">'
-    + '<a href="' + esc(url) + '" class="mag-card-link" title="' + titolo + '">'
-    + '<div class="' + classeImg + '">' + img + '</div>'
-    + '<div class="mag-card-cap">' + (data ? '<b>' + data + '</b><br>' : '') + titolo + '</div>'
-    + '</a>' + localitaCard(articolo) 
-    + extraPills    
-    + '</div>';
-}
-*/
 // =====================================================
 // PAGINAZIONE ASINCRONA DEI FEED LATERALI (VERSIONE COMPLETA)
 // =====================================================
@@ -348,8 +300,10 @@ var feedState = {
 // 2. Funzioni di supporto per ricreare le card lato client
 
 
-function htmlCardCompatta(articolo) {
-	return cardFeed(articolo).toString();		
+function htmlCardCompatta(articolo, generatore) {
+  return generatore
+    ? generatore(articolo)
+    : cardFeed(articolo).toString();
 }
 
 // 3. Funzione per leggere da Supabase (autocontenuta)
@@ -390,50 +344,69 @@ async function fetchFeedPage(feed, newOffset) {
     return [];
   }
 }
+ 
 
 // 4. Gestione click sulle frecce
 document.addEventListener('click', async function(ev) {
   var btn = ev.target.closest('.mag-feed-arrow');
   if (!btn) return;
-  
+
   ev.preventDefault();
+
   var feed = btn.getAttribute('data-feed');
   var dir = btn.getAttribute('data-dir');
   var state = feedState[feed];
-  
+
   if (!state || state.loading) return;
-  
-  var newOffset = dir === 'down' ? state.offset + state.limit : Math.max(0, state.offset - state.limit);
+
+  var newOffset = dir === 'down'
+    ? state.offset + state.limit
+    : Math.max(0, state.offset - state.limit);
+
   if (dir === 'up' && state.offset === 0) return;
-  
+
   state.loading = true;
+
   var container = document.getElementById('feed-' + feed);
   var col = container.closest('.mag-feed-col');
+
   col.classList.add('loading');
-  
-  var items = await fetchFeedPage(feed, newOffset);
-  
-  state.loading = false;
-  col.classList.remove('loading');
-  
-  if (items.length > 0) {
-    state.offset = newOffset;
-    container.innerHTML = items.map(htmlCardCompatta).join('');
-    
-    var upArrow = col.querySelector('.mag-feed-arrow[data-dir="up"]');
-    var downArrow = col.querySelector('.mag-feed-arrow[data-dir="down"]');
-    
-    if (upArrow) upArrow.disabled = (state.offset === 0);
-    if (downArrow) downArrow.disabled = (items.length < state.limit);
-    
-    container.scrollTop = 0;
-  } else {
-    if (dir === 'down') {
+
+  try {
+    // Recupera gli articoli da Supabase
+    var items = await fetchFeedPage(feed, newOffset);
+
+    // Recupera il generatore Liquid già preparato
+    var generatoreCard = await cardFeedLiquidPromise;
+
+    if (items.length > 0) {
+      state.offset = newOffset;
+
+      container.innerHTML = items.map(function(articolo) {
+        return htmlCardCompatta(articolo, generatoreCard);
+      }).join('');
+
+      var upArrow = col.querySelector('.mag-feed-arrow[data-dir="up"]');
+      var downArrow = col.querySelector('.mag-feed-arrow[data-dir="down"]');
+
+      if (upArrow) upArrow.disabled = (state.offset === 0);
+      if (downArrow) downArrow.disabled = (items.length < state.limit);
+
+      container.scrollTop = 0;
+
+    } else if (dir === 'down') {
       var downArrow = col.querySelector('.mag-feed-arrow[data-dir="down"]');
       if (downArrow) downArrow.disabled = true;
     }
+
+  } catch(e) {
+    console.error('[Feed paginazione]', e);
+  } finally {
+    state.loading = false;
+    col.classList.remove('loading');
   }
 });
+
 // =====================================================
 // NAVIGAZIONE AJAX (PJAX) DALLE CARD DELLA SIDEBAR
 // =====================================================
