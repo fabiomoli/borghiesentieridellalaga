@@ -6,7 +6,7 @@
 
     <div class="{{ classeImg | escape }}">
 
-      {% if immagine %}
+      {% if immagine != blank %}
         <img src="{{ immagine | escape }}"
              alt="{{ titolo | escape }}"
              loading="lazy"
@@ -14,7 +14,7 @@
 
       {% elsif correlati.size > 0 %}
         {% for img in correlati %}
-          <img src="{{ img }}"
+          <img src="{{ img | escape }}"
                alt=""
                loading="lazy"
                decoding="async">
