@@ -1,5 +1,13 @@
-{
+{{
   "version": 1,
-  "include": ["/articoli/*", "/eventi/*", "/pubblicazioni/*", "/osservatorio/*", "/api/*", "/test-card"],
+  "include": [
+    "/articoli/*",
+    "/eventi/*",
+    "/pubblicazioni/*",
+    "/osservatorio/*",
+    "/api/*",
+    "/test-card",
+    "/test-liquid"
+  ],
   "exclude": []
 }
