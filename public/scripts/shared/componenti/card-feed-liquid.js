@@ -100,11 +100,11 @@ export function creaCardFeedLiquid(template) {
   const parsedTemplate = engine.parse(template);
 
   // La funzione restituita genera le singole card.
-  return async function cardFeedLiquid(articolo) {
+  return function cardFeedLiquid(articolo) {
     if (!articolo) return '';
 
     const dati = preparaDatiCard(articolo);
-    console.log('[CARD LIQUID]', typeof engine.renderSync, engine.renderSync.constructor.name);
-    return await engine.render(parsedTemplate, dati);
+
+    return engine.renderSync(parsedTemplate, dati);
   };
 }
