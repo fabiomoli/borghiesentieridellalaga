@@ -51,13 +51,13 @@ if (typeof provaCard !== 'string') {
 }
 
   // Card delle due colonne.
-  const feedSinistra = (o.feedBlog || [])
-    .map(articolo => generatoreCard(articolo))
-    .join('');
+const feedSinistra = (o.feedBlog || [])
+  .map(() => '<div class="mag-card">TEST SINISTRA</div>')
+  .join('');
 
-  const feedDestra = (o.feedFestival || [])
-    .map(articolo => generatoreCard(articolo))
-    .join('');
+const feedDestra = (o.feedFestival || [])
+  .map(() => '<div class="mag-card">TEST DESTRA</div>')
+  .join('');
 
   // Hero.
   let heroHtml = '';
