@@ -2,7 +2,6 @@ import { SITE, TIPI } from '../public/scripts/shared/config.js';
 import { trovaPagina, trovaPaginaPerLink, trovaLink, getFeeds, trovaLinkPerSlug, getLocalitaConPiuOpere, aggiungiFotoLocalita, getLocalitaDettaglio, getSegnalazioniPerLocalita } from '../lib/supabase.js';
 import { renderArticolo, render404, eDinamico, renderOsservatorio, renderGestione, renderModaleLocalita } from '../lib/layout.js';
 import { tipoDa } from '../public/scripts/shared/comuni.js';
-import { Liquid } from '../lib/vendor/liquid.browser.mjs';
 
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
 
@@ -129,10 +128,19 @@ export async function onRequest(context) {
         ['BLOG', 'CRONACHE DALLA LAGA'],
         ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
       ], 5);
+
       const feedBlog = feeds[0], feedFestival = feeds[1];
+
       const resTemplate = await context.env.ASSETS.fetch(
         new URL('/shared/templates/card-feed.html', url)
       );
+
+      if (!resTemplate.ok) {
+        throw new Error('Errore caricamento template card: HTTP ' + resTemplate.status);
+      }
+
+      const templateCard = await resTemplate.text();
+
       const resDocumento = await context.env.ASSETS.fetch(
         new URL('/shared/templates/documento-feed.html', url)
       );
@@ -142,10 +150,6 @@ export async function onRequest(context) {
       }
 
       const templateDocumento = await resDocumento.text();
-
-      const templateCard = resTemplate.ok
-        ? await resTemplate.text()
-        : null;
 
       esito = risposta(renderArticolo({ 
         tipo: tipo, 
@@ -161,7 +165,19 @@ export async function onRequest(context) {
       });
     }
   } catch (e) {
-    return risposta(render404(), 503, { 'Cache-Control': 'no-store', 'Retry-After': '120' });
+    console.error('[ERRORE MAGAZINE]', e);
+
+    return new Response(
+      'ERRORE MAGAZINE:\n\n' +
+      (e?.stack || e?.message || String(e)),
+      {
+        status: 500,
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'no-store'
+        }
+      }
+    );
   }
 
   if (usaCache && esito.status === 200) {

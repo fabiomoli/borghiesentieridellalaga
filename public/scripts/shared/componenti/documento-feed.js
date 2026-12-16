@@ -32,7 +32,11 @@ function compilaDocumento(sorgente) {
 // Genera il documento completo con LiquidJS.
 export function documento(o) {
 
-  // Generatore delle card.
+    // Generatore delle card.
+  if (!o.templateCard) {
+    throw new Error('documento-feed: templateCard non ricevuto');
+  }
+
   const generatoreCard = creaCardFeedLiquid(o.templateCard);
 
   // Card delle due colonne.
