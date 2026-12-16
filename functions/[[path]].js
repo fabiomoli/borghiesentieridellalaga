@@ -2,6 +2,7 @@ import { SITE, TIPI } from '../public/scripts/shared/config.js';
 import { trovaPagina, trovaPaginaPerLink, trovaLink, getFeeds, trovaLinkPerSlug, getLocalitaConPiuOpere, aggiungiFotoLocalita, getLocalitaDettaglio, getSegnalazioniPerLocalita } from '../lib/supabase.js';
 import { renderArticolo, render404, eDinamico, renderOsservatorio, renderGestione, renderModaleLocalita } from '../lib/layout.js';
 import { tipoDa } from '../public/scripts/shared/comuni.js';
+import { Liquid } from '../lib/vendor/liquid.browser.mjs';
 
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
 
@@ -16,6 +17,35 @@ export async function onRequest(context) {
   }
   const url = new URL(request.url);
   const segmenti = url.pathname.split('/').filter(Boolean);
+  if (url.pathname === '/test-liquid') {
+  try {
+    const res = await context.env.ASSETS.fetch(
+      new URL('/osservatorio/test-liquid.html', url)
+    );
+
+    if (!res.ok) {
+      return risposta('Template non trovato', 404);
+    }
+
+    const template = await res.text();
+
+    const engine = new Liquid();
+
+    const html = await engine.parseAndRender(template, {
+      titolo: 'Il mio primo template',
+      messaggio: 'HTML esterno elaborato da LiquidJS.',
+      mostra: true
+    });
+
+    return risposta(html, 200);
+
+  } catch (e) {
+    return risposta(
+      `<h1>Errore LiquidJS</h1><pre>${e.message}\n${e.stack || ''}</pre>`,
+      500
+    );
+  }
+}
   // ─── ROTTA DI TEST ETA (temporanea, da rimuovere) ───
   if (url.pathname === '/test-eta') {
     const { renderTemplate } = await import('../lib/renderer.js');
@@ -115,17 +145,7 @@ export async function onRequest(context) {
       'Cache-Control': 'no-store'
     });
   }
-if (url.pathname === '/test-liquid') {
-  const res = await context.env.ASSETS.fetch(
-    new URL('/osservatorio/test-liquid.html', url)
-  );
 
-  if (!res.ok) {
-    return risposta('Pagina di prova non trovata', 404);
-  }
-
-  return risposta(await res.text(), 200);
-}
   // ─── ROTTA MODALE LOCALITA ───
   if (url.pathname.startsWith('/osservatorio/localita/')) {
     const parti = url.pathname.split('/').filter(Boolean);
