@@ -132,7 +132,7 @@ export async function onRequest(context) {
       const feedBlog = feeds[0], feedFestival = feeds[1];
 
       const resTemplate = await context.env.ASSETS.fetch(
-        new URL('/shared/templates/card-feed.html', url)
+        new URL('/templates/card-feed.html', url)
       );
 
       if (!resTemplate.ok) {
@@ -142,7 +142,7 @@ export async function onRequest(context) {
       const templateCard = await resTemplate.text();
 
       const resDocumento = await context.env.ASSETS.fetch(
-        new URL('/shared/templates/documento-feed.html', url)
+        new URL('/templates/documento-feed.html', url)
       );
 
       if (!resDocumento.ok) {
