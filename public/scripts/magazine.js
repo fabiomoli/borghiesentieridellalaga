@@ -1,5 +1,4 @@
 import { cardFeed } from '/scripts/shared/componenti/card-feed.js';
-import { esc, testoPiano, dataIso, tipoDa, thumbCard, urlContenuto, localitaCard } from '/scripts/shared/comuni.js';
 (function () {
   var SB_BASE = 'https://qzmhvuctgjvvqtybxmzo.supabase.co/rest/v1/';
   var SB_KEY = 'sb_publishable_DDJ4rscV8KgwsdYVGFJ2RQ_z1Y_ta2Y';
@@ -351,59 +350,6 @@ var feedState = {
 
 function htmlCardCompatta(articolo) {
 	return cardFeed(articolo).toString();		
-/*  if (!articolo) return '';
-  const d = dataIso(articolo.dataevento);
-  let data;
-  if (articolo.text_time)
-  	data = articolo.text_time;
-  else	
-  	data = d ? d.split('-').reverse().join('/') : '';
-  const titolo = esc(testoPiano(articolo.titolo || ''));
-  const eComunicato = /comunicato\s+stampa/i.test(testoPiano(articolo.titolo || '').replace(/\u00a0/g, ' ')) || tipoDa(articolo.blog) === 'pubblicazioni' && /comunicat/i.test(articolo.titolo || '');
-  const correlati = Array.isArray(articolo.correlati) ? articolo.correlati.filter(Boolean) : [];
-  let img = '', classeImg = 'mag-card-img';
-  if (articolo.image) {
-    img = '<img src="' + esc(thumbCard(articolo.image)) + '" alt="' + titolo + '" loading="lazy" decoding="async">';
-  } else if (correlati.length) {
-    classeImg += ' mag-corr n' + Math.min(correlati.length, 4);
-    img = correlati.slice(0, 4).map(u => '<img src="' + esc(thumbCard(u)) + '" alt="" loading="lazy" decoding="async">').join('');
-  } else {
-    classeImg += ' mag-noimg';
-    img = '<span>\uD83C\uDFD4</span>';
-  }
-  if (eComunicato) img += '<div class="mag-watermark">COMUNICATO STAMPA</div>';
-  const url = urlContenuto(articolo);
-  // Genera le pillole degli extra (se presenti)
-  let extraPills = '';
-  const _extra = [];
-  if (articolo.testimonianze_html && articolo.testimonianze_html.trim() !== '') _extra.push({ id: 'test', label: 'Testimonianze' });
-  if (articolo.rassegna_stampa_html && articolo.rassegna_stampa_html.trim() !== '') _extra.push({ id: 'ras', label: 'Rassegna' });
-  if (articolo.galleria_evento_html && articolo.galleria_evento_html.trim() !== '') _extra.push({ id: 'gal', label: 'Galleria' });
-  if (articolo.generic_html && articolo.generic_html.trim() !== '') {
-    // Per il generico, potremmo estrarre la label da #nomeHtml
-    let label = 'Extra';
-    const mLabel = String(articolo.generic_html).match(/<div\b[^>]*\bid\s*=\s*["']nomeHtml["'][^>]*>([\s\S]*?)<\/div>/i);
-    if (mLabel && testoPiano(mLabel[1])) label = testoPiano(mLabel[1]);
-    _extra.push({ id: 'gen', label: label });
-  }
-
-  if (_extra.length > 0) {
-    extraPills = '<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; justify-content:center;">';
-    _extra.forEach(p => {
-      extraPills += `<a href="#" class="mag-extra-pill" data-id="${esc(articolo.id)}" data-titolo="${esc(articolo.titolo)}" data-tipo="${p.id}" style="font-size:9px; font-weight:700; text-transform:uppercase; padding:2px 6px; border-radius:10px; background:#e8f4f0; color:#2d6b54; letter-spacing:0.5px; cursor:pointer; text-decoration:none;">${esc(p.label)}</a>`;
-    });
-    extraPills += '</div>';
-  }  
-
-  return '<div class="mag-card">'
-    + '<a href="' + esc(url) + '" class="mag-card-link" title="' + titolo + '">'
-    + '<div class="' + classeImg + '">' + img + '</div>'
-    + '<div class="mag-card-cap">' + (data ? '<b>' + data + '</b>' + '<br>' : '') + titolo + '</div>'
-    + '</a>'
-    + localitaCard(articolo)
-    + extraPills
-    + '</div>';
-*/    
 }
 
 // 3. Funzione per leggere da Supabase (autocontenuta)

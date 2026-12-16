@@ -231,6 +231,13 @@ export async function onRequest(context) {
         ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
       ], 5);
       const feedBlog = feeds[0], feedFestival = feeds[1];
+      const resTemplate = await context.env.ASSETS.fetch(
+        new URL('/shared/templates/card-feed.html', url)
+      );
+
+      const templateCard = resTemplate.ok
+        ? await resTemplate.text()
+        : null;
 
       esito = risposta(renderArticolo({ 
         tipo: tipo, 
@@ -238,6 +245,7 @@ export async function onRequest(context) {
         link: link,
         feedBlog: feedBlog,
         feedFestival: feedFestival,
+        templateCard: templateCard,
         feedDiag: 'feed blog=' + feedBlog.length + ' festival=' + feedFestival.length + (feeds.errori.length ? ' ERR ' + feeds.errori.join(' | ') : '')
       }), 200, {
         'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
