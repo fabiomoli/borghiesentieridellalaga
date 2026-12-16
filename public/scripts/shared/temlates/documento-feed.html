@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>{{ title | escape }}</title>
+<meta name="description" content="{{ description | escape }}">
+
+{% if noindex %}
+<meta name="robots" content="noindex,nofollow">
+{% else %}
+<meta name="robots" content="index,follow,max-image-preview:large">
+{% endif %}
+
+{% if canonical %}
+<link rel="canonical" href="{{ canonical | escape }}">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="{{ nomeBreve | escape }}">
+<meta property="og:type" content="{{ ogType | escape }}">
+<meta property="og:title" content="{{ title | escape }}">
+<meta property="og:description" content="{{ description | escape }}">
+<meta property="og:url" content="{{ canonical | escape }}">
+<meta property="og:image" content="{{ image | escape }}">
+{% if published %}
+<meta property="article:published_time" content="{{ published | escape }}">
+{% endif %}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ title | escape }}">
+<meta name="twitter:description" content="{{ description | escape }}">
+<meta name="twitter:image" content="{{ image | escape }}">
+{% endif %}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600&family=Life+Savers:wght@400;700&family=Source+Sans+3:wght@300;400;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+{{ faviconHtml }}
+
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/generatoreBlog.css">
+<link rel="stylesheet" href="/css/magazine.css">
+
+<style>{{ fixStile }}</style>
+{{ stiliHtml }}
+{{ ldHtml }}
+
+</head>
+<body>
+
+{{ feedDiagHtml }}
+
+<header class="{{ panoClass | escape }}"{{ panoStyleAttr }}>
+  <a href="{{ homeUrl | escape }}" class="mag-header-logo" style="text-decoration:none;">
+    <img src="{{ logo | escape }}" alt="Logo">
+    <div class="mag-header-title">
+      <span class="mag-header-brand">Borghi e Sentieri della Laga</span>
+      <span class="mag-header-magazine">{{ titoloHeader | escape }}</span>
+    </div>
+  </a>
+
+  <button type="button" class="mag-hamburger" id="mag-hamburger" aria-label="Apri il menu" aria-expanded="false" aria-controls="mag-header-nav">
+    <span></span><span></span><span></span>
+  </button>
+
+  {{ menuHeaderHtml }}
+</header>
+
+<script>
+(function () {
+  var b = document.getElementById('mag-hamburger');
+  var n = document.getElementById('mag-header-nav');
+
+  if (!b || !n) return;
+
+  function imposta(aperto) {
+    n.classList.toggle('open', aperto);
+    b.setAttribute('aria-expanded', String(aperto));
+    b.setAttribute('aria-label', aperto ? 'Chiudi il menu' : 'Apri il menu');
+  }
+
+  b.addEventListener('click', function () {
+    imposta(!n.classList.contains('open'));
+  });
+
+  n.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) imposta(false);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') imposta(false);
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('#mag-header-nav') && !e.target.closest('#mag-hamburger')) {
+      imposta(false);
+    }
+  });
+})();
+</script>
+
+<div class="mag-layout">
+
+{% if haFeed %}
+<aside class="mag-sidebar-left">
+
+  <div class="mag-feed-col">
+    <div class="mag-feed-header">
+      <h3 class="mag-sidebar-title">Dal Blog</h3>
+      <div class="mag-feed-arrows">
+        <button type="button" class="mag-feed-arrow" data-feed="blog" data-dir="up" disabled>&#9650;</button>
+        <button type="button" class="mag-feed-arrow" data-feed="blog" data-dir="down">&#9660;</button>
+      </div>
+    </div>
+    <div class="mag-feed" id="feed-blog">{{ feedSinistra }}</div>
+  </div>
+
+  <div class="mag-feed-col">
+    <div class="mag-feed-header">
+      <h3 class="mag-sidebar-title">Dal Festival</h3>
+      <div class="mag-feed-arrows">
+        <button type="button" class="mag-feed-arrow" data-feed="festival" data-dir="up" disabled>&#9650;</button>
+        <button type="button" class="mag-feed-arrow" data-feed="festival" data-dir="down">&#9660;</button>
+      </div>
+    </div>
+    <div class="mag-feed" id="feed-festival">{{ feedDestra }}</div>
+  </div>
+
+</aside>
+{% else %}
+<aside class="mag-sidebar-left" style="display:none;"></aside>
+{% endif %}
+
+<main class="mag-main-content{{ classePagina }}">
+  <div class="mag-article-wrapper{{ classePagina }}">
+    {{ heroHtml }}
+    {{ corpo }}
+  </div>
+</main>
+
+</div>
+
+<div id="fb-share-bar" style="display:block;text-align:center;margin-top:40px;padding:20px;border-top:1px solid #eee;">
+  <a href="javascript:void(0)" onclick="window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.href), 'facebook-share-dialog', 'width=626,height=436'); return false;" style="display:inline-block;line-height:0;">
+    <img src="https://res.cloudinary.com/diqe1lbox/image/upload/v1782995860/rassegna-stampa/msafjdky2zfpdgldyxq7.jpg" alt="Condividi su Facebook" style="width:140px;height:auto;">
+  </a>
+</div>
+
+<footer class="site-footer" style="margin-top:40px;">
+  <p>
+    <strong>{{ nomeSito | escape }}</strong><br>
+    Organizzazione di volontariato per la rivalutazione sociale e culturale delle montagne della Laga<br>
+    <a href="{{ contattiUrl | escape }}">Contatti</a> &nbsp;&middot;&nbsp;
+    <a href="{{ homeUrl | escape }}">Sito principale</a>
+  </p>
+</footer>
+
+<script src="/scripts/magazine.js" type="module" defer></script>
+
+</body>
+</html>

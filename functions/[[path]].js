@@ -17,107 +17,6 @@ export async function onRequest(context) {
   }
   const url = new URL(request.url);
   const segmenti = url.pathname.split('/').filter(Boolean);
-  if (url.pathname === '/test-liquid') {
-  try {
-    const res = await context.env.ASSETS.fetch(
-      new URL('/osservatorio/test-liquid.html', url)
-    );
-
-    if (!res.ok) {
-      return risposta('Template non trovato', 404);
-    }
-
-    const template = await res.text();
-    const engine = new Liquid();
-
-    const html = await engine.parseAndRender(template, {
-      articoli: [
-        {
-          titolo: 'Primo articolo',
-          descrizione: 'Descrizione del primo articolo.'
-        },
-        {
-          titolo: 'Secondo articolo',
-          descrizione: 'Descrizione del secondo articolo.'
-        },
-        {
-          titolo: 'Terzo articolo',
-          descrizione: 'Descrizione del terzo articolo.'
-        }
-      ]
-    });
-
-    return risposta(html, 200);
-      } catch (e) {
-        return risposta(
-          `<h1>Errore LiquidJS</h1><pre>${e.message}\n${e.stack || ''}</pre>`,
-          500
-        );
-      }
-    }
-  // ─── ROTTA DI TEST ETA (temporanea, da rimuovere) ───
-  if (url.pathname === '/test-eta') {
-    const { renderTemplate } = await import('../lib/renderer.js');
-    const { cardFeedTemplate } = await import('../lib/templates/card-feed.js');
-    const { preparaDatiCard } = await import('../lib/card-logic.js');
-    const articoloTest = {
-      id: 'test-1',
-      titolo: 'Articolo di prova',
-      dataevento: '2026-12-25',
-      image: 'https://res.cloudinary.com/diqe1lbox/image/upload/v1782995860/rassegna-stampa/msafjdky2zfpdgldyxq7.jpg',
-      blog: 'BLOG',
-      url: 'https://www.borghiesentieridellalaga.it/test',
-      page_slug: 'test',
-      links_localita: []
-    };
-    const dati = preparaDatiCard(articoloTest);
-    const html = renderTemplate(cardFeedTemplate, dati);
-    return new Response(
-      '<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="/css/magazine.css"><link rel="stylesheet" href="/css/generatoreBlog.css"></head><body style="padding:40px;max-width:400px;margin:0 auto;">' + html + '</body></html>',
-      { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-    );
-  }
-  // ─── ROTTA DI TEST ETA MINIMAL (temporanea, da rimuovere) ───
-  if (url.pathname === '/test-eta-minimal') {
-    try {
-      const { Eta } = await import('../lib/vendor/eta.js');
-      const eta = new Eta();
-      const html = eta.renderString('<h1><%= it.messaggio %></h1>', { messaggio: 'Eta minimal funziona!' });
-      return new Response(html, { headers: { 'Content-Type': 'text/html' } });
-    } catch (e) {
-      return new Response('Errore: ' + e.message + '\n' + e.stack, {
-        status: 500,
-        headers: { 'Content-Type': 'text/plain' }
-      });
-    }
-  }  
-  // ─── ROTTA DI TEST CARD (temporanea, da rimuovere) ───
-  if (url.pathname === '/test-card') {
-    try {
-      const { cardFeed } = await import('../lib/componenti/card-feed.js');
-      const articoloTest = {
-        id: 'test-1',
-        titolo: 'Articolo di prova',
-        dataevento: '2026-12-25',
-        image: 'https://res.cloudinary.com/diqe1lbox/image/upload/v1782995860/rassegna-stampa/msafjdky2zfpdgldyxq7.jpg',
-        blog: 'BLOG',
-        url: 'https://www.borghiesentieridellalaga.it/test',
-        page_slug: 'test',
-        links_localita: [],
-        testimonianze_html: '<p>Testimonianza di prova</p>'
-      };
-      const htmlCard = cardFeed(articoloTest);
-      return new Response(
-        `<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/magazine.css"><link rel="stylesheet" href="/css/generatoreBlog.css"></head><body style="padding:40px;max-width:400px;margin:0 auto;">${htmlCard}</body></html>`,
-        { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-      );
-    } catch (e) {
-      return new Response('Errore: ' + e.message + '\n' + e.stack, {
-        status: 500,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-      });
-    }
-  }  
   // ─── ROTTA OSSERVATORIO (pagina principale) ───
   if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
     const htmlRes = await context.env.ASSETS.fetch(new URL('/osservatorio/index.html', url));
@@ -234,6 +133,15 @@ export async function onRequest(context) {
       const resTemplate = await context.env.ASSETS.fetch(
         new URL('/shared/templates/card-feed.html', url)
       );
+      const resDocumento = await context.env.ASSETS.fetch(
+        new URL('/shared/templates/documento-feed.html', url)
+      );
+
+      if (!resDocumento.ok) {
+        throw new Error('Errore caricamento template documento: HTTP ' + resDocumento.status);
+      }
+
+      const templateDocumento = await resDocumento.text();
 
       const templateCard = resTemplate.ok
         ? await resTemplate.text()
@@ -246,6 +154,7 @@ export async function onRequest(context) {
         feedBlog: feedBlog,
         feedFestival: feedFestival,
         templateCard: templateCard,
+        templateDocumento: templateDocumento,
         feedDiag: 'feed blog=' + feedBlog.length + ' festival=' + feedFestival.length + (feeds.errori.length ? ' ERR ' + feeds.errori.join(' | ') : '')
       }), 200, {
         'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
