@@ -93,7 +93,11 @@ function preparaDatiCard(articolo) {
 
 // Motore LiquidJS.
 const engine = new Liquid();
-
+console.log('[LiquidJS DEBUG]', {
+  renderSync: typeof engine.renderSync,
+  render: typeof engine.render,
+  parseAndRenderSync: typeof engine.parseAndRenderSync
+});
 // Crea il generatore delle card a partire dal template ricevuto.
 export function creaCardFeedLiquid(sorgenteTemplate) {
   const templateCompilato = engine.parse(sorgenteTemplate);
@@ -103,6 +107,13 @@ export function creaCardFeedLiquid(sorgenteTemplate) {
 
     const dati = preparaDatiCard(articolo);
 
-    return engine.renderSync(templateCompilato, dati);
-  };
+    const risultato = engine.renderSync(templateCompilato, dati);
+
+    console.log('[LiquidJS RISULTATO]', {
+    tipo: typeof risultato,
+    promise: !!risultato && typeof risultato.then === 'function'
+    });
+
+    return risultato;
+    };
 }
