@@ -39,25 +39,23 @@ export function documento(o) {
 
   const generatoreCard = creaCardFeedLiquid(o.templateCard);
 
-  const provaCard = 'TEST DIRETTO DOCUMENTO';
-//  const provaCard = generatoreCard(o.feedBlog?.[0]);
+const primaCard = generatoreCard(o.feedBlog?.[0]);
 
-if (provaCard && typeof provaCard.then === 'function') {
-  throw new Error('DEBUG: generatoreCard restituisce una Promise!');
+if (primaCard && typeof primaCard.then === 'function') {
+  throw new Error('La prima card restituisce una Promise');
 }
 
-if (typeof provaCard !== 'string') {
-  throw new Error('DEBUG: generatoreCard restituisce ' + typeof provaCard);
+if (typeof primaCard !== 'string') {
+  throw new Error('La prima card restituisce: ' + typeof primaCard);
 }
 
-  // Card delle due colonne.
 const feedSinistra = (o.feedBlog || [])
-  .map(() => '<div class="mag-card">TEST SINISTRA</div>')
+  .map(articolo => generatoreCard(articolo))
   .join('');
 
-const feedDestra = (o.feedFestival || [])
-  .map(() => '<div class="mag-card">TEST DESTRA</div>')
-  .join('');
+  const feedDestra = (o.feedFestival || [])
+    .map(articolo => generatoreCard(articolo))
+    .join('');
 
   // Hero.
   let heroHtml = '';
