@@ -1,6 +1,5 @@
 import { SITE } from '../config.js';
 import { html, raw } from '../html.js';
-import { esc, testoPiano, dataIso, tipoDa, thumbCard, urlContenuto, localitaCard } from '../comuni.js';
 export function modaleLocalitaFeed(p) {
   const loc = p.localita;
   const imgFallback = SITE.immagineDefault || 'https://res.cloudinary.com/diqe1lbox/image/upload/v1784743885/paese-montagna-placeholder_re7c5k.svg';

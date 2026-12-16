@@ -1,6 +1,6 @@
 import { SITE } from '../config.js';
 import { html, raw } from '../html.js';
-import { esc, testoPiano, dataIso, tipoDa, thumbCard, urlContenuto, localitaCard, faviconTag, ICONS_LOCALITA } from '../comuni.js';
+import { faviconTag, ICONS_LOCALITA } from '../comuni.js';
 import { cardFeed } from './card-feed.js';
 
 const FIX_STILE = '.navbar label.overlay{position:fixed;inset:0;display:none;z-index:998;background:rgba(0,0,0,0.3);}'

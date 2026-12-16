@@ -1,0 +1,26 @@
+<script src="https://cdn.jsdelivr.net/npm/liquidjs/dist/liquid.browser.min.js"></script>
+
+<div id="risultato"></div>
+
+<script>
+  const engine = new liquidjs.Liquid();
+
+  const template = `
+    <div style="padding:20px; border:1px solid #ccc">
+      <h2>{{ titolo }}</h2>
+      <p>{{ messaggio }}</p>
+
+      {% if mostra %}
+        <strong>LiquidJS funziona!</strong>
+      {% endif %}
+    </div>
+  `;
+
+  engine.parseAndRender(template, {
+    titolo: 'Il mio primo template',
+    messaggio: 'HTML separato dai dati JavaScript.',
+    mostra: true
+  }).then(html => {
+    document.getElementById('risultato').innerHTML = html;
+  });
+</script>

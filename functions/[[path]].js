@@ -115,7 +115,17 @@ export async function onRequest(context) {
       'Cache-Control': 'no-store'
     });
   }
+if (url.pathname === '/test-liquid') {
+  const res = await context.env.ASSETS.fetch(
+    new URL('/osservatorio/test-liquid.html', url)
+  );
 
+  if (!res.ok) {
+    return risposta('Pagina di prova non trovata', 404);
+  }
+
+  return risposta(await res.text(), 200);
+}
   // ─── ROTTA MODALE LOCALITA ───
   if (url.pathname.startsWith('/osservatorio/localita/')) {
     const parti = url.pathname.split('/').filter(Boolean);

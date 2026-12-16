@@ -1,9 +1,5 @@
-// lib/componenti/card-feed.js
 import { html, raw } from '../html.js';
-import { esc, testoPiano, dataIso, tipoDa, thumbCard, urlContenuto, localitaCard } from '../comuni.js';
-// NOTA: le funzioni helper (dataIso, thumbCard, ecc.) le spostiamo in lib/util/comuni.js
-// per non duplicarle. Se preferisci non toccare layout.js, possiamo importarle da lì.
-// Per ora, le teniamo qui come copia temporanea (le vedi al passo 3).
+import { testoPiano, dataIso, tipoDa, thumbCard, urlContenuto, localitaCard } from '../comuni.js';
 
 export function cardFeed(articolo) {
   if (!articolo) return html``;
