@@ -93,11 +93,13 @@ function preparaDatiCard(articolo) {
 
 // Motore LiquidJS.
 const engine = new Liquid();
-console.log('[LiquidJS DEBUG]', {
-  renderSync: typeof engine.renderSync,
-  render: typeof engine.render,
-  parseAndRenderSync: typeof engine.parseAndRenderSync
-});
+
+throw new Error(
+  'API LIQUID: ' +
+  'renderSync=' + typeof engine.renderSync +
+  ', render=' + typeof engine.render +
+  ', parseAndRenderSync=' + typeof engine.parseAndRenderSync
+);
 // Crea il generatore delle card a partire dal template ricevuto.
 export function creaCardFeedLiquid(sorgenteTemplate) {
   const templateCompilato = engine.parse(sorgenteTemplate);
