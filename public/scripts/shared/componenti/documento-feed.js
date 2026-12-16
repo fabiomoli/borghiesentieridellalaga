@@ -39,17 +39,7 @@ export function documento(o) {
 
   const generatoreCard = creaCardFeedLiquid(o.templateCard);
 
-const primaCard = generatoreCard(o.feedBlog?.[0]);
-
-if (primaCard && typeof primaCard.then === 'function') {
-  throw new Error('La prima card restituisce una Promise');
-}
-
-if (typeof primaCard !== 'string') {
-  throw new Error('La prima card restituisce: ' + typeof primaCard);
-}
-
-const feedSinistra = (o.feedBlog || [])
+  const feedSinistra = (o.feedBlog || [])
   .map(articolo => generatoreCard(articolo))
   .join('');
 
