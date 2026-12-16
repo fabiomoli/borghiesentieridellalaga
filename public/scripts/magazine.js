@@ -2,7 +2,7 @@ import { cardFeed } from '/scripts/shared/componenti/card-feed.js';
 import { creaCardFeedLiquid } from '/scripts/shared/componenti/card-feed-liquid.js';
 // Carica il template Liquid e prepara il generatore delle card.
 // Il template è un normale file statico pubblicato in public.
-var cardFeedLiquidPromise = fetch('/shared/templates/card-feed.html')
+var cardFeedLiquidPromise = fetch('/templates/card-feed.html')
   .then(function(r) {
     if (!r.ok) throw new Error('Template card-feed: HTTP ' + r.status);
     return r.text();

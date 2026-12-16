@@ -38,6 +38,8 @@ export function documento(o) {
   }
 
   const generatoreCard = creaCardFeedLiquid(o.templateCard);
+  console.log('GENERATOR CARD:', generatoreCard);
+  console.log('RISULTATO CARD:', generatoreCard(o.feedBlog?.[0]));
 
   // Card delle due colonne.
   const feedSinistra = (o.feedBlog || [])
