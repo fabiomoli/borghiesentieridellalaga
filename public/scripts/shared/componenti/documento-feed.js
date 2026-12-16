@@ -1,4 +1,4 @@
-import { SITE } from '../config.js';
+import { SITE, ICONS-LOCALITA } from '../config.js';
 import { html, raw } from '../html.js';
 import { esc, testoPiano, dataIso, tipoDa, thumbCard, urlContenuto, localitaCard, faviconTag } from '../comuni.js';
 import { cardFeed } from './card-feed.js';
@@ -168,10 +168,21 @@ ${raw(o.corpo)}
 </body>
 </html>`.toString();
 }
-/*
+// Una pillola di località = una piccola funzione che restituisce html``
+function pillola(l) {
+  const icona = raw(ICONS-LOCALITA[l.tipo] || ICONS-LOCALITA.manuale);           // l'SVG è HTML fidato: raw(), altrimenti viene mostrato come testo
+  const nome = l.nome + (l.sigla ? ` (${l.sigla})` : '');
+  if (l.url) {
+    return html`<a href="${l.url}" class="bsl-loc-pill tipo-${l.tipo}">${icona} <span>${nome}</span></a>`;
+  }
+  if (l.tipo !== 'manuale') {
+    return html`<a href="javascript:void(0)" class="bsl-loc-pill tipo-${l.tipo}" onclick="window.apriModaleLocalitaSoloTesti('${l.tipo}', '${l.id}')">${icona} <span>${nome}</span></a>`;
+  }
+  return html`<span class="bsl-loc-pill tipo-manuale">${icona} <span>${nome}</span></span>`;
+}
+
 export function generaFooterHtml(link) {
-  // 1. Genera Pillole Località
-  let pillsHtml = html``;
+  // 1. Località (stessa raccolta dati di prima)
   const localita = [];
   const arr = Array.isArray(link.links_localita) ? link.links_localita : [];
   arr.sort((a, b) => (a.ordine || 0) - (b.ordine || 0)).forEach(ll => {
@@ -183,52 +194,28 @@ export function generaFooterHtml(link) {
     localita.push({ tipo: 'manuale', id: 'manuale', nome: link.localita_manuale.trim(), sigla: '', url: null });
   }
 
-  if (localita.length > 0) {
-    pillsHtml = html`<div class="bsl-loc-wrap">`;
-    localita.forEach(l => {
-      const iconSvg = ICONS[l.tipo] || ICONS.manuale;
-      const nomeCompleto = l.nome + (l.sigla ? ` (${l.sigla})` : '');
-      
-      // Se c'è un URL specifico (detail_url), usiamo quello come link.
-      // Altrimenti, apriamo la modale "snella" (solo testi) per il magazine.
-      if (l.url) {
-        pillsHtml = html`${pillsHtml}<a href="${l.url}" class="bsl-loc-pill tipo-${l.tipo}">${iconSvg} <span>${nomeCompleto}</span></a>`;
-      } else if (l.tipo !== 'manuale') {
-        pillsHtml = html`${pillsHtml}<a href="javascript:void(0)" class="bsl-loc-pill tipo-${l.tipo}" onclick="window.apriModaleLocalitaSoloTesti('${l.tipo}', '${l.id}')">${iconSvg} <span>${nomeCompleto}</span></a>`;
-      } else {
-        pillsHtml = html`${pillsHtml}<span class="bsl-loc-pill tipo-manuale">${iconSvg} <span>${nomeCompleto}</span></span>`;
-      }
-    });
-    pillsHtml = html`${pillsHtml}</div>`;
-  }
+  // 2. Elenco con map(...).join('') racchiuso UNA volta. Si restituiscono STRINGHE (come prima):
+  //    così '' resta falso e "pillsHtml || navHtml" in renderArticolo continua a funzionare.
+  const pillsHtml = localita.length
+    ? html`<div class="bsl-loc-wrap">${raw(localita.map(pillola).join(''))}</div>`.toString()
+    : '';
 
-  // 2. Genera Blocchi Footer e Barra di Navigazione
-  let blocksHtml = html``;
+  // 3. Blocchi in fondo e barra "In questa pagina"
   const blocchi = [
     { id: 'approfondimento', html: link.generic_html, titolo: 'Approfondimento' },
     { id: 'testimonianze', html: link.testimonianze_html, titolo: 'Testimonianze' },
     { id: 'rassegna', html: link.rassegna_stampa_html, titolo: 'Rassegna stampa' },
     { id: 'galleria', html: link.galleria_evento_html, titolo: "Com'è andata" }
   ];
-
   const presenti = blocchi.filter(b => b.html && String(b.html).trim() !== '');
-  
-  // Costruiamo i blocchi che andranno in fondo
-  presenti.forEach(b => {
-    blocksHtml = html`${blocksHtml}<div class="bsl-footer-section" id="bsl-sez-${b.id}"><h2>${b.titolo}</h2>${raw(b.html)}</div>`;
-  });
 
-  // Costruiamo la barra di navigazione
-  let navHtml = html``;
-  if (presenti.length >= 1) {
-    navHtml = html`<nav class="bsl-nav" aria-label="Sezioni della pagina">
-      						 <span class="bsl-nav-logo">In questa pagina</span>
-      						 <button type="button" class="bsl-nav-btn" aria-label="Apri il menu delle sezioni" aria-expanded="false">&#9776;</button>
-      						 <div class="bsl-nav-menu">
-      						 ${ presenti.map(b => html`<a href="#bsl-sez-${b.id}">${b.titolo}</a>`) }
-      						 </div></nav>`;
-  }
+  const blocksHtml = presenti
+    .map(b => html`<div class="bsl-footer-section" id="bsl-sez-${b.id}"><h2>${b.titolo}</h2>${raw(b.html)}</div>`)
+    .join('');
+
+  const navHtml = presenti.length
+    ? html`<nav class="bsl-nav" aria-label="Sezioni della pagina"><span class="bsl-nav-logo">In questa pagina</span><button type="button" class="bsl-nav-btn" aria-label="Apri il menu delle sezioni" aria-expanded="false">&#9776;</button><div class="bsl-nav-menu">${raw(presenti.map(b => html`<a href="#bsl-sez-${b.id}">${b.titolo}</a>`).join(''))}</div></nav>`.toString()
+    : '';
 
   return { pillsHtml, navHtml, blocksHtml };
 }
-*/
