@@ -107,7 +107,7 @@ export function creaCardFeedLiquid(sorgenteTemplate) {
 
     const dati = preparaDatiCard(articolo);
 
-//    return engine.renderSync(templateCompilato, dati);
-    return 'TEST CARD LIQUID';
+    return engine.renderSync(templateCompilato, dati);
+    
   };
 }

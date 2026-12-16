@@ -39,7 +39,8 @@ export function documento(o) {
 
   const generatoreCard = creaCardFeedLiquid(o.templateCard);
 
-  const provaCard = generatoreCard(o.feedBlog?.[0]);
+  const provaCard = 'TEST DIRETTO DOCUMENTO';
+//  const provaCard = generatoreCard(o.feedBlog?.[0]);
 
 if (provaCard && typeof provaCard.then === 'function') {
   throw new Error('DEBUG: generatoreCard restituisce una Promise!');
