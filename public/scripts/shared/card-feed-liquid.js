@@ -107,13 +107,7 @@ export function creaCardFeedLiquid(sorgenteTemplate) {
 
     const dati = preparaDatiCard(articolo);
 
-    const risultato = engine.renderSync(templateCompilato, dati);
-
-    console.log('[LiquidJS RISULTATO]', {
-    tipo: typeof risultato,
-    promise: !!risultato && typeof risultato.then === 'function'
-    });
-
-    return risultato;
-    };
+//    return engine.renderSync(templateCompilato, dati);
+    return 'TEST CARD LIQUID';
+  };
 }
