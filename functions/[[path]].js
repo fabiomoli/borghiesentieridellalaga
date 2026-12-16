@@ -30,25 +30,31 @@ export async function onRequest(context) {
     const template = await res.text();
     const engine = new Liquid();
 
-    console.log('METODO:', typeof engine.parseAndRender);
-
     const html = await engine.parseAndRender(template, {
-      titolo: 'Il mio primo template',
-      messaggio: 'HTML esterno elaborato da LiquidJS.',
-      mostra: true
+      articoli: [
+        {
+          titolo: 'Primo articolo',
+          descrizione: 'Descrizione del primo articolo.'
+        },
+        {
+          titolo: 'Secondo articolo',
+          descrizione: 'Descrizione del secondo articolo.'
+        },
+        {
+          titolo: 'Terzo articolo',
+          descrizione: 'Descrizione del terzo articolo.'
+        }
+      ]
     });
 
-    console.log('HTML GENERATO:', html);
-
     return risposta(html, 200);
-
-  } catch (e) {
-    return risposta(
-      `<h1>Errore LiquidJS</h1><pre>${e.message}\n${e.stack || ''}</pre>`,
-      500
-    );
-  }
-}
+      } catch (e) {
+        return risposta(
+          `<h1>Errore LiquidJS</h1><pre>${e.message}\n${e.stack || ''}</pre>`,
+          500
+        );
+      }
+    }
   // ─── ROTTA DI TEST ETA (temporanea, da rimuovere) ───
   if (url.pathname === '/test-eta') {
     const { renderTemplate } = await import('../lib/renderer.js');

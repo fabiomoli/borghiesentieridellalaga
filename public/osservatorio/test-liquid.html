@@ -1,5 +1,6 @@
-<h2>{{ titolo }}</h2>
-<p>{{ messaggio }}</p>
-{% if mostra %}
-  <strong>LiquidJS funziona!</strong>
-{% endif %}
+{% for articolo in articoli %}
+  <article>
+    <h2>{{ articolo.titolo }}</h2>
+    <p>{{ articolo.descrizione }}</p>
+  </article>
+{% endfor %}
