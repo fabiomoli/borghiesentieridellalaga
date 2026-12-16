@@ -170,7 +170,7 @@ ${raw(o.corpo)}
 }
 // Una pillola di località = una piccola funzione che restituisce html``
 function pillola(l) {
-  const icona = raw(ICONS-LOCALITA[l.tipo] || ICONS-LOCALITA.manuale);           // l'SVG è HTML fidato: raw(), altrimenti viene mostrato come testo
+  const icona = raw(ICONS_LOCALITA[l.tipo] || ICONS_LOCALITA.manuale);           // l'SVG è HTML fidato: raw(), altrimenti viene mostrato come testo
   const nome = l.nome + (l.sigla ? ` (${l.sigla})` : '');
   if (l.url) {
     return html`<a href="${l.url}" class="bsl-loc-pill tipo-${l.tipo}">${icona} <span>${nome}</span></a>`;
