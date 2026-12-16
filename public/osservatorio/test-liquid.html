@@ -1,8 +1,5 @@
-<div style="padding:20px; border:1px solid #ccc">
-  <h2>{{ titolo }}</h2>
-  <p>{{ messaggio }}</p>
-
-  {% if mostra %}
-    <strong>LiquidJS funziona su Cloudflare!</strong>
-  {% endif %}
-</div>
+<h2>{{ titolo }}</h2>
+<p>{{ messaggio }}</p>
+{% if mostra %}
+  <strong>LiquidJS funziona!</strong>
+{% endif %}
