@@ -25,10 +25,6 @@ let inizializzazione = null;
 
 /**
  * Registra un componente nel sistema.
- *
- * Ogni componente dichiara:
- * - percorso del template;
- * - funzione di preparazione dati.
  */
 export function registraComponente(tipo, configurazione) {
   if (!tipo || !configurazione?.template) {
@@ -36,18 +32,26 @@ export function registraComponente(tipo, configurazione) {
   }
 
   componenti.set(tipo, configurazione);
+  templateCache.delete(tipo);
 }
 
 
 /**
  * Carica e compila tutti i template registrati.
- * Da chiamare una sola volta prima del rendering.
+ * Gestisce anche eventuali registrazioni successive.
  */
-export function inizializzaPopolaLiquid() {
-  if (inizializzazione) return inizializzazione;
+export async function inizializzaPopolaLiquid() {
+  if (inizializzazione) {
+    await inizializzazione;
+  }
+
+  const daCaricare = [...componenti.entries()]
+    .filter(([tipo]) => !templateCache.has(tipo));
+
+  if (!daCaricare.length) return;
 
   inizializzazione = (async () => {
-    for (const [tipo, configurazione] of componenti) {
+    for (const [tipo, configurazione] of daCaricare) {
       const risposta = await fetch(configurazione.template);
 
       if (!risposta.ok) {
@@ -58,20 +62,20 @@ export function inizializzaPopolaLiquid() {
 
       const sorgente = await risposta.text();
 
-      templateCache.set(
-        tipo,
-        engine.parse(sorgente)
-      );
+      templateCache.set(tipo, engine.parse(sorgente));
     }
   })();
 
-  return inizializzazione;
+  try {
+    await inizializzazione;
+  } finally {
+    inizializzazione = null;
+  }
 }
 
 
 /**
  * Prepara i dati della card-feed.
- * Logica recuperata da card-feed-liquid.js.
  */
 function preparaDatiCard(articolo) {
   const data = dataIso(articolo.dataevento);
@@ -154,28 +158,54 @@ function preparaDatiCard(articolo) {
 }
 
 
-// Registrazione iniziale della card.
+/**
+ * Prepara i dati della barra-feed.
+ */
+function preparaDatiBarra(dati) {
+  return {
+    titolo: dati.titolo || '',
+    feed: dati.feed || '',
+    id: dati.id || ''
+  };
+}
+
+
+// Registrazione della card.
 registraComponente('card-feed', {
   template: '/templates/card-feed.html',
   preparaDati: preparaDatiCard
 });
 
 
+// Registrazione della barra.
+registraComponente('barra-feed', {
+  template: '/test/public/templates/barra-feed.html',
+  preparaDati: preparaDatiBarra
+});
+
+
 /**
  * Renderizza un singolo componente.
  *
- * I figli sono gi‡ stati renderizzati dal compositore
+ * I figli sono gi√† stati renderizzati dal compositore
  * e vengono consegnati raggruppati per slot.
  */
 export function popolaComponente(componente, contenuti = {}) {
   const configurazione = componenti.get(componente.tipo);
 
+  // Contenitore semplice: restituisce l'HTML dei figli.
+  if (!configurazione && componente.tipo === 'sidebar-feed') {
+    return Object.values(contenuti).flat().join('');
+  }
+
+  // Verifica che il componente sia registrato.
   if (!configurazione) {
     throw new Error(
       `popola-liquid: componente "${componente.tipo}" non registrato`
     );
   }
 
+  // Recupera il template compilato.
   const template = templateCache.get(componente.tipo);
 
   if (!template) {
@@ -184,10 +214,12 @@ export function popolaComponente(componente, contenuti = {}) {
     );
   }
 
+  // Prepara i dati specifici del componente.
   const dati = configurazione.preparaDati
     ? configurazione.preparaDati(componente.dati || {})
     : (componente.dati || {});
 
+  // Renderizza il template Liquid.
   return engine.renderSync(template, {
     ...dati,
     contenuti

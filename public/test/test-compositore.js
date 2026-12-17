@@ -4,6 +4,7 @@ import {
   aggiungiComponente,
   renderComponente
 } from './public/scripts/shared/componenti/compositore.js';
+
 import {
   inizializzaPopolaLiquid,
   popolaComponente
@@ -55,20 +56,19 @@ aggiungiComponente(
   { slot: 'contenuto' }
 );
 
+// 7. Inizializzo i template Liquid
 await inizializzaPopolaLiquid();
 
-const html = renderComponente(documento, popolaComponente);
+// 8. Renderizzo la sidebar e tutti i suoi figli
+const html = renderComponente(sidebar, popolaComponente);
 
+// 9. Mostro il risultato
 document.getElementById('risultato').innerHTML = html;
 
-// 7. Genero HTML
-html = renderComponente(documento, renderDiProva);
-
-// 8. Mostro il risultato
-document.getElementById('risultato').innerHTML = html;
-
-// Mostro anche l'albero
+// 10. Mostro anche l'albero completo
 document.getElementById('struttura').textContent =
-  JSON.stringify(documento, (key, value) =>
-    key === 'genitore' ? undefined : value
-  , 2);
+  JSON.stringify(
+    documento,
+    (key, value) => key === 'genitore' ? undefined : value,
+    2
+  );
