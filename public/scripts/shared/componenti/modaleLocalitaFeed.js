@@ -5,9 +5,16 @@ export function modaleLocalitaFeed(p) {
   const imgFallback = SITE.immagineDefault || 'https://res.cloudinary.com/diqe1lbox/image/upload/v1784743885/paese-montagna-placeholder_re7c5k.svg';
   
   // Hero
-  const heroImg = loc.foto 
+  // Hero
+  const heroImg = loc.foto
+  ? loc.foto.replace(
+      '/image/upload/',
+      '/image/upload/f_auto,q_auto,w_1000,c_limit/'
+    )
+  : imgFallback;
+  /*const heroImg = loc.foto 
     ? `https://wsrv.nl/?url=${encodeURIComponent(loc.foto)}&w=800&output=webp&q=80&default=${encodeURIComponent(loc.foto)}` 
-    : imgFallback;
+    : imgFallback; */
 
   // Metadati
   let metaHtml = html``;
@@ -105,7 +112,7 @@ export function modaleLocalitaFeed(p) {
   return html`
     <div style="position: relative;">
       <div style="width: 100%; height: 260px; background: #f8f8fc; border-radius: 14px 14px 0 0; overflow: hidden; flex-shrink: 0; padding: 6px;">
-        <img src="${heroImg}" style="width:100%;height:100%;object-fit:cover;display:block;" loading="lazy" alt="${loc.nome}">
+        <img  src="${heroImg}"  style="width:100%;height:100%;object-fit:cover;display:block;"  loading="eager"  fetchpriority="high"  decoding="async"  alt="${loc.nome}">
       </div>
       <button onclick="document.getElementById('bslg-loc-bd').classList.remove('bslg-open')" style="position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.45);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;">&times;</button>
     </div>
