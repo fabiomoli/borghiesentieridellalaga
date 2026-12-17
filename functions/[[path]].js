@@ -10,6 +10,20 @@ function risposta(corpo, stato, extra) {
 }
 
 export async function onRequest(context) {
+  try {
+    return await gestisci(context);
+  } catch (e) {
+    console.error('[errore]', context.request.url, e && e.stack ? e.stack : e);
+    const debug = new URL(context.request.url).searchParams.has('debug');
+    return new Response(debug ? 'Errore: ' + ((e && e.stack) || e) : 'Errore temporaneo, riprova tra poco.', {
+      status: 500,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+    });
+  }
+}
+
+async function gestisci(context) {
+
   const request = context.request;
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response('Method Not Allowed', { status: 405 });
@@ -159,9 +173,11 @@ export async function onRequest(context) {
         feedFestival: feedFestival,
         templateCard: templateCard,
         templateDocumento: templateDocumento,
-        feedDiag: 'feed blog=' + feedBlog.length + ' festival=' + feedFestival.length + (feeds.errori.length ? ' ERR ' + feeds.errori.join(' | ') : '')
-      }), 200, {
-        'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
+og,
+        feedFestival: feedFestival,
+        templateCard: templateCard,
+        templateDocumento: templateDocumento,
+    'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
       });
     }
   } catch (e) {
