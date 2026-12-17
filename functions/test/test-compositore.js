@@ -62,7 +62,7 @@ const html = renderComponente(documento, popolaComponente);
 document.getElementById('risultato').innerHTML = html;
 
 // 7. Genero HTML
-const html = renderComponente(documento, renderDiProva);
+html = renderComponente(documento, renderDiProva);
 
 // 8. Mostro il risultato
 document.getElementById('risultato').innerHTML = html;
