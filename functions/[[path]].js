@@ -33,12 +33,15 @@ async function gestisci(context) {
   // ─── ROTTA OSSERVATORIO (pagina principale) ───
   if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
 
-    const [htmlRes, templateRes] = await Promise.all([
+    const [htmlRes, documentoRes, cardRes] = await Promise.all([
       context.env.ASSETS.fetch(
         new URL('/osservatorio/index.html', url)
       ),
       context.env.ASSETS.fetch(
         new URL('/templates/documento-osservatorio.html', url)
+      ),
+      context.env.ASSETS.fetch(
+        new URL('/templates/card-localita.html', url)
       )
     ]);
 
@@ -49,19 +52,23 @@ async function gestisci(context) {
       );
     }
 
-    if (!templateRes.ok) {
+    if (!documentoRes.ok || !cardRes.ok) {
       return risposta(
-        '<h1>Errore: template documento osservatorio non trovato</h1>',
+        '<h1>Errore: template Osservatorio non trovato</h1>',
         500,
         { 'Cache-Control': 'no-store' }
       );
     }
 
-    const [htmlOsservatorio, templateDocumentoOsservatorio] =
-      await Promise.all([
-        htmlRes.text(),
-        templateRes.text()
-      ]);
+    const [
+      htmlOsservatorio,
+      templateDocumentoOsservatorio,
+      templateCardLocalita
+    ] = await Promise.all([
+      htmlRes.text(),
+      documentoRes.text(),
+      cardRes.text()
+    ]);
 
     let localita = [];
 
@@ -76,11 +83,13 @@ async function gestisci(context) {
     return risposta(renderOsservatorio({
       htmlOsservatorio,
       localita: localita || [],
-      templateDocumentoOsservatorio
+      templateDocumentoOsservatorio,
+      templateCardLocalita
     }), 200, {
       'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
     });
   }
+
 
   // ─── ROTTA GESTIONE OSSERVATORIO ───
   if (url.pathname === '/osservatorio/gestione' ||

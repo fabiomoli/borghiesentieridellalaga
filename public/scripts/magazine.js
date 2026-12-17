@@ -1,5 +1,6 @@
 import { cardFeed } from '/scripts/shared/componenti/card-feed.js';
 import { creaCardFeedLiquid } from '/scripts/shared/componenti/card-feed-liquid.js';
+import { creaCardLocalitaLiquid} from '/scripts/shared/componenti/card-localita-liquid.js';
 // Carica il template Liquid e prepara il generatore delle card.
 // Il template è un normale file statico pubblicato in public.
 var cardFeedLiquidPromise = fetch('/templates/card-feed.html')
@@ -588,29 +589,23 @@ window.apriModaleLocalita = async function(tipo, id) {
   var SB_KEY = 'sb_publishable_DDJ4rscV8KgwsdYVGFJ2RQ_z1Y_ta2Y';
   var limit = 15;
   var offset = 0;
+  // Carica e compila una sola volta il template delle località.
+  var rendererCardLocalitaPromise = fetch('/templates/card-localita.html')
+  .then(function(r) {
+    if (!r.ok) {
+      throw new Error('Template card località HTTP ' + r.status);
+    }
+    return r.text();
+  })
+  .then(function(template) {
+    return creaCardLocalitaLiquid(template);
+  });
 
   function leggi(query) {
     return fetch(SB_BASE + 'v_segnalazioni_count?' + query, { headers: { apikey: SB_KEY } }).then(function(r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     });
-  }
-
-  function ottimizzaFoto(url) {
-    if (!url) return 'https://res.cloudinary.com/diqe1lbox/image/upload/v1784743885/paese-montagna-placeholder_re7c5k.svg';
-    return 'https://wsrv.nl/?url=' + encodeURIComponent(url) + '&w=400&output=webp&q=80&default=' + encodeURIComponent(url);
-  }
-
-  function renderCard(l) {
-    return `
-      <div class="oss-loc-card" onclick="window.apriModaleLocalita('${l.tipo}', '${l.id}')" style="cursor: pointer; border: 1px solid #e0e0e0; border-radius: 8px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.03); overflow: hidden; display: flex; flex-direction: column;">
-        <img src="${ottimizzaFoto(l.foto)}" loading="lazy" style="width: 100%; height: 90px; object-fit: cover;" alt="${l.nome}">
-        <div style="text-decoration: none; display: block; padding: 12px 15px;">
-          <div style="font-weight: 700; color: #00838f; font-size: 1.05rem;">${l.nome}</div>
-          <div style="font-size: 0.85rem; color: #666; margin-top: 4px;">${l.n} ${l.n === 1 ? 'opera' : 'opere'}</div>
-        </div>
-      </div>
-    `;
   }
 
   document.addEventListener('click', async function(ev) {
@@ -652,7 +647,13 @@ window.apriModaleLocalita = async function(tipo, id) {
           l.foto = img ? img.url : null;
         });
 
-        container.innerHTML = data.map(renderCard).join('');
+        var renderCard = await rendererCardLocalitaPromise;
+
+        container.innerHTML = data
+          .map(function(l) {
+            return renderCard(l);
+          })
+          .join('');
         
         // Aggiorna frecce
         var upArrow = document.querySelector('.oss-loc-arrow[data-dir="up"]');
