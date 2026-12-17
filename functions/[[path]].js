@@ -216,9 +216,9 @@ async function gestisci(context) {
       }), 200, {
         'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
       });
-    }
+     }
   } catch (e) {
-    return risposta(render404(), 503, { 'Cache-Control': 'no-store', 'Retry-After': '120' });
+    throw e;
   }
 
   if (usaCache && esito.status === 200) {
