@@ -10,19 +10,6 @@ function risposta(corpo, stato, extra) {
 }
 
 export async function onRequest(context) {
-  try {
-    return await gestisci(context);
-  } catch (e) {
-    console.error('[errore]', context.request.url, e && e.stack ? e.stack : e);
-    const debug = new URL(context.request.url).searchParams.has('debug');
-    return new Response(debug ? 'Errore: ' + ((e && e.stack) || e) : 'Errore temporaneo, riprova tra poco.', {
-      status: 500,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
-    });
-  }
-}
-
-async function gestisci(context) {
   const request = context.request;
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response('Method Not Allowed', { status: 405 });
