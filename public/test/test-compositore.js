@@ -3,11 +3,11 @@ import {
   creaComponente,
   aggiungiComponente,
   renderComponente
-} from './public/script/shared/componenti/compositore.js';
+} from './public/scripts/shared/componenti/compositore.js';
 import {
   inizializzaPopolaLiquid,
   popolaComponente
-} from './public/script/shared/componenti/popola-liquid.js';
+} from './public/scripts/shared/componenti/popola-liquid.js';
 
 // 1. Creo il documento
 const documento = creaComponente('documento-feed');
