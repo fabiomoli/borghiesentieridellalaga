@@ -204,14 +204,29 @@ async function gestisci(context) {
         ['BLOG', 'CRONACHE DALLA LAGA'],
         ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
       ], 5);
-      const feedBlog = feeds[0], feedFestival = feeds[1];
 
+      const feedBlog = feeds[0], feedFestival = feeds[1];
+      const [resCard, resDocumento] = await Promise.all([
+        context.env.ASSETS.fetch(new URL('/templates/card-feed.html', url)),
+        context.env.ASSETS.fetch(new URL('/templates/documento-feed.html', url))
+      ]);
+
+      if (!resCard.ok || !resDocumento.ok) {
+        throw new Error('Impossibile caricare i template del Magazine');
+      }
+
+      const [templateCard, templateDocumento] = await Promise.all([
+        resCard.text(),
+        resDocumento.text()
+      ]);
       esito = risposta(renderArticolo({ 
         tipo: tipo, 
         pagina: pagina, 
         link: link,
         feedBlog: feedBlog,
         feedFestival: feedFestival,
+        templateCard: templateCard,
+        templateDocumento: templateDocumento,
         feedDiag: 'feed blog=' + feedBlog.length + ' festival=' + feedFestival.length + (feeds.errori.length ? ' ERR ' + feeds.errori.join(' | ') : '')
       }), 200, {
         'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
