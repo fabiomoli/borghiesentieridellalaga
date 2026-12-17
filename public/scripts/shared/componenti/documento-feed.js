@@ -36,6 +36,11 @@ export function documento(o) {
     (o.feedBlog && o.feedBlog.length > 0) ||
     (o.feedFestival && o.feedFestival.length > 0)
   );
+  throw new Error(
+  'DIAGNOSI: feedBlog=' + JSON.stringify(o.feedBlog) +
+  ' | feedFestival=' + JSON.stringify(o.feedFestival) +
+  ' | haFeed=' + haFeed
+);
   // Generatore delle card, soltanto se ci sono feed.
   let feedSinistra = '';
   let feedDestra = '';
