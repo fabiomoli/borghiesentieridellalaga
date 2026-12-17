@@ -36,7 +36,7 @@ export function documento(o) {
     (o.feedBlog && o.feedBlog.length > 0) ||
     (o.feedFestival && o.feedFestival.length > 0)
   );
-
+alert(haFeed);
   // Generatore delle card, soltanto se ci sono feed.
   let feedSinistra = '';
   let feedDestra = '';
