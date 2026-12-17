@@ -29,102 +29,106 @@ async function gestisci(context) {
   }
   const url = new URL(request.url);
   const segmenti = url.pathname.split('/').filter(Boolean);
-  // ─── ROTTA DI TEST ETA (temporanea, da rimuovere) ───
-  if (url.pathname === '/test-eta') {
-    const { renderTemplate } = await import('../lib/renderer.js');
-    const { cardFeedTemplate } = await import('../lib/templates/card-feed.js');
-    const { preparaDatiCard } = await import('../lib/card-logic.js');
-    const articoloTest = {
-      id: 'test-1',
-      titolo: 'Articolo di prova',
-      dataevento: '2026-12-25',
-      image: 'https://res.cloudinary.com/diqe1lbox/image/upload/v1782995860/rassegna-stampa/msafjdky2zfpdgldyxq7.jpg',
-      blog: 'BLOG',
-      url: 'https://www.borghiesentieridellalaga.it/test',
-      page_slug: 'test',
-      links_localita: []
-    };
-    const dati = preparaDatiCard(articoloTest);
-    const html = renderTemplate(cardFeedTemplate, dati);
-    return new Response(
-      '<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="/css/magazine.css"><link rel="stylesheet" href="/css/generatoreBlog.css"></head><body style="padding:40px;max-width:400px;margin:0 auto;">' + html + '</body></html>',
-      { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-    );
-  }
-  // ─── ROTTA DI TEST ETA MINIMAL (temporanea, da rimuovere) ───
-  if (url.pathname === '/test-eta-minimal') {
-    try {
-      const { Eta } = await import('../lib/vendor/eta.js');
-      const eta = new Eta();
-      const html = eta.renderString('<h1><%= it.messaggio %></h1>', { messaggio: 'Eta minimal funziona!' });
-      return new Response(html, { headers: { 'Content-Type': 'text/html' } });
-    } catch (e) {
-      return new Response('Errore: ' + e.message + '\n' + e.stack, {
-        status: 500,
-        headers: { 'Content-Type': 'text/plain' }
-      });
-    }
-  }  
-  // ─── ROTTA DI TEST CARD (temporanea, da rimuovere) ───
-  if (url.pathname === '/test-card') {
-    try {
-      const { cardFeed } = await import('../lib/componenti/card-feed.js');
-      const articoloTest = {
-        id: 'test-1',
-        titolo: 'Articolo di prova',
-        dataevento: '2026-12-25',
-        image: 'https://res.cloudinary.com/diqe1lbox/image/upload/v1782995860/rassegna-stampa/msafjdky2zfpdgldyxq7.jpg',
-        blog: 'BLOG',
-        url: 'https://www.borghiesentieridellalaga.it/test',
-        page_slug: 'test',
-        links_localita: [],
-        testimonianze_html: '<p>Testimonianza di prova</p>'
-      };
-      const htmlCard = cardFeed(articoloTest);
-      return new Response(
-        `<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/magazine.css"><link rel="stylesheet" href="/css/generatoreBlog.css"></head><body style="padding:40px;max-width:400px;margin:0 auto;">${htmlCard}</body></html>`,
-        { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-      );
-    } catch (e) {
-      return new Response('Errore: ' + e.message + '\n' + e.stack, {
-        status: 500,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-      });
-    }
-  }  
+
   // ─── ROTTA OSSERVATORIO (pagina principale) ───
   if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
-    const htmlRes = await context.env.ASSETS.fetch(new URL('/osservatorio/index.html', url));
+
+    const [htmlRes, templateRes] = await Promise.all([
+      context.env.ASSETS.fetch(
+        new URL('/osservatorio/index.html', url)
+      ),
+      context.env.ASSETS.fetch(
+        new URL('/templates/documento-osservatorio.html', url)
+      )
+    ]);
+
     if (!htmlRes.ok) {
-      return risposta('<h1>Errore: file osservatorio non trovato</h1>', 404);
+      return risposta(
+        '<h1>Errore: file osservatorio non trovato</h1>',
+        404
+      );
     }
-    const htmlOsservatorio = await htmlRes.text();
+
+    if (!templateRes.ok) {
+      return risposta(
+        '<h1>Errore: template documento osservatorio non trovato</h1>',
+        500,
+        { 'Cache-Control': 'no-store' }
+      );
+    }
+
+    const [htmlOsservatorio, templateDocumentoOsservatorio] =
+      await Promise.all([
+        htmlRes.text(),
+        templateRes.text()
+      ]);
 
     let localita = [];
+
     try {
-      localita = await aggiungiFotoLocalita(await getLocalitaConPiuOpere(15));
+      localita = await aggiungiFotoLocalita(
+        await getLocalitaConPiuOpere(15)
+      );
     } catch (e) {
       console.error('Errore query località:', e);
     }
 
     return risposta(renderOsservatorio({
-      htmlOsservatorio: htmlOsservatorio,
-      localita: localita || []
+      htmlOsservatorio,
+      localita: localita || [],
+      templateDocumentoOsservatorio
     }), 200, {
       'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
     });
   }
 
   // ─── ROTTA GESTIONE OSSERVATORIO ───
-  if (url.pathname === '/osservatorio/gestione' || url.pathname === '/osservatorio/gestione/') {
-    let gRes = await context.env.ASSETS.fetch(new URL('/osservatorio/gestione.html', url));
-    if (gRes.status >= 300 && gRes.status < 400 && gRes.headers.get('Location')) {
-      gRes = await context.env.ASSETS.fetch(new URL(gRes.headers.get('Location'), url));
+  if (url.pathname === '/osservatorio/gestione' ||
+      url.pathname === '/osservatorio/gestione/') {
+
+    let gRes = await context.env.ASSETS.fetch(
+      new URL('/osservatorio/gestione.html', url)
+    );
+
+    if (
+      gRes.status >= 300 &&
+      gRes.status < 400 &&
+      gRes.headers.get('Location')
+    ) {
+      gRes = await context.env.ASSETS.fetch(
+        new URL(gRes.headers.get('Location'), url)
+      );
     }
+
     if (!gRes.ok) {
-      return risposta('<h1>Errore: file gestione non trovato</h1>', 404);
+      return risposta(
+        '<h1>Errore: file gestione non trovato</h1>',
+        404
+      );
     }
-    return risposta(renderGestione({ htmlGestione: await gRes.text() }), 200, {
+
+    const templateRes = await context.env.ASSETS.fetch(
+      new URL('/templates/documento-osservatorio.html', url)
+    );
+
+    if (!templateRes.ok) {
+      return risposta(
+        '<h1>Errore: template documento osservatorio non trovato</h1>',
+        500,
+        { 'Cache-Control': 'no-store' }
+      );
+    }
+
+    const [htmlGestione, templateDocumentoOsservatorio] =
+      await Promise.all([
+        gRes.text(),
+        templateRes.text()
+      ]);
+
+    return risposta(renderGestione({
+      htmlGestione,
+      templateDocumentoOsservatorio
+    }), 200, {
       'Cache-Control': 'no-store'
     });
   }
