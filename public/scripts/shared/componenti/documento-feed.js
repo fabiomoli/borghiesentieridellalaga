@@ -29,23 +29,33 @@ function compilaDocumento(sorgente) {
   return templateCompilato;
 }
 
-// Genera il documento completo con LiquidJS.
 export function documento(o) {
 
-    // Generatore delle card.
-  if (!o.templateCard) {
-    throw new Error('documento-feed: templateCard non ricevuto');
+  // Presenza dei feed.
+  const haFeed = Boolean(
+    (o.feedBlog && o.feedBlog.length > 0) ||
+    (o.feedFestival && o.feedFestival.length > 0)
+  );
+
+  // Generatore delle card, soltanto se ci sono feed.
+  let feedSinistra = '';
+  let feedDestra = '';
+
+  if (haFeed) {
+    if (!o.templateCard) {
+      throw new Error('documento-feed: templateCard non ricevuto');
+    }
+
+    const generatoreCard = creaCardFeedLiquid(o.templateCard);
+
+    feedSinistra = (o.feedBlog || [])
+      .map(articolo => generatoreCard(articolo))
+      .join('');
+
+    feedDestra = (o.feedFestival || [])
+      .map(articolo => generatoreCard(articolo))
+      .join('');
   }
-
-  const generatoreCard = creaCardFeedLiquid(o.templateCard);
-
-  const feedSinistra = (o.feedBlog || [])
-  .map(articolo => generatoreCard(articolo))
-  .join('');
-
-  const feedDestra = (o.feedFestival || [])
-    .map(articolo => generatoreCard(articolo))
-    .join('');
 
   // Hero.
   let heroHtml = '';
@@ -81,12 +91,6 @@ export function documento(o) {
 <a href="${escapeAttr(SITE.base + '/eventi-2026/')}">Festival</a>`;
 
   const menuHeaderHtml = `<nav class="mag-header-nav" id="mag-header-nav">${vociMenu}</nav>`;
-
-  // Presenza dei feed.
-  const haFeed = Boolean(
-    (o.feedBlog && o.feedBlog.length > 0) ||
-    (o.feedFestival && o.feedFestival.length > 0)
-  );
 
   // Dati per il template principale.
   const dati = {
