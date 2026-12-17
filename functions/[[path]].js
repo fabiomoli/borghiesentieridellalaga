@@ -1,7 +1,7 @@
-import { SITE, TIPI } from '../public/scripts/shared/config.js';
+import { SITE, TIPI } from '../lib/config.js';
 import { trovaPagina, trovaPaginaPerLink, trovaLink, getFeeds, trovaLinkPerSlug, getLocalitaConPiuOpere, aggiungiFotoLocalita, getLocalitaDettaglio, getSegnalazioniPerLocalita } from '../lib/supabase.js';
 import { renderArticolo, render404, eDinamico, renderOsservatorio, renderGestione, renderModaleLocalita } from '../lib/layout.js';
-import { tipoDa } from '../public/scripts/shared/comuni.js';
+import { tipoDa } from '../lib/util/comuni.js';
 
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
 
@@ -23,13 +23,75 @@ export async function onRequest(context) {
 }
 
 async function gestisci(context) {
-
   const request = context.request;
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response('Method Not Allowed', { status: 405 });
   }
   const url = new URL(request.url);
   const segmenti = url.pathname.split('/').filter(Boolean);
+  // ─── ROTTA DI TEST ETA (temporanea, da rimuovere) ───
+  if (url.pathname === '/test-eta') {
+    const { renderTemplate } = await import('../lib/renderer.js');
+    const { cardFeedTemplate } = await import('../lib/templates/card-feed.js');
+    const { preparaDatiCard } = await import('../lib/card-logic.js');
+    const articoloTest = {
+      id: 'test-1',
+      titolo: 'Articolo di prova',
+      dataevento: '2026-12-25',
+      image: 'https://res.cloudinary.com/diqe1lbox/image/upload/v1782995860/rassegna-stampa/msafjdky2zfpdgldyxq7.jpg',
+      blog: 'BLOG',
+      url: 'https://www.borghiesentieridellalaga.it/test',
+      page_slug: 'test',
+      links_localita: []
+    };
+    const dati = preparaDatiCard(articoloTest);
+    const html = renderTemplate(cardFeedTemplate, dati);
+    return new Response(
+      '<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="/css/magazine.css"><link rel="stylesheet" href="/css/generatoreBlog.css"></head><body style="padding:40px;max-width:400px;margin:0 auto;">' + html + '</body></html>',
+      { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+    );
+  }
+  // ─── ROTTA DI TEST ETA MINIMAL (temporanea, da rimuovere) ───
+  if (url.pathname === '/test-eta-minimal') {
+    try {
+      const { Eta } = await import('../lib/vendor/eta.js');
+      const eta = new Eta();
+      const html = eta.renderString('<h1><%= it.messaggio %></h1>', { messaggio: 'Eta minimal funziona!' });
+      return new Response(html, { headers: { 'Content-Type': 'text/html' } });
+    } catch (e) {
+      return new Response('Errore: ' + e.message + '\n' + e.stack, {
+        status: 500,
+        headers: { 'Content-Type': 'text/plain' }
+      });
+    }
+  }  
+  // ─── ROTTA DI TEST CARD (temporanea, da rimuovere) ───
+  if (url.pathname === '/test-card') {
+    try {
+      const { cardFeed } = await import('../lib/componenti/card-feed.js');
+      const articoloTest = {
+        id: 'test-1',
+        titolo: 'Articolo di prova',
+        dataevento: '2026-12-25',
+        image: 'https://res.cloudinary.com/diqe1lbox/image/upload/v1782995860/rassegna-stampa/msafjdky2zfpdgldyxq7.jpg',
+        blog: 'BLOG',
+        url: 'https://www.borghiesentieridellalaga.it/test',
+        page_slug: 'test',
+        links_localita: [],
+        testimonianze_html: '<p>Testimonianza di prova</p>'
+      };
+      const htmlCard = cardFeed(articoloTest);
+      return new Response(
+        `<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/magazine.css"><link rel="stylesheet" href="/css/generatoreBlog.css"></head><body style="padding:40px;max-width:400px;margin:0 auto;">${htmlCard}</body></html>`,
+        { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+      );
+    } catch (e) {
+      return new Response('Errore: ' + e.message + '\n' + e.stack, {
+        status: 500,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      });
+    }
+  }  
   // ─── ROTTA OSSERVATORIO (pagina principale) ───
   if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
     const htmlRes = await context.env.ASSETS.fetch(new URL('/osservatorio/index.html', url));
@@ -142,28 +204,7 @@ async function gestisci(context) {
         ['BLOG', 'CRONACHE DALLA LAGA'],
         ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
       ], 5);
-
       const feedBlog = feeds[0], feedFestival = feeds[1];
-
-      const resTemplate = await context.env.ASSETS.fetch(
-        new URL('/templates/card-feed.html', url)
-      );
-
-      if (!resTemplate.ok) {
-        throw new Error('Errore caricamento template card: HTTP ' + resTemplate.status);
-      }
-
-      const templateCard = await resTemplate.text();
-
-      const resDocumento = await context.env.ASSETS.fetch(
-        new URL('/templates/documento-feed.html', url)
-      );
-
-      if (!resDocumento.ok) {
-        throw new Error('Errore caricamento template documento: HTTP ' + resDocumento.status);
-      }
-
-      const templateDocumento = await resDocumento.text();
 
       esito = risposta(renderArticolo({ 
         tipo: tipo, 
@@ -171,29 +212,13 @@ async function gestisci(context) {
         link: link,
         feedBlog: feedBlog,
         feedFestival: feedFestival,
-        templateCard: templateCard,
-        templateDocumento: templateDocumento,
-og,
-        feedFestival: feedFestival,
-        templateCard: templateCard,
-        templateDocumento: templateDocumento,
-    'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
+        feedDiag: 'feed blog=' + feedBlog.length + ' festival=' + feedFestival.length + (feeds.errori.length ? ' ERR ' + feeds.errori.join(' | ') : '')
+      }), 200, {
+        'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
       });
     }
   } catch (e) {
-    console.error('[ERRORE MAGAZINE]', e);
-
-    return new Response(
-      'ERRORE MAGAZINE:\n\n' +
-      (e?.stack || e?.message || String(e)),
-      {
-        status: 500,
-        headers: {
-          'Content-Type': 'text/plain; charset=utf-8',
-          'Cache-Control': 'no-store'
-        }
-      }
-    );
+    return risposta(render404(), 503, { 'Cache-Control': 'no-store', 'Retry-After': '120' });
   }
 
   if (usaCache && esito.status === 200) {
