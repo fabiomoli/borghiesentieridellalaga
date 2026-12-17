@@ -28,6 +28,14 @@ export function testoPiano(html) {
     .replace(/\s+/g, ' ')
     .trim();
 }
+export const FIX_STILE = '.navbar label.overlay{position:fixed;inset:0;display:none;z-index:998;background:rgba(0,0,0,0.3);}'
+  + '#menu-toggle:checked + .menu + label.overlay{display:block;}'
+  + '#sidebar,.sidebar{z-index:10001 !important;}#overlay{z-index:90 !important;}'
+  + '.sidebar__nav a{text-decoration:none;}'
+  + '.sidebar__nav button a{flex:1;}'
+  + '.page [data-id] [style*="width:"]{max-width:100% !important;box-sizing:border-box !important;}'
+  + '.page [data-id] img{max-width:100%;height:auto;}'
+  + '.page [style*="Josefin Sans Flex"]{font-family:"Josefin Sans",sans-serif !important;}';
 
 export const ICONS_LOCALITA = {
   frazione: '<svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align: middle;"><polygon points="12,2 2,11 22,11" fill="#d32f2f"/><rect x="5" y="11" width="14" height="11" fill="#fbc02d"/><rect x="10" y="16" width="4" height="6" fill="#795548"/></svg>',
@@ -86,7 +94,7 @@ export function urlContenuto(a) {
   return 'https://www.borghiesentieridellalaga.it' + (u.charAt(0) === '/' ? u : '/' + u);
 }
 
-// 7. Genera le pillole delle località (HTML)
+// 7. Genera le pillole delle localitï¿½ (HTML)
 export function localitaCard(articolo) {
   const arr = Array.isArray(articolo.links_localita) ? articolo.links_localita.slice() : [];
   arr.sort((a, b) => (a.ordine || 0) - (b.ordine || 0));
