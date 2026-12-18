@@ -479,7 +479,7 @@ body {
 .mag-card-cap b {
   color: #00838f !important; /* La data torna ad essere verde */
 }
-.mag-card-cap span { color: black !important; font-weight: 500 !important; }
+.mag-card-cap span { color: black !important; font-weight: 600 !important; }
 /* 6. Località in fondo alla card */
 .mag-card-loc {
   border-top: 1px solid #eef2f2 !important;
