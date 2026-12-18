@@ -162,12 +162,6 @@ body {
   background: radial-gradient(ellipse 55% 65% at center, rgba(255,255,255,.55) 0%, rgba(255,255,255,.35) 45%, rgba(255,255,255,0) 85%);
 }
 
-.mag-card-cap {
-  margin-top: 8px; font-size: 12px; line-height: 1.35; text-align: center;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-}
-.mag-card-cap b { color: #00838f; }
-.mag-card-cap span { color: black; font-weight: 500; }
 .mag-card-loc { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 3px 8px; justify-content: center; font-size: 11px; line-height: 1.4; color: #2d6b54; font-weight: 500; }
 .mag-card-pin { display: inline-block; white-space: nowrap; color: #2d6b54; text-decoration: none; font-weight: 500; }
 a.mag-card-pin { cursor: pointer; }
@@ -481,7 +475,7 @@ body {
 .mag-card-cap b {
   color: #00838f !important; /* La data torna ad essere verde */
 }
-
+.mag-card-cap span { color: black !important; font-weight: 500 !important; }
 /* 6. Località in fondo alla card */
 .mag-card-loc {
   border-top: 1px solid #eef2f2 !important;
