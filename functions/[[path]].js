@@ -86,8 +86,7 @@ async function gestisci(context) {
     }
 
     const [
-      htmlOsservatorio,
-      templateDocumentoOsservatorio,
+      templateVisualizzazioneOsservatorio,
       templateCardLocalita,
       templateSidebarLocalita
     ] = await Promise.all([
@@ -108,9 +107,8 @@ async function gestisci(context) {
     }
 
     return risposta(renderOsservatorio({
-      htmlOsservatorio,
       localita: localita || [],
-      templateDocumentoOsservatorio,
+      templateDocumentoOsservatorio: templateVisualizzazioneOsservatorio,
       templateCardLocalita,
       templateSidebarLocalita
     }), 200, {
