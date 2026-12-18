@@ -41,7 +41,7 @@ async function gestisci(context) {
         new URL('/templates/documento-osservatorio.html', url)
       ),
       context.env.ASSETS.fetch(
-        new URL('/templates/-localita.html', url)
+        new URL('/templates/card-localita.html', url)
       ),
       context.env.ASSETS.fetch(
         new URL('/templates/sidebar-localita.html', url)
