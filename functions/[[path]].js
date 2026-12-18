@@ -36,12 +36,10 @@ if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
 
   const [resOsservatorio, resDocumento, resCard, resSidebar] =
     await Promise.all([
-      fetch(new URL('/osservatorio/index.html', request.url)),
-      fetch(new URL('/templates/documento-osservatorio.html', request.url)),
-      fetch(new URL('/templates/card-localita.html', request.url)),
-      fetch(new URL('/templates/sidebar-localita.html', request.url))
-    ]);
-
+      context.env.ASSETS.fetch(new URL('/osservatorio/index.html', url)),
+      context.env.ASSETS.fetch(new URL('/templates/documento-osservatorio.html', url)),
+      context.env.ASSETS.fetch(new URL('/templates/card-localita.html', url)),
+      context.env.ASSETS.fetch(new URL('/templates/sidebar-localita.html', url))    ]);
   if (!resOsservatorio.ok || !resDocumento.ok ||
       !resCard.ok || !resSidebar.ok) {
     return risposta('Errore caricamento template osservatorio', 500);
@@ -85,11 +83,10 @@ if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
       url.pathname === '/osservatorio/gestione/') {
   const [resGestione, resDocumento, resCard, resSidebar] =
     await Promise.all([
-      fetch(new URL('/osservatorio/gestione.html', request.url)),
-      fetch(new URL('/templates/documento-osservatorio.html', request.url)),
-      fetch(new URL('/templates/card-localita.html', request.url)),
-      fetch(new URL('/templates/sidebar-localita.html', request.url))
-    ]);
+      context.env.ASSETS.fetch(new URL('/osservatorio/index.html', url)),
+      context.env.ASSETS.fetch(new URL('/templates/documento-osservatorio.html', url)),
+      context.env.ASSETS.fetch(new URL('/templates/card-localita.html', url)),
+      context.env.ASSETS.fetch(new URL('/templates/sidebar-localita.html', url))    ]);
 
   if (!resGestione.ok || !resDocumento.ok ||
       !resCard.ok || !resSidebar.ok) {
