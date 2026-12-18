@@ -33,86 +33,85 @@ async function gestisci(context) {
   // ─── ROTTA OSSERVATORIO (pagina principale) ───
   if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
 
-    const [visualizzazioneRes, gestioneRes, cardRes, sidebarRes] = await Promise.all([
-      context.env.ASSETS.fetch(
-        new URL('/osservatorio/index.html', url)
-      ),
-      context.env.ASSETS.fetch(
-        new URL('/templates/documento-osservatorio.html', url)
-      ),
-      context.env.ASSETS.fetch(
-        new URL('/templates/card-localita.html', url)
-      ),
-      context.env.ASSETS.fetch(
-        new URL('/templates/sidebar-localita.html', url)
-      )
-    ]);
 
-    if (!visualizzazioneRes.ok) {
-      return risposta(
-        '<h1>Errore: file osservatorio non trovato</h1>',
-        404
-      );
-    }
-    if (!visualizzazioneRes.ok) {
-      return risposta(
-        '<h1>Errore: template visualizzazione Osservatorio non trovato</h1>',
-        500,
-        { 'Cache-Control': 'no-store' }
-      );
-    }
-    if (!gestioneRes.ok) {
-      return risposta(
-        '<h1>Errore: template gestione Osservatorio non trovato</h1>',
-        500,
-        { 'Cache-Control': 'no-store' }
-      );
-    }
+const [visualizzazioneRes, documentoRes, cardRes, sidebarRes] =
+  await Promise.all([
+    context.env.ASSETS.fetch(
+      new URL('/osservatorio/index.html', url)
+    ),
+    context.env.ASSETS.fetch(
+      new URL('/templates/documento-osservatorio.html', url)
+    ),
+    context.env.ASSETS.fetch(
+      new URL('/templates/card-localita.html', url)
+    ),
+    context.env.ASSETS.fetch(
+      new URL('/templates/sidebar-localita.html', url)
+    )
+  ]);
 
-    if (!cardRes.ok) {
-      return risposta(
-        '<h1>Errore: template card località non trovato</h1>',
-        500,
-        { 'Cache-Control': 'no-store' }
-      );
-    }
+if (!visualizzazioneRes.ok) {
+  return risposta(
+    '<h1>Errore: file osservatorio non trovato</h1>',
+    404
+  );
+}
 
-    if (!sidebarRes.ok) {
-      return risposta(
-        '<h1>Errore: template sidebar località non trovato</h1>',
-        500,
-        { 'Cache-Control': 'no-store' }
-      );
-    }
+if (!documentoRes.ok) {
+  return risposta(
+    '<h1>Errore: template documento osservatorio non trovato</h1>',
+    500,
+    { 'Cache-Control': 'no-store' }
+  );
+}
 
-    const [
-      templateVisualizzazioneOsservatorio,
-      templateCardLocalita,
-      templateSidebarLocalita
-    ] = await Promise.all([
-      visualizzazioneRes.text(),
-      cardRes.text(),
-      sidebarRes.text()
-    ]);
+if (!cardRes.ok) {
+  return risposta(
+    '<h1>Errore: template card località non trovato</h1>',
+    500,
+    { 'Cache-Control': 'no-store' }
+  );
+}
 
-    let localita = [];
+if (!sidebarRes.ok) {
+  return risposta(
+    '<h1>Errore: template sidebar località non trovato</h1>',
+    500,
+    { 'Cache-Control': 'no-store' }
+  );
+}
 
-    try {
-      localita = await aggiungiFotoLocalita(
-        await getLocalitaConPiuOpere(15)
-      );
-    } catch (e) {
-      console.error('Errore query località:', e);
-    }
+const [
+  htmlOsservatorio,
+  templateDocumentoOsservatorio,
+  templateCardLocalita,
+  templateSidebarLocalita
+] = await Promise.all([
+  visualizzazioneRes.text(),
+  documentoRes.text(),
+  cardRes.text(),
+  sidebarRes.text()
+]);
 
-    return risposta(renderOsservatorio({
-      localita: localita || [],
-      templateDocumentoOsservatorio: templateVisualizzazioneOsservatorio,
-      templateCardLocalita,
-      templateSidebarLocalita
-    }), 200, {
-      'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
-    });
+let localita = [];
+
+try {
+  localita = await aggiungiFotoLocalita(
+    await getLocalitaConPiuOpere(15)
+  );
+} catch (e) {
+  console.error('Errore query località:', e);
+}
+
+return risposta(renderOsservatorio({
+  htmlOsservatorio,
+  localita: localita || [],
+  templateDocumentoOsservatorio,
+  templateCardLocalita,
+  templateSidebarLocalita
+}), 200, {
+  'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
+});
   }
 
 
