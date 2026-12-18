@@ -91,7 +91,6 @@ async function gestisci(context) {
       templateSidebarLocalita
     ] = await Promise.all([
       visualizzazioneRes.text(),
-      gestioneRes.text(),
       cardRes.text(),
       sidebarRes.text()
     ]);
