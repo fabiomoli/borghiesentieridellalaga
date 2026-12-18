@@ -31,14 +31,18 @@ async function gestisci(context) {
   const segmenti = url.pathname.split('/').filter(Boolean);
 
   // ─── ROTTA OSSERVATORIO (pagina principale) ───
-  if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
+  if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/'
+  ||  url.pathname === '/osservatorio/gestione' ||
+      url.pathname === '/osservatorio/gestione/') {
 
+const isgestione = url.pathname === '/osservatorio/gestione' || url.pathname === '/osservatorio/gestione/';
 
-const [visualizzazioneRes, documentoRes, cardRes, sidebarRes] =
+const [visualizzazioneRes, gestioneRes, documentoRes, cardRes, sidebarRes] =
   await Promise.all([
-    context.env.ASSETS.fetch(
-      new URL('/osservatorio/index.html', url)
-    ),
+    !isgestione ?  context.env.ASSETS.fetch(
+      new URL('/osservatorio/index.html', url)) : Promise.resolve(null),
+    isgestione ? context.env.ASSETS.fetch(
+          new URL('/osservatorio/gestione.html', url))  : Promise.resolve(null),
     context.env.ASSETS.fetch(
       new URL('/templates/documento-osservatorio.html', url)
     ),
@@ -50,7 +54,7 @@ const [visualizzazioneRes, documentoRes, cardRes, sidebarRes] =
     )
   ]);
 
-if (!visualizzazioneRes.ok) {
+if (!visualizzazioneRes.ok && !gestioneRes.ok ) {
   return risposta(
     '<h1>Errore: file osservatorio non trovato</h1>',
     404
@@ -87,7 +91,7 @@ const [
   templateCardLocalita,
   templateSidebarLocalita
 ] = await Promise.all([
-  visualizzazioneRes.text(),
+  !isgestione ? visualizzazioneRes.text() : gestioneRes.text(),
   documentoRes.text(),
   cardRes.text(),
   sidebarRes.text()
