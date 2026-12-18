@@ -54,10 +54,32 @@ async function gestisci(context) {
         404
       );
     }
-
-    if (!gestioneRes.ok || !cardRes.ok || !sidebarRes.ok) {
+    if (!visualizzazioneRes.ok) {
       return risposta(
-        '<h1>Errore: template Osservatorio non trovato</h1>',
+        '<h1>Errore: template visualizzazione Osservatorio non trovato</h1>',
+        500,
+        { 'Cache-Control': 'no-store' }
+      );
+    }
+    if (!gestioneRes.ok) {
+      return risposta(
+        '<h1>Errore: template gestione Osservatorio non trovato</h1>',
+        500,
+        { 'Cache-Control': 'no-store' }
+      );
+    }
+
+    if (!cardRes.ok) {
+      return risposta(
+        '<h1>Errore: template card località non trovato</h1>',
+        500,
+        { 'Cache-Control': 'no-store' }
+      );
+    }
+
+    if (!sidebarRes.ok) {
+      return risposta(
+        '<h1>Errore: template sidebar località non trovato</h1>',
         500,
         { 'Cache-Control': 'no-store' }
       );
