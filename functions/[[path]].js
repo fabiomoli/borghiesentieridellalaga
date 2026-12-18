@@ -34,10 +34,10 @@ async function gestisci(context) {
   if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
   const [htmlOsservatorio, templateDocumentoOsservatorio,
          templateCardLocalita, templateSidebarLocalita] = await Promise.all([
-    fetch(`${SITE}/osservatorio/index.html`).then(r => r.text()),
-    fetch(`${SITE}/templates/documento-osservatorio.html`).then(r => r.text()),
-    fetch(`${SITE}/templates/card-localita.html`).then(r => r.text()),
-    fetch(`${SITE}/templates/sidebar-localita.html`).then(r => r.text())
+    fetch(new URL('/osservatorio/index.html', request.url)),
+    fetch(new URL('/templates/documento-osservatorio.html', request.url)),
+    fetch(new URL('/templates/card-localita.html', request.url)),
+    fetch(new URL('/templates/sidebar-localita.html', request.url))          
   ]);
 
   let localita = [];
