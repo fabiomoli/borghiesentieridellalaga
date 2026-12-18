@@ -40,9 +40,9 @@ const isgestione = url.pathname === '/osservatorio/gestione' || url.pathname ===
 const [visualizzazioneRes, gestioneRes, documentoRes, cardRes, sidebarRes] =
   await Promise.all([
     !isgestione ?  context.env.ASSETS.fetch(
-      new URL('/osservatorio/index.html', url)) : Promise.resolve(null),
+      new URL('/osservatorio/index.html', url)) : null,
     isgestione ? context.env.ASSETS.fetch(
-          new URL('/osservatorio/gestione.html', url))  : Promise.resolve(null),
+          new URL('/osservatorio/gestione.html', url))  : null,
     context.env.ASSETS.fetch(
       new URL('/templates/documento-osservatorio.html', url)
     ),
@@ -54,7 +54,7 @@ const [visualizzazioneRes, gestioneRes, documentoRes, cardRes, sidebarRes] =
     )
   ]);
 
-if (!visualizzazioneRes.ok && !gestioneRes.ok ) {
+if ((visualizzazioneRes == null || !visualizzazioneRes.ok) && (gestioneRes == null || !gestioneRes.ok)) {
   return risposta(
     '<h1>Errore: file osservatorio non trovato</h1>',
     404
