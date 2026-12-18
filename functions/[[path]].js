@@ -33,7 +33,7 @@ async function gestisci(context) {
   // ─── ROTTA OSSERVATORIO (pagina principale) ───
   if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
 
-    const [htmlRes, documentoRes, cardRes, sidebarRes] = await Promise.all([
+    const [visualizzazioneRes, gestioneRes, cardRes, sidebarRes] = await Promise.all([
       context.env.ASSETS.fetch(
         new URL('/osservatorio/index.html', url)
       ),
@@ -48,14 +48,14 @@ async function gestisci(context) {
       )
     ]);
 
-    if (!htmlRes.ok) {
+    if (!visualizzazioneRes.ok) {
       return risposta(
         '<h1>Errore: file osservatorio non trovato</h1>',
         404
       );
     }
 
-    if (!documentoRes.ok || !cardRes.ok) {
+    if (!gestioneRes.ok || !cardRes.ok || !sidebarRes.ok) {
       return risposta(
         '<h1>Errore: template Osservatorio non trovato</h1>',
         500,
@@ -69,8 +69,8 @@ async function gestisci(context) {
       templateCardLocalita,
       templateSidebarLocalita
     ] = await Promise.all([
-      htmlRes.text(),
-      documentoRes.text(),
+      visualizzazioneRes.text(),
+      gestioneRes.text(),
       cardRes.text(),
       sidebarRes.text()
     ]);
