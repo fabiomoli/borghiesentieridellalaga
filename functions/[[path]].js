@@ -33,7 +33,7 @@ async function gestisci(context) {
   // ─── ROTTA OSSERVATORIO (pagina principale) ───
   if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
 
-    const [htmlRes, documentoRes, cardRes] = await Promise.all([
+    const [htmlRes, documentoRes, cardRes, sidebarRes] = await Promise.all([
       context.env.ASSETS.fetch(
         new URL('/osservatorio/index.html', url)
       ),
@@ -41,7 +41,10 @@ async function gestisci(context) {
         new URL('/templates/documento-osservatorio.html', url)
       ),
       context.env.ASSETS.fetch(
-        new URL('/templates/card-localita.html', url)
+        new URL('/templates/-localita.html', url)
+      ),
+      context.env.ASSETS.fetch(
+        new URL('/templates/sidebar-localita.html', url)
       )
     ]);
 
@@ -67,7 +70,8 @@ async function gestisci(context) {
     ] = await Promise.all([
       htmlRes.text(),
       documentoRes.text(),
-      cardRes.text()
+      cardRes.text(),
+      sidebarRes.text()
     ]);
 
     let localita = [];
