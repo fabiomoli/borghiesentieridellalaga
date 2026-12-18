@@ -1,3 +1,5 @@
+import { Liquid } from '../../vendor/liquid.browser.mjs';
+
 // Crea un renderer a partire dal testo del template.
 function preparaDatiSidebar(cardsLocalita) {
     return {
