@@ -31,24 +31,46 @@ async function gestisci(context) {
   const segmenti = url.pathname.split('/').filter(Boolean);
 
   // ─── ROTTA OSSERVATORIO (pagina principale) ───
-  if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
-  const [htmlOsservatorio, templateDocumentoOsservatorio,
-         templateCardLocalita, templateSidebarLocalita] = await Promise.all([
-    fetch(new URL('/osservatorio/index.html', request.url)),
-    fetch(new URL('/templates/documento-osservatorio.html', request.url)),
-    fetch(new URL('/templates/card-localita.html', request.url)),
-    fetch(new URL('/templates/sidebar-localita.html', request.url))          
+// ─── ROTTA OSSERVATORIO (pagina principale) ───
+if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
+
+  const [resOsservatorio, resDocumento, resCard, resSidebar] =
+    await Promise.all([
+      fetch(new URL('/osservatorio/index.html', request.url)),
+      fetch(new URL('/templates/documento-osservatorio.html', request.url)),
+      fetch(new URL('/templates/card-localita.html', request.url)),
+      fetch(new URL('/templates/sidebar-localita.html', request.url))
+    ]);
+
+  if (!resOsservatorio.ok || !resDocumento.ok ||
+      !resCard.ok || !resSidebar.ok) {
+    return risposta('Errore caricamento template osservatorio', 500);
+  }
+
+  const [
+    htmlOsservatorio,
+    templateDocumentoOsservatorio,
+    templateCardLocalita,
+    templateSidebarLocalita
+  ] = await Promise.all([
+    resOsservatorio.text(),
+    resDocumento.text(),
+    resCard.text(),
+    resSidebar.text()
   ]);
 
   let localita = [];
+
   try {
-    localita = await aggiungiFotoLocalita(await getLocalitaConPiuOpere(15));
+    localita = await aggiungiFotoLocalita(
+      await getLocalitaConPiuOpere(15)
+    );
   } catch (e) {
     console.error('Errore query località:', e);
   }
 
   return risposta(renderOsservatorio({
-    html: htmlOsservatorio,
+    htmlOsservatorio,
     templateDocumentoOsservatorio,
     templateCardLocalita,
     templateSidebarLocalita,
