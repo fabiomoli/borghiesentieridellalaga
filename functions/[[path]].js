@@ -83,7 +83,7 @@ if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
       url.pathname === '/osservatorio/gestione/') {
   const [resGestione, resDocumento, resCard, resSidebar] =
     await Promise.all([
-      context.env.ASSETS.fetch(new URL('/osservatorio/index.html', url)),
+      context.env.ASSETS.fetch(new URL('/osservatorio/gestione.html', url)),
       context.env.ASSETS.fetch(new URL('/templates/documento-osservatorio.html', url)),
       context.env.ASSETS.fetch(new URL('/templates/card-localita.html', url)),
       context.env.ASSETS.fetch(new URL('/templates/sidebar-localita.html', url))    ]);
