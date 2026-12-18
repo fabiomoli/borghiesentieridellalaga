@@ -31,10 +31,15 @@
     </div>
 
     <div class="mag-card-cap">
-      {% if data %}
-        <b>{{ data | escape }}</b><br>
+      {% if text_time != blank %}
+        {{ titolo | escape }}<br>
+        <b>{{ text_time | escape }}</b>
+      {% else %}
+        {% if data %}
+          <b>{{ data | escape }}</b><br>
+        {% endif %}
+        {{ titolo | escape }}
       {% endif %}
-      {{ titolo | escape }}
     </div>
   </a>
 

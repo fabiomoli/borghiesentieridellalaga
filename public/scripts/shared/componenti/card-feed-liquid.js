@@ -12,9 +12,8 @@ import {
 function preparaDatiCard(articolo) {
   const data = dataIso(articolo.dataevento);
 
-  const dataFormattata = articolo.text_time
-    ? articolo.text_time
-    : data
+  const text_time = articolo.text_time;
+  const dataFormattata = data
       ? data.split('-').reverse().join('/')
       : '';
 
@@ -83,6 +82,7 @@ function preparaDatiCard(articolo) {
     titoloOriginale: articolo.titolo || '',
     url: urlContenuto(articolo),
     data: dataFormattata,
+    text_time: text_time,
     classeImg,
     immagine,
     correlati: correlati.slice(0, 4).map(thumbCard),
