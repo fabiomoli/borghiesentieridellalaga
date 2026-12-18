@@ -5,12 +5,13 @@ export function cardFeed(articolo) {
   if (!articolo) return html``;
 
   const data = dataIso(articolo.dataevento);
-  let dataFormattata;
-  if (articolo.text_time)  
-    dataFormattata = articolo.text_time;
-  else 
-    dataFormattata = data ? data.split('-').reverse().join('/') : '';
+  const textTime = String(articolo.text_time || '').trim();
+  const dataFormattata = data ? data.split('-').reverse().join('/') : '';
   const titolo = testoPiano(articolo.titolo || '');
+
+  const didascalia = textTime
+    ? html`${titolo}<br><b>${textTime}</b>`
+    : html`${dataFormattata ? html`<b>${dataFormattata}</b><br>` : html``}${titolo}`;
   const correlati = Array.isArray(articolo.correlati) ? articolo.correlati.filter(Boolean) : [];
 
   // Immagine
@@ -53,7 +54,7 @@ export function cardFeed(articolo) {
     <div class="mag-card">
       <a href="${urlContenuto(articolo)}" class="mag-card-link" title="${titolo}">
         <div class="${classeImg}">${imgHtml}</div>
-        <div class="mag-card-cap">${dataFormattata ? html`<b>${dataFormattata}</b><br>` : html``}${titolo}</div>
+        <div class="mag-card-cap">${didascalia}</div>
       </a>
       ${localitaHtml}
       ${extraPills}
