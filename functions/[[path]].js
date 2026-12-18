@@ -66,7 +66,8 @@ async function gestisci(context) {
     const [
       htmlOsservatorio,
       templateDocumentoOsservatorio,
-      templateCardLocalita
+      templateCardLocalita,
+      templateSidebarLocalita
     ] = await Promise.all([
       htmlRes.text(),
       documentoRes.text(),
@@ -88,7 +89,8 @@ async function gestisci(context) {
       htmlOsservatorio,
       localita: localita || [],
       templateDocumentoOsservatorio,
-      templateCardLocalita
+      templateCardLocalita,
+      templateSidebarLocalita
     }), 200, {
       'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
     });

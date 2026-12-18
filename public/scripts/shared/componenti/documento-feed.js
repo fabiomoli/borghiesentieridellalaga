@@ -46,15 +46,15 @@ export function documento(o) {
       throw new Error('documento-feed: templateCard non ricevuto');
     }
 
-  const generatoreCard = creaCardFeedLiquid(o.templateCard);
+    const generatoreCard = creaCardFeedLiquid(o.templateCard);
 
-   feedSinistra = (o.feedBlog || [])
-  .map(articolo => generatoreCard(articolo))
-  .join('');
-
-   feedDestra = (o.feedFestival || [])
+    feedSinistra = (o.feedBlog || [])
     .map(articolo => generatoreCard(articolo))
     .join('');
+
+    feedDestra = (o.feedFestival || [])
+      .map(articolo => generatoreCard(articolo))
+      .join('');
   }
   // Hero.
   let heroHtml = '';
@@ -85,9 +85,9 @@ export function documento(o) {
         return `<a href="${href}"${target}${onclick}>${escapeHtml(v.label || '')}</a>`;
       }).join('\n')
     : `<a href="${escapeAttr(SITE.base + '/')}">Home page</a>
-<a href="${escapeAttr(SITE.base + '/blog/')}">Blog</a>
-<a href="${escapeAttr(SITE.base + '/ufficio-stampa/')}">Ufficio Stampa</a>
-<a href="${escapeAttr(SITE.base + '/eventi-2026/')}">Festival</a>`;
+  <a href="${escapeAttr(SITE.base + '/blog/')}">Blog</a>
+  <a href="${escapeAttr(SITE.base + '/ufficio-stampa/')}">Ufficio Stampa</a>
+  <a href="${escapeAttr(SITE.base + '/eventi-2026/')}">Festival</a>`;
 
   const menuHeaderHtml = `<nav class="mag-header-nav" id="mag-header-nav">${vociMenu}</nav>`;
 
