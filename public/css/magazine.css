@@ -591,3 +591,48 @@ body {
   .mag-header .mag-header-nav a { padding: 12px 4px; border-bottom: 1px solid rgba(255,255,255,.15); text-align: left; }
   .mag-header .mag-header-nav a:last-child { border-bottom: 0; }
 }
+/* =====================================================
+   PAGINA LOCALITÀ (bsl-loc-detail)
+   ===================================================== */
+.bsl-loc-detail{font-family:system-ui,sans-serif;text-align:left!important;background:#fff;width:100%;max-width:1220px;margin:0 auto;padding:0 0 24px;overflow:hidden;box-sizing:border-box;}
+.bsl-loc-detail *{box-sizing:border-box;text-align:left!important;}
+.bsl-loc-detail .meta{display:flex;flex-wrap:wrap;gap:8px 16px;padding:12px;background:#F0FFED;border-radius:10px;margin:12px;}
+.bsl-loc-detail .meta-item{min-width:0;flex:1 1 140px;}
+.bsl-loc-detail .meta-item .lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#aaa;margin-bottom:2px;}
+.bsl-loc-detail .meta-item .val{font-size:13px;color:#333;word-break:break-word;}
+.bsl-loc-detail .ev-sec{padding:0 12px 24px;}
+.bsl-loc-detail .ev-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#aaa;margin-bottom:10px;}
+.bsl-loc-detail .ev-card{border-radius:8px;padding:10px 14px;margin-bottom:8px;display:flex;gap:12px;align-items:flex-start;}
+.bsl-loc-detail .ev-thumb{width:76px;height:76px;object-fit:cover;border-radius:6px;flex-shrink:0;}
+.bsl-loc-detail .ev-body{flex:1;min-width:0;}
+.bsl-loc-detail .ev-card.futuro{border:1px solid #a8d5a2;background:#f0faf0;}
+.bsl-loc-detail .ev-card.passato{border:1px solid #ddd;background:#fafafa;}
+.bsl-loc-detail .ev-date{font-size:13px;font-weight:700;padding:3px 8px;border-radius:4px;display:inline-block;margin-bottom:6px;}
+.bsl-loc-detail .ev-card.futuro .ev-date{color:#2e7d32;background:#c8e6c9;}
+.bsl-loc-detail .ev-card.passato .ev-date{color:#aaa;background:#eee;}
+.bsl-loc-detail .ev-titolo{font-size:14px;font-weight:600;margin-bottom:4px;}
+.bsl-loc-detail .ev-card.futuro .ev-titolo{color:#1b5e20;}
+.bsl-loc-detail .ev-card.passato .ev-titolo{color:#888;}
+.bsl-loc-detail .ev-content{font-size:13px;line-height:1.5;}
+.bsl-loc-detail .ev-card.futuro .ev-content{color:#555;}
+.bsl-loc-detail .ev-card.passato .ev-content{color:#aaa;}
+.bsl-loc-detail .ev-link{font-size:11px;margin-top:6px;cursor:pointer;}
+.bsl-loc-detail .badge-svolto{font-size:10px;font-weight:700;color:#fff;background:#bbb;border-radius:3px;padding:1px 6px;margin-left:6px;}
+.bsl-loc-detail .festival-badge{font-size:13px;font-weight:700;margin-left:8px;font-style:oblique;}
+.bsl-loc-detail .loc-testo{padding:0 12px 12px;font-size:14px;line-height:1.7;color:#222;}
+.bsl-loc-detail .loc-testo p{display:block;margin:0 0 14px;}
+.bsl-loc-detail .loc-testo p:last-child{margin-bottom:0;}
+.bsl-loc-detail #heroLocation{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:24px 12px 0;}
+.bsl-loc-detail #fl-static-lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:99999;align-items:center;justify-content:center;cursor:zoom-out;}
+.bsl-loc-detail #fl-static-lightbox.open{display:flex;}
+.bsl-loc-detail #fl-static-lightbox img{max-width:92vw;max-height:92vh;object-fit:contain;border-radius:8px;box-shadow:0 8px 48px rgba(0,0,0,.6);}
+.bsl-loc-detail #fl-static-lightbox button{position:absolute;top:16px;right:20px;background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+@media (max-width: 768px) {
+  .bsl-loc-detail .meta{margin:8px 6px;padding:10px;gap:6px 12px;}
+  .bsl-loc-detail .meta-item{flex:1 1 100px;}
+  .bsl-loc-detail .ev-sec{padding:0 6px 16px;}
+  .bsl-loc-detail .ev-card{padding:8px 10px;}
+  .bsl-loc-detail #heroLocation{flex-direction:column!important;padding:12px 6px!important;}
+  .bsl-loc-detail #heroLocation img{flex:none!important;width:100%!important;height:auto!important;max-height:260px!important;object-fit:contain!important;}
+}
