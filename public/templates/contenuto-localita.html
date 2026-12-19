@@ -66,37 +66,52 @@
   <div class="ev-sec">
     <div class="ev-title">📅 Eventi, notizie e blog</div>
 
-    {% if eventi.size > 0 %}
-      {% for e in eventi %}
-        {% assign passato = false %}
-        {% if e.dataevento and e.dataevento < site.oggi %}{% assign passato = true %}{% endif %}
+    <div class="ev-filtro-wrap" style="margin-bottom:12px;display:flex;justify-content:flex-end;">
+      <div class="ev-filtro" style="display:inline-flex;align-items:center;gap:16px;padding:6px 16px;border:1.5px solid #4a7c59;border-radius:999px;font-size:13px;background:#fff;">
+        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin:0;">
+          <input type="radio" id="ev-filtro-attuali" name="ev-filtro" value="attuali" checked>
+          <span>Attuali</span>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin:0;">
+          <input type="radio" id="ev-filtro-passati" name="ev-filtro" value="passati">
+          <span>Passati</span>
+        </label>
+      </div>
+    </div>
 
-        <div class="ev-card {% if passato %}passato{% else %}futuro{% endif %}">
-          {% if e.image %}
-          <img class="ev-thumb" src="{{ e.image | escape }}" alt="{{ e.titolo | escape }}" loading="lazy">
-          {% endif %}
-          <div class="ev-body">
-            <div>
-              {% if e.text_time %}
-                <span class="ev-date">{{ e.text_time | escape }}</span>
-              {% else %}
-                <span class="ev-date">{{ e.dataevento | escape }}</span>
-              {% endif %}
-              {% if passato and e.evento != false %}
-              <span class="badge-svolto">GIA SVOLTO</span>
-              {% endif %}
-            </div>
-            <div class="ev-titolo">{{ e.titolo | escape }}</div>
-            {% if e.url %}
-            <div class="ev-link" style="color:#00838f;">
-              <a href="{{ e.url | escape }}" style="color:inherit; text-decoration:none;">🔗 Apri pagina</a>
-            </div>
+    <div id="ev-list" data-tipo="{{ localita.tipo | escape }}" data-id="{{ localita.id | escape }}">
+      {% if eventi.size > 0 %}
+        {% for e in eventi %}
+          <div class="ev-card {% if e.passato %}passato{% else %}futuro{% endif %}"
+               {% if e.url %}onclick="window.location.href='{{ e.url | escape }}'" style="cursor:pointer;"{% endif %}>
+            {% if e.image %}
+            <img class="ev-thumb" src="{{ e.image | escape }}" alt="{{ e.titolo | escape }}" loading="lazy">
             {% endif %}
+            <div class="ev-body">
+              <div>
+                <span class="ev-date">{{ e.displayDate | escape }}</span>
+                {% if e.festivalBadge %}
+                <span class="festival-badge" style="color:{% if e.passato %}#888{% else %}#00838f{% endif %};">{{ e.festivalBadge | escape }}</span>
+                {% endif %}
+                {% if e.mostraBadgeSvolto %}
+                <span class="badge-svolto">GIA SVOLTO</span>
+                {% endif %}
+              </div>
+              <div class="ev-titolo">{{ e.titolo | escape }}</div>
+              {% if e.testoShort %}
+              <div class="ev-content">{{ e.testoShort | escape }}</div>
+              {% endif %}
+              {% if e.url %}
+              <div class="ev-link" style="color:#00838f;">
+                <a href="{{ e.url | escape }}" style="color:inherit; text-decoration:none;" onclick="event.stopPropagation();">🔗 Apri pagina</a>
+              </div>
+              {% endif %}
+            </div>
           </div>
-        </div>
-      {% endfor %}
-    {% else %}
-      <div style="font-size:13px; color:#aaa;">Nessun evento trovato.</div>
-    {% endif %}
+        {% endfor %}
+      {% else %}
+        <div style="font-size:13px; color:#aaa;">Nessun evento trovato.</div>
+      {% endif %}
+    </div>
   </div>
 </div>

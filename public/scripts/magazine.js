@@ -913,3 +913,91 @@ window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
       });
   });
 })();
+// =====================================================
+// FILTRO EVENTI LOCALITÀ (attuali / passati)
+// =====================================================
+(function () {
+  var evList = document.getElementById('ev-list');
+  if (!evList) return;
+
+  var tipo = evList.getAttribute('data-tipo') || '';
+  var id = evList.getAttribute('data-id') || '';
+  if (!tipo || !id) return;
+
+  var radioAttuali = document.getElementById('ev-filtro-attuali');
+  var radioPassati = document.getElementById('ev-filtro-passati');
+  if (!radioAttuali || !radioPassati) return;
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function renderEvento(e) {
+    var card = document.createElement('div');
+    card.className = 'ev-card ' + (e.passato ? 'passato' : 'futuro');
+    if (e.url) {
+      card.style.cursor = 'pointer';
+      card.addEventListener('click', function () {
+        window.location.href = e.url;
+      });
+    }
+
+    var html = '';
+    if (e.image) {
+      html += '<img class="ev-thumb" src="' + esc(e.image) + '" alt="' + esc(e.titolo) + '" loading="lazy">';
+    }
+    html += '<div class="ev-body">';
+    html += '<div>';
+    html += '<span class="ev-date">' + esc(e.displayDate) + '</span>';
+    if (e.festivalBadge) {
+      html += '<span class="festival-badge" style="color:' + (e.passato ? '#888' : '#00838f') + ';">' + esc(e.festivalBadge) + '</span>';
+    }
+    if (e.mostraBadgeSvolto) {
+      html += '<span class="badge-svolto">GIA SVOLTO</span>';
+    }
+    html += '</div>';
+    html += '<div class="ev-titolo">' + esc(e.titolo) + '</div>';
+    if (e.testoShort) {
+      html += '<div class="ev-content">' + esc(e.testoShort) + '</div>';
+    }
+    if (e.url) {
+      html += '<div class="ev-link" style="color:#00838f;"><a href="' + esc(e.url) + '" style="color:inherit; text-decoration:none;" onclick="event.stopPropagation();">🔗 Apri pagina</a></div>';
+    }
+    html += '</div>';
+    card.innerHTML = html;
+    return card;
+  }
+
+  function caricaEventi(filtro) {
+    evList.innerHTML = '<div style="font-size:13px; color:#aaa;">Caricamento eventi...</div>';
+    fetch('/api/localita-eventi?tipo=' + encodeURIComponent(tipo)
+      + '&id=' + encodeURIComponent(id)
+      + '&filtro=' + encodeURIComponent(filtro))
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (res) {
+        var lista = (res && res.eventi) || [];
+        if (!lista.length) {
+          evList.innerHTML = '<div style="font-size:13px; color:#aaa;">Nessun evento trovato.</div>';
+          return;
+        }
+        evList.innerHTML = '';
+        lista.forEach(function (e) { evList.appendChild(renderEvento(e)); });
+      })
+      .catch(function (err) {
+        console.error('[ev-filtro]', err);
+        evList.innerHTML = '<div style="font-size:13px; color:#c0392b;">Errore nel caricamento degli eventi.</div>';
+      });
+  }
+
+  radioAttuali.addEventListener('change', function () {
+    if (radioAttuali.checked) caricaEventi('attuali');
+  });
+  radioPassati.addEventListener('change', function () {
+    if (radioPassati.checked) caricaEventi('passati');
+  });
+})();

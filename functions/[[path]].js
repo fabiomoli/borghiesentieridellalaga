@@ -6,7 +6,7 @@ import {
   getFeeds,
   trovaLinkPerSlug,
   getLocalitaConPiuOpere,
-  aggiungiFotoLocalita, getLocalitaBySlug,
+  aggiungiFotoLocalita, getLocalitaBySlug, preparaEventoLocalita,
   getLocalitaPerId, getImmaginiLocalita, getEventiLocalita, getLocalitaSorelle, aggiungiPrimoFiglio
 } from '../lib/supabase.js';
 import { renderArticolo, render404, eDinamico, renderOsservatorio, renderGestione, renderLocalita } from '../lib/layout.js';
@@ -45,7 +45,6 @@ async function gestisci(context) {
   }
   const url = new URL(request.url);
   const segmenti = url.pathname.split('/').filter(Boolean);
-// ─── API: località sorelle paginate ───
 // ─── API: località sorelle paginate (paginazione Supabase) ───
 if (url.pathname === '/api/localita-sorelle') {
   if (request.method !== 'GET') return json({ error: 'Method Not Allowed' }, 405);
@@ -112,6 +111,27 @@ if (url.pathname === '/api/localita-sorelle') {
     return json({ items, offset, limit, hasMore });
   } catch (e) {
     console.error('[api-localita-sorelle]', e);
+    return json({ error: 'errore interno' }, 500);
+  }
+}
+// ─── API: eventi località filtrati (attuali / passati) ───
+if (url.pathname === '/api/localita-eventi') {
+  if (request.method !== 'GET') return json({ error: 'Method Not Allowed' }, 405);
+
+  const tipo = url.searchParams.get('tipo') || '';
+  const id = url.searchParams.get('id') || '';
+  const filtro = url.searchParams.get('filtro') === 'passati' ? 'passati' : 'attuali';
+
+  if (!id || !tipo) return json({ error: 'parametri mancanti' }, 400);
+  if (!['provincia', 'comune', 'frazione'].includes(tipo)) return json({ error: 'tipo non valido' }, 400);
+
+  try {
+    const oggi = new Date().toISOString().slice(0, 10);
+    const eventiRaw = await getEventiLocalita(tipo, id, { filtro });
+    const eventi = (eventiRaw || []).map(e => preparaEventoLocalita(e, oggi)).filter(Boolean);
+    return json({ eventi, filtro });
+  } catch (e) {
+    console.error('[api-localita-eventi]', e);
     return json({ error: 'errore interno' }, 500);
   }
 }
@@ -229,11 +249,14 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
     }
 
     const id = localita.id;
-    const [immagini, eventi, sorelleRaw] = await Promise.all([
+    const [immagini, eventiRaw, sorelleRaw] = await Promise.all([
       getImmaginiLocalita(localita.tipo, id).catch(() => []),
-      getEventiLocalita(localita.tipo, id).catch(() => []),
+      getEventiLocalita(localita.tipo, id, { filtro: 'attuali' }).catch(() => []),
       getLocalitaSorelle(localita, { limit: 16, offset: 0 }).catch(() => [])
     ]);
+
+    const oggi = new Date().toISOString().slice(0, 10);
+    const eventi = (eventiRaw || []).map(e => preparaEventoLocalita(e, oggi)).filter(Boolean);
 
     const sorelleConTipo = (sorelleRaw || []).map(s => ({ ...s, tipo: localita.tipo }));
     const sorelleConFoto = await aggiungiFotoLocalita(sorelleConTipo).catch(() => sorelleConTipo);
