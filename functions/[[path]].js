@@ -19,7 +19,12 @@ const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
 function risposta(corpo, stato, extra) {
   return new Response(corpo, { status: stato, headers: Object.assign({}, HTML, extra || {}) });
 }
-
+function json(obj, status) {
+  return new Response(JSON.stringify(obj), {
+    status: status || 200,
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+  });
+}
 export async function onRequest(context) {
   try {
     return await gestisci(context);
