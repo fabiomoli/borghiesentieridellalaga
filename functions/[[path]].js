@@ -9,7 +9,7 @@ import {
   aggiungiFotoLocalita,
   getLocalitaPerId, getImmaginiLocalita, getEventiLocalita, getLocalitaSorelle
 } from '../lib/supabase.js';
-import { renderArticolo, render404, eDinamico, renderOsservatorio, renderGestione, getLocalitaPerId, getImmaginiLocalita, getEventiLocalita, getLocalitaSorelle } from '../lib/layout.js';
+import { renderArticolo, render404, eDinamico, renderOsservatorio, renderGestione } from '../lib/layout.js';
 import { tipoDa } from '../public/scripts/shared/comuni.js';
 
 
