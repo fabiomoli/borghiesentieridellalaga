@@ -1,5 +1,10 @@
 <div class="bsl-loc-detail">
-
+  {% if eventi.size > 0 %}
+  <a href="#ev-sec" class="vai-agli-eventi"
+     onclick="document.getElementById('ev-sec').scrollIntoView({behavior:'smooth', block:'start'}); return false;">
+    📅 Vai agli eventi
+  </a>
+  {% endif %}
   <div id="heroLocation">
     {% if immagini.size > 0 %}
       {% for img in immagini %}
@@ -63,7 +68,7 @@
   </div>
   {% endif %}
 
-  <div class="ev-sec">
+  <div class="ev-sec" id="ev-sec">
     <div class="ev-title">📅 Eventi, notizie e blog</div>
 
     <div class="ev-filtro-wrap" style="margin-bottom:12px;display:flex;justify-content:flex-end;">
