@@ -1,15 +1,15 @@
 import { SITE, TIPI } from '../public/scripts/shared/config.js';
 import {
-  trovaPagina,
-  trovaPaginaPerLink,
-  trovaLink,
-  getFeeds,
-  trovaLinkPerSlug,
-  getLocalitaConPiuOpere,
-  aggiungiFotoLocalita, getLocalitaBySlug, preparaEventoLocalita,
-  getLocalitaPerId, getImmaginiLocalita, getEventiLocalita, getLocalitaSorelle, aggiungiPrimoFiglio
+  trovaPagina, trovaPaginaPerLink, trovaLink, getFeeds, trovaLinkPerSlug,
+  getLocalitaConPiuOpere, aggiungiFotoLocalita, aggiungiPrimoFiglio,
+  getLocalitaPerId, getImmaginiLocalita, getEventiLocalita, getLocalitaSorelle,
+  getLocalitaBySlug, preparaEventoLocalita,
+  getLocalitaDettaglio, getSegnalazioniPerLocalita
 } from '../lib/supabase.js';
-import { renderArticolo, render404, eDinamico, renderOsservatorio, renderGestione, renderLocalita } from '../lib/layout.js';
+import {
+  renderArticolo, render404, eDinamico, renderOsservatorio, renderGestione,
+  renderLocalita, renderModaleLocalita
+} from '../lib/layout.js';
 import { tipoDa } from '../public/scripts/shared/comuni.js';
 import { slugLocalita, urlLocalitaFromLoc } from '../public/scripts/shared/localita-slug.js';
 
@@ -231,6 +231,39 @@ if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
     { 'Cache-Control': 'no-store' }
   );
 }
+  // ─── ROTTA MODALE LOCALITÀ (Osservatorio) ───
+  if (segmenti.length === 4 && segmenti[0] === 'osservatorio' && segmenti[1] === 'localita') {
+    const tipo = segmenti[2];
+    const idOrSlug = segmenti[3];
+    const solo = url.searchParams.get('solo') === '1';
+
+    if (!['provincia', 'comune', 'frazione'].includes(tipo)) {
+      return risposta('Tipo non valido', 400);
+    }
+
+    try {
+      const localita = await getLocalitaDettaglio(tipo, idOrSlug);
+      if (!localita) return risposta('Località non trovata', 404);
+
+      let opere = [];
+      let biblioteche = [];
+      if (!solo) {
+        const segn = await getSegnalazioniPerLocalita(tipo, localita.id);
+        opere = segn.opere || [];
+        biblioteche = segn.biblioteche || [];
+      }
+
+      return risposta(renderModaleLocalita({
+        localita,
+        tipo,
+        opere,
+        biblioteche
+      }), 200, { 'Cache-Control': 'no-store' });
+    } catch (e) {
+      console.error('[osservatorio/localita]', e);
+      return risposta('Errore nel caricamento', 500);
+    }
+  }
 // ─── ROTTA LOCALITA (pagina di dettaglio) ───
 if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) {
   const segs = segmenti.slice(1);
