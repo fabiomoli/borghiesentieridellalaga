@@ -635,3 +635,20 @@ body {
   .bsl-loc-detail #heroLocation{flex-direction:column!important;padding:12px 6px!important;}
   .bsl-loc-detail #heroLocation img{flex:none!important;width:100%!important;height:auto!important;max-height:260px!important;object-fit:contain!important;}
 }
+.loc-sorelle-arrow {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  border-radius: 4px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 11px;
+  transition: background 0.2s, transform 0.1s;
+}
+.loc-sorelle-arrow:hover:not(:disabled) { background: rgba(255, 255, 255, 0.3); }
+.loc-sorelle-arrow:active:not(:disabled) { transform: scale(0.9); }
+.loc-sorelle-arrow:disabled { opacity: 0.25; cursor: not-allowed; }

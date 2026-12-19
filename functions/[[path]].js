@@ -41,6 +41,7 @@ async function gestisci(context) {
   const url = new URL(request.url);
   const segmenti = url.pathname.split('/').filter(Boolean);
 // ─── API: località sorelle paginate ───
+// ─── API: località sorelle paginate (paginazione Supabase) ───
 if (url.pathname === '/api/localita-sorelle') {
   if (request.method !== 'GET') return json({ error: 'Method Not Allowed' }, 405);
 
@@ -57,10 +58,13 @@ if (url.pathname === '/api/localita-sorelle') {
     if (!localita) return json({ error: 'località non trovata' }, 404);
     if (localita.tipo !== tipo) return json({ error: 'tipo non corrispondente' }, 400);
 
-    const tutte = await getLocalitaSorelle(localita);
-    const totale = tutte.length;
-    const pagina = tutte.slice(offset, offset + limit);
-    const conFoto = await aggiungiFotoLocalita(pagina).catch(() => pagina);
+    // limit+1 per sapere se ci sono altri (paginazione lato Supabase)
+    const righe = await getLocalitaSorelle(localita, { limit: limit + 1, offset });
+    const hasMore = righe.length > limit;
+    const pagina = righe.slice(0, limit);
+
+    const conTipo = pagina.map(s => ({ ...s, tipo: localita.tipo }));
+    const conFoto = await aggiungiFotoLocalita(conTipo).catch(() => conTipo);
 
     const items = conFoto.map(s => ({
       id: s.id,
@@ -71,13 +75,7 @@ if (url.pathname === '/api/localita-sorelle') {
       corrente: s.id === localita.id
     }));
 
-    return json({
-      items,
-      offset,
-      limit,
-      total: totale,
-      hasMore: offset + limit < totale
-    });
+    return json({ items, offset, limit, hasMore });
   } catch (e) {
     console.error('[api-localita-sorelle]', e);
     return json({ error: 'errore interno' }, 500);
@@ -189,12 +187,14 @@ if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
         return risposta(render404(), 404, { 'Cache-Control': 'public, max-age=300' });
       }
 
-      const [immagini, eventi, sorelle] = await Promise.all([
+      const [immagini, eventi, sorelleRaw] = await Promise.all([
         getImmaginiLocalita(localita.tipo, id).catch(() => []),
         getEventiLocalita(localita.tipo, id).catch(() => []),
-        getLocalitaSorelle(localita).catch(() => [])
+        // 16 = 15 + 1: il sedicesimo serve solo a capire se ci sono altri
+        getLocalitaSorelle(localita, { limit: 16, offset: 0 }).catch(() => [])
       ]);
-      const sorelleConTipo = (sorelle || []).map(s => ({ ...s, tipo: localita.tipo }));
+
+      const sorelleConTipo = (sorelleRaw || []).map(s => ({ ...s, tipo: localita.tipo }));
       const sorelleConFoto = await aggiungiFotoLocalita(sorelleConTipo).catch(() => sorelleConTipo);
 
       const [resDoc, resSidebar, resContenuto] = await Promise.all([
