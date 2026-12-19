@@ -22,19 +22,29 @@
        data-id="{{ idCorrente | escape }}"
        style="display:flex; flex-direction:column; gap:12px;">
     {% for s in sorelle %}
-    <a class="oss-loc-card"
-       href="/localita/{{ s.id | escape }}/{{ s.slug | escape }}"
-       style="text-decoration:none; color:inherit; cursor:pointer; border:1px solid #e0e0e0; border-radius:8px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.03); overflow:hidden; display:flex; flex-direction:column;{% if s.corrente %} outline:2px solid #00838f;{% endif %}">
-      {% if s.foto %}
-      <img src="{{ s.foto | escape }}" alt="{{ s.nome | escape }}" loading="lazy" style="width:100%; height:110px; object-fit:cover; display:block;">
-      {% endif %}
-      <div style="text-decoration:none; display:block; padding:12px 15px;">
-        <div style="font-weight:700; color:#00838f; font-size:1.05rem;">{{ s.nome | escape }}</div>
-        {% if s.sigla %}
-        <div style="font-size:0.85rem; color:#666; margin-top:4px;">{{ s.sigla | escape }}</div>
+    <div class="oss-loc-card"
+        style="cursor:pointer; border:1px solid #e0e0e0; border-radius:8px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.03); overflow:hidden; display:flex; flex-direction:column; position:relative;{% if s.corrente %} outline:2px solid #00838f;{% endif %}">
+      <a href="/localita/{{ s.id | escape }}/{{ s.slug | escape }}"
+        style="text-decoration:none; color:inherit; display:flex; flex-direction:column;">
+        {% if s.foto %}
+        <img src="{{ s.foto | escape }}" alt="{{ s.nome | escape }}" loading="lazy" style="width:100%; height:110px; object-fit:cover; display:block;">
         {% endif %}
-      </div>
-    </a>
+        <div style="text-decoration:none; display:block; padding:12px 15px{% if s.primoFiglio %} 26px{% endif %};">
+          <div style="font-weight:700; color:#00838f; font-size:1.05rem;">{{ s.nome | escape }}</div>
+          {% if s.sigla %}
+          <div style="font-size:0.85rem; color:#666; margin-top:4px;">{{ s.sigla | escape }}</div>
+          {% endif %}
+        </div>
+      </a>
+      {% if s.primoFiglio %}
+      <a href="/localita/{{ s.primoFiglio.id | escape }}/{{ s.primoFiglio.slug | escape }}"
+        style="position:absolute; bottom:8px; right:8px; font-size:11px; font-weight:600; color:#00838f; background:#e8f4f0; padding:2px 6px; border-radius:3px; text-decoration:none;"
+        onmouseover="this.style.background='#00838f';this.style.color='#fff';"
+        onmouseout="this.style.background='#e8f4f0';this.style.color='#00838f';">
+        {% if s.primoFiglio.tipo == 'comune' %}comuni{% else %}frazioni{% endif %}
+      </a>
+      {% endif %}
+    </div>
     {% endfor %}
   </div>
 </div>

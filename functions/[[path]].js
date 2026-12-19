@@ -7,7 +7,7 @@ import {
   trovaLinkPerSlug,
   getLocalitaConPiuOpere,
   aggiungiFotoLocalita,
-  getLocalitaPerId, getImmaginiLocalita, getEventiLocalita, getLocalitaSorelle
+  getLocalitaPerId, getImmaginiLocalita, getEventiLocalita, getLocalitaSorelle, aggiungiPrimoFiglio
 } from '../lib/supabase.js';
 import { renderArticolo, render404, eDinamico, renderOsservatorio, renderGestione, renderLocalita } from '../lib/layout.js';
 import { tipoDa } from '../public/scripts/shared/comuni.js';
@@ -70,14 +70,21 @@ if (url.pathname === '/api/localita-sorelle') {
 
     const conTipo = pagina.map(s => ({ ...s, tipo: localita.tipo }));
     const conFoto = await aggiungiFotoLocalita(conTipo).catch(() => conTipo);
+    const conFiglio = await aggiungiPrimoFiglio(conFoto, localita.tipo).catch(() => conFoto);
 
-    const items = conFoto.map(s => ({
+    const items = conFiglio.map(s => ({
       id: s.id,
       nome: s.nome,
       sigla: s.sigla || '',
       slug: slugLocalita(s.nome),
       foto: s.foto || '',
-      corrente: s.id === localita.id
+      corrente: s.id === localita.id,
+      primoFiglio: s.primoFiglio ? {
+        id: s.primoFiglio.id,
+        nome: s.primoFiglio.nome,
+        tipo: s.primoFiglio.tipo,
+        slug: slugLocalita(s.primoFiglio.nome)
+      } : null
     }));
 
     return json({ items, offset, limit, hasMore });
@@ -201,6 +208,7 @@ if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
 
       const sorelleConTipo = (sorelleRaw || []).map(s => ({ ...s, tipo: localita.tipo }));
       const sorelleConFoto = await aggiungiFotoLocalita(sorelleConTipo).catch(() => sorelleConTipo);
+      const sorelleArricchite = await aggiungiPrimoFiglio(sorelleConFoto, localita.tipo).catch(() => sorelleConFoto);
 
       const [resDoc, resSidebar, resContenuto] = await Promise.all([
         context.env.ASSETS.fetch(new URL('/templates/documento-localita.html', url)),
@@ -219,7 +227,7 @@ if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
         localita,
         immagini,
         eventi,
-        sorelle: sorelleConFoto,
+        sorelle: sorelleArricchite,
         templateDocumento,
         templateSidebar,
         templateContenuto

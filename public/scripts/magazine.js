@@ -832,24 +832,39 @@ window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
   }
 
   function renderCard(s) {
-    var a = document.createElement('a');
-    a.className = 'oss-loc-card';
-    a.href = '/localita/' + encodeURIComponent(s.id) + '/' + encodeURIComponent(s.slug || '');
-    a.style.cssText = 'text-decoration:none; color:inherit; cursor:pointer; border:1px solid #e0e0e0; border-radius:8px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.03); overflow:hidden; display:flex; flex-direction:column;'
+    var wrap = document.createElement('div');
+    wrap.className = 'oss-loc-card';
+    wrap.style.cssText = 'cursor:pointer; border:1px solid #e0e0e0; border-radius:8px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.03); overflow:hidden; display:flex; flex-direction:column; position:relative;'
       + (s.corrente ? ' outline:2px solid #00838f;' : '');
+
+    var a = document.createElement('a');
+    a.href = '/localita/' + encodeURIComponent(s.id) + '/' + encodeURIComponent(s.slug || '');
+    a.style.cssText = 'text-decoration:none; color:inherit; display:flex; flex-direction:column;';
 
     var html = '';
     if (s.foto) {
       html += '<img src="' + esc(s.foto) + '" alt="' + esc(s.nome) + '" loading="lazy" style="width:100%; height:110px; object-fit:cover; display:block;">';
     }
-    html += '<div style="text-decoration:none; display:block; padding:12px 15px;">';
+    html += '<div style="text-decoration:none; display:block; padding:12px 15px' + (s.primoFiglio ? ' 26px' : '') + ';">';
     html += '<div style="font-weight:700; color:#00838f; font-size:1.05rem;">' + esc(s.nome) + '</div>';
     if (s.sigla) {
       html += '<div style="font-size:0.85rem; color:#666; margin-top:4px;">' + esc(s.sigla) + '</div>';
     }
     html += '</div>';
     a.innerHTML = html;
-    return a;
+    wrap.appendChild(a);
+
+    if (s.primoFiglio) {
+      var sub = document.createElement('a');
+      sub.href = '/localita/' + encodeURIComponent(s.primoFiglio.id) + '/' + encodeURIComponent(s.primoFiglio.slug || '');
+      sub.textContent = s.primoFiglio.tipo === 'comune' ? 'comuni' : 'frazioni';
+      sub.style.cssText = 'position:absolute; bottom:8px; right:8px; font-size:11px; font-weight:600; color:#00838f; background:#e8f4f0; padding:2px 6px; border-radius:3px; text-decoration:none;';
+      sub.addEventListener('mouseover', function () { sub.style.background = '#00838f'; sub.style.color = '#fff'; });
+      sub.addEventListener('mouseout', function () { sub.style.background = '#e8f4f0'; sub.style.color = '#00838f'; });
+      wrap.appendChild(sub);
+    }
+
+    return wrap;
   }
 
   function frecce() {
