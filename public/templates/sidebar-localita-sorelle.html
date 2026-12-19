@@ -1,16 +1,16 @@
 <div class="oss-sidebar">
   <div class="mag-feed-header">
-  <h3 class="mag-sidebar-title">
-    {% if tipoCorrente == 'provincia' %}
-      Province
-    {% elsif tipoCorrente == 'comune' %}
-      Comuni della provincia{% if provinciaNome %} di {{ provinciaNome | escape }}{% endif %}
-    {% elsif tipoCorrente == 'frazione' %}
-      Frazioni del comune{% if comuneNome %} di {{ comuneNome | escape }}{% endif %}
-    {% else %}
-      Località
-    {% endif %}
-  </h3>
+    <h3 class="mag-sidebar-title">
+      {% if tipoCorrente == 'provincia' %}
+        Province
+      {% elsif tipoCorrente == 'comune' %}
+        Comuni della provincia{% if provinciaNome %} di {{ provinciaNome | escape }}{% endif %}
+      {% elsif tipoCorrente == 'frazione' %}
+        Frazioni del comune{% if comuneNome %} di {{ comuneNome | escape }}{% endif %}
+      {% else %}
+        Località
+      {% endif %}
+    </h3>
     <div class="mag-feed-arrows">
       <button type="button" class="loc-sorelle-arrow" data-dir="up" disabled>&#9650;</button>
       <button type="button" class="loc-sorelle-arrow" data-dir="down"{% unless hasMore %} disabled{% endunless %}>&#9660;</button>
@@ -23,9 +23,9 @@
        style="display:flex; flex-direction:column; gap:12px;">
     {% for s in sorelle %}
     <div class="oss-loc-card"
-        style="cursor:pointer; border:1px solid #e0e0e0; border-radius:8px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.03); overflow:hidden; display:flex; flex-direction:column; position:relative;{% if s.corrente %} outline:2px solid #00838f;{% endif %}">
-      <a href="/localita/{{ s.id | escape }}/{{ s.slug | escape }}"
-        style="text-decoration:none; color:inherit; display:flex; flex-direction:column;">
+         style="cursor:pointer; border:1px solid #e0e0e0; border-radius:8px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.03); overflow:hidden; display:flex; flex-direction:column; position:relative;{% if s.corrente %} outline:2px solid #00838f;{% endif %}">
+      <a href="{{ s.url | escape }}"
+         style="text-decoration:none; color:inherit; display:flex; flex-direction:column;">
         {% if s.foto %}
         <img src="{{ s.foto | escape }}" alt="{{ s.nome | escape }}" loading="lazy" style="width:100%; height:110px; object-fit:cover; display:block;">
         {% endif %}
@@ -37,10 +37,8 @@
         </div>
       </a>
       {% if s.primoFiglio %}
-      <a href="/localita/{{ s.primoFiglio.id | escape }}/{{ s.primoFiglio.slug | escape }}"
-        style="position:absolute; bottom:8px; right:8px; font-size:11px; font-weight:600; color:#00838f; background:#e8f4f0; padding:2px 6px; border-radius:3px; text-decoration:none;"
-        onmouseover="this.style.background='#00838f';this.style.color='#fff';"
-        onmouseout="this.style.background='#e8f4f0';this.style.color='#00838f';">
+      <a href="{{ s.primoFiglio.url | escape }}"
+         style="position:absolute; bottom:8px; right:8px; font-size:11px; font-weight:600; color:#00838f; background:#e8f4f0; padding:2px 6px; border-radius:3px; text-decoration:none;">
         {% if s.primoFiglio.tipo == 'comune' %}comuni{% else %}frazioni{% endif %}
       </a>
       {% endif %}

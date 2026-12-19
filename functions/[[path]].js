@@ -6,12 +6,12 @@ import {
   getFeeds,
   trovaLinkPerSlug,
   getLocalitaConPiuOpere,
-  aggiungiFotoLocalita,
+  aggiungiFotoLocalita, getLocalitaBySlug,
   getLocalitaPerId, getImmaginiLocalita, getEventiLocalita, getLocalitaSorelle, aggiungiPrimoFiglio
 } from '../lib/supabase.js';
 import { renderArticolo, render404, eDinamico, renderOsservatorio, renderGestione, renderLocalita } from '../lib/layout.js';
 import { tipoDa } from '../public/scripts/shared/comuni.js';
-import { slugLocalita } from '../public/scripts/shared/localita-slug.js';
+import { slugLocalita, urlLocalitaFromLoc } from '../public/scripts/shared/localita-slug.js';
 
 
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
@@ -72,18 +72,40 @@ if (url.pathname === '/api/localita-sorelle') {
     const conFoto = await aggiungiFotoLocalita(conTipo).catch(() => conTipo);
     const conFiglio = await aggiungiPrimoFiglio(conFoto, localita.tipo).catch(() => conFoto);
 
+    const tipoCur = localita.tipo;
+    const provSlug = localita.provincia_slug || '';
+    const comSlug = localita.comune_slug || '';
+
+    function urlSorella(s) {
+      const sg = s.slug || slugLocalita(s.nome);
+      if (tipoCur === 'provincia') return '/localita/' + encodeURIComponent(sg);
+      if (tipoCur === 'comune') return '/localita/' + encodeURIComponent(provSlug) + '/' + encodeURIComponent(sg);
+      if (tipoCur === 'frazione') return '/localita/' + encodeURIComponent(provSlug) + '/' + encodeURIComponent(comSlug) + '/' + encodeURIComponent(sg);
+      return '';
+    }
+
+    function urlPrimoFiglio(s) {
+      if (!s.primoFiglio) return null;
+      const pSlug = s.primoFiglio.slug || slugLocalita(s.primoFiglio.nome);
+      if (tipoCur === 'provincia') return '/localita/' + encodeURIComponent(s.slug || slugLocalita(s.nome)) + '/' + encodeURIComponent(pSlug);
+      if (tipoCur === 'comune') return '/localita/' + encodeURIComponent(provSlug) + '/' + encodeURIComponent(s.slug || slugLocalita(s.nome)) + '/' + encodeURIComponent(pSlug);
+      return null;
+    }
+
     const items = conFiglio.map(s => ({
       id: s.id,
       nome: s.nome,
       sigla: s.sigla || '',
-      slug: slugLocalita(s.nome),
+      slug: s.slug || slugLocalita(s.nome),
       foto: s.foto || '',
       corrente: s.id === localita.id,
+      url: urlSorella(s),
       primoFiglio: s.primoFiglio ? {
         id: s.primoFiglio.id,
         nome: s.primoFiglio.nome,
+        slug: s.primoFiglio.slug || slugLocalita(s.primoFiglio.nome),
         tipo: s.primoFiglio.tipo,
-        slug: slugLocalita(s.primoFiglio.nome)
+        url: urlPrimoFiglio(s)
       } : null
     }));
 
@@ -189,60 +211,63 @@ if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
     { 'Cache-Control': 'no-store' }
   );
 }
-  // ─── ROTTA LOCALITA (pagina di dettaglio) ───
-  if (segmenti.length === 3 && segmenti[0] === 'localita') {
-    const id = segmenti[1];
-    const slug = segmenti[2];
-    try {
-      const localita = await getLocalitaPerId(id);
-      if (!localita) {
-        return risposta(render404(), 404, { 'Cache-Control': 'public, max-age=300' });
+// ─── ROTTA LOCALITA (pagina di dettaglio) ───
+if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) {
+  const segs = segmenti.slice(1);
+
+  try {
+    const localita = await getLocalitaBySlug(segs[0], segs[1] || '', segs[2] || '');
+
+    if (!localita) {
+      // vecchio URL: /localita/{id}[/{slug}] → redirect 301 al nuovo
+      const locVecchia = await getLocalitaPerId(segs[0]);
+      if (locVecchia) {
+        const target = urlLocalitaFromLoc(locVecchia);
+        if (target) return Response.redirect(new URL(target, url).toString(), 301);
       }
+      return risposta(render404(), 404, { 'Cache-Control': 'public, max-age=300' });
+    }
 
-      const [immagini, eventi, sorelleRaw] = await Promise.all([
-        getImmaginiLocalita(localita.tipo, id).catch(() => []),
-        getEventiLocalita(localita.tipo, id).catch(() => []),
-        // 16 = 15 + 1: il sedicesimo serve solo a capire se ci sono altri
-        getLocalitaSorelle(localita, { limit: 16, offset: 0 }).catch(() => [])
-      ]);
+    const id = localita.id;
+    const [immagini, eventi, sorelleRaw] = await Promise.all([
+      getImmaginiLocalita(localita.tipo, id).catch(() => []),
+      getEventiLocalita(localita.tipo, id).catch(() => []),
+      getLocalitaSorelle(localita, { limit: 16, offset: 0 }).catch(() => [])
+    ]);
 
-      const sorelleConTipo = (sorelleRaw || []).map(s => ({ ...s, tipo: localita.tipo }));
-      const sorelleConFoto = await aggiungiFotoLocalita(sorelleConTipo).catch(() => sorelleConTipo);
-      const sorelleArricchite = await aggiungiPrimoFiglio(sorelleConFoto, localita.tipo).catch(() => sorelleConFoto);
+    const sorelleConTipo = (sorelleRaw || []).map(s => ({ ...s, tipo: localita.tipo }));
+    const sorelleConFoto = await aggiungiFotoLocalita(sorelleConTipo).catch(() => sorelleConTipo);
+    const sorelleArricchite = await aggiungiPrimoFiglio(sorelleConFoto, localita.tipo).catch(() => sorelleConFoto);
 
-      const [resDoc, resSidebar, resContenuto] = await Promise.all([
-        context.env.ASSETS.fetch(new URL('/templates/documento-localita.html', url)),
-        context.env.ASSETS.fetch(new URL('/templates/sidebar-localita-sorelle.html', url)),
-        context.env.ASSETS.fetch(new URL('/templates/contenuto-localita.html', url))
-      ]);
-      if (!resDoc.ok || !resSidebar.ok || !resContenuto.ok) {
-        throw new Error('Template località non trovati');
-      }
+    const [resDoc, resSidebar, resContenuto] = await Promise.all([
+      context.env.ASSETS.fetch(new URL('/templates/documento-localita.html', url)),
+      context.env.ASSETS.fetch(new URL('/templates/sidebar-localita-sorelle.html', url)),
+      context.env.ASSETS.fetch(new URL('/templates/contenuto-localita.html', url))
+    ]);
+    if (!resDoc.ok || !resSidebar.ok || !resContenuto.ok) throw new Error('Template località non trovati');
 
-      const [templateDocumento, templateSidebar, templateContenuto] = await Promise.all([
-        resDoc.text(), resSidebar.text(), resContenuto.text()
-      ]);
+    const [templateDocumento, templateSidebar, templateContenuto] = await Promise.all([
+      resDoc.text(), resSidebar.text(), resContenuto.text()
+    ]);
 
-      return risposta(renderLocalita({
-        localita,
-        immagini,
-        eventi,
-        sorelle: sorelleArricchite,
-        templateDocumento,
-        templateSidebar,
-        templateContenuto
-      }), 200, {
-        'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
-      });
+    return risposta(renderLocalita({
+      localita,
+      immagini,
+      eventi,
+      sorelle: sorelleArricchite,
+      templateDocumento,
+      templateSidebar,
+      templateContenuto
+    }), 200, {
+      'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
+    });
 
   } catch (e) {
     console.error('[localita]', e);
-    return new Response('Errore localita: ' + (e && e.stack ? e.stack : e), {
-      status: 500,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
-    });
+    return risposta(render404(), 500, { 'Cache-Control': 'no-store' });
   }
-  }  // ─── ROTTE MAGAZINE (invariate) ───
+}
+  // ─── ROTTE MAGAZINE (invariate) ───
   if (segmenti.length === 0 || TIPI.indexOf(segmenti[0]) < 0) {
     if (typeof context.next === 'function') return context.next();
     return risposta(render404(), 404, { 'Cache-Control': 'public, max-age=300' });

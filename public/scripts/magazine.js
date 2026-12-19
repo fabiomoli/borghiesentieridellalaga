@@ -838,7 +838,7 @@ window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
       + (s.corrente ? ' outline:2px solid #00838f;' : '');
 
     var a = document.createElement('a');
-    a.href = '/localita/' + encodeURIComponent(s.id) + '/' + encodeURIComponent(s.slug || '');
+    a.href = s.url || ('/localita/' + encodeURIComponent(s.id) + '/' + encodeURIComponent(s.slug || ''));
     a.style.cssText = 'text-decoration:none; color:inherit; display:flex; flex-direction:column;';
 
     var html = '';
@@ -856,7 +856,7 @@ window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
 
     if (s.primoFiglio) {
       var sub = document.createElement('a');
-      sub.href = '/localita/' + encodeURIComponent(s.primoFiglio.id) + '/' + encodeURIComponent(s.primoFiglio.slug || '');
+      sub.href = s.primoFiglio.url || '';
       sub.textContent = s.primoFiglio.tipo === 'comune' ? 'comuni' : 'frazioni';
       sub.style.cssText = 'position:absolute; bottom:8px; right:8px; font-size:11px; font-weight:600; color:#00838f; background:#e8f4f0; padding:2px 6px; border-radius:3px; text-decoration:none;';
       sub.addEventListener('mouseover', function () { sub.style.background = '#00838f'; sub.style.color = '#fff'; });
