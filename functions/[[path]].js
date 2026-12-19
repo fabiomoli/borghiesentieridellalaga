@@ -178,10 +178,13 @@ if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
         'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
       });
 
-    } catch (e) {
-      console.error('[localita]', e);
-      return risposta(render404(), 500, { 'Cache-Control': 'no-store' });
-    }
+  } catch (e) {
+    console.error('[localita]', e);
+    return new Response('Errore localita: ' + (e && e.stack ? e.stack : e), {
+      status: 500,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+    });
+  }
   }  // ─── ROTTE MAGAZINE (invariate) ───
   if (segmenti.length === 0 || TIPI.indexOf(segmenti[0]) < 0) {
     if (typeof context.next === 'function') return context.next();
