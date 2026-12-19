@@ -11,6 +11,7 @@ import {
 } from '../lib/supabase.js';
 import { renderArticolo, render404, eDinamico, renderOsservatorio, renderGestione, renderLocalita } from '../lib/layout.js';
 import { tipoDa } from '../public/scripts/shared/comuni.js';
+import { slugLocalita } from '../public/scripts/shared/localita-slug.js';
 
 
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
@@ -39,8 +40,49 @@ async function gestisci(context) {
   }
   const url = new URL(request.url);
   const segmenti = url.pathname.split('/').filter(Boolean);
+// ─── API: località sorelle paginate ───
+if (url.pathname === '/api/localita-sorelle') {
+  if (request.method !== 'GET') return json({ error: 'Method Not Allowed' }, 405);
 
-  // ─── ROTTA OSSERVATORIO (pagina principale) ───
+  const tipo = url.searchParams.get('tipo') || '';
+  const id = url.searchParams.get('id') || '';
+  const offset = Math.max(0, parseInt(url.searchParams.get('offset') || '0', 10) || 0);
+  const limit = Math.min(50, Math.max(1, parseInt(url.searchParams.get('limit') || '15', 10) || 15));
+
+  if (!id || !tipo) return json({ error: 'parametri mancanti' }, 400);
+  if (!['provincia', 'comune', 'frazione'].includes(tipo)) return json({ error: 'tipo non valido' }, 400);
+
+  try {
+    const localita = await getLocalitaPerId(id);
+    if (!localita) return json({ error: 'località non trovata' }, 404);
+    if (localita.tipo !== tipo) return json({ error: 'tipo non corrispondente' }, 400);
+
+    const tutte = await getLocalitaSorelle(localita);
+    const totale = tutte.length;
+    const pagina = tutte.slice(offset, offset + limit);
+    const conFoto = await aggiungiFotoLocalita(pagina).catch(() => pagina);
+
+    const items = conFoto.map(s => ({
+      id: s.id,
+      nome: s.nome,
+      sigla: s.sigla || '',
+      slug: slugLocalita(s.nome),
+      foto: s.foto || '',
+      corrente: s.id === localita.id
+    }));
+
+    return json({
+      items,
+      offset,
+      limit,
+      total: totale,
+      hasMore: offset + limit < totale
+    });
+  } catch (e) {
+    console.error('[api-localita-sorelle]', e);
+    return json({ error: 'errore interno' }, 500);
+  }
+}
 // ─── ROTTA OSSERVATORIO (pagina principale) ───
 if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
 

@@ -11,13 +11,20 @@
         Località
       {% endif %}
     </h3>
+    <div class="mag-feed-arrows">
+      <button type="button" class="loc-sorelle-arrow" data-dir="up" disabled>&#9650;</button>
+      <button type="button" class="loc-sorelle-arrow" data-dir="down"{% unless hasMore %} disabled{% endunless %}>&#9660;</button>
+    </div>
   </div>
 
-  <div id="oss-sidebar-list" style="display:flex; flex-direction:column; gap:12px;">
+  <div id="loc-sorelle-list"
+       data-tipo="{{ tipoCorrente | escape }}"
+       data-id="{{ idCorrente | escape }}"
+       style="display:flex; flex-direction:column; gap:12px;">
     {% for s in sorelle %}
-    <div class="oss-loc-card"
-         onclick="window.location.href='/localita/{{ s.id | escape }}/{{ s.slug | escape }}'"
-         style="cursor:pointer; border:1px solid #e0e0e0; border-radius:8px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.03); overflow:hidden; display:flex; flex-direction:column;{% if s.corrente %} outline:2px solid #00838f;{% endif %}">
+    <a class="oss-loc-card"
+       href="/localita/{{ s.id | escape }}/{{ s.slug | escape }}"
+       style="text-decoration:none; color:inherit; cursor:pointer; border:1px solid #e0e0e0; border-radius:8px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.03); overflow:hidden; display:flex; flex-direction:column;{% if s.corrente %} outline:2px solid #00838f;{% endif %}">
       {% if s.foto %}
       <img src="{{ s.foto | escape }}" alt="{{ s.nome | escape }}" loading="lazy" style="width:100%; height:110px; object-fit:cover; display:block;">
       {% endif %}
@@ -27,7 +34,7 @@
         <div style="font-size:0.85rem; color:#666; margin-top:4px;">{{ s.sigla | escape }}</div>
         {% endif %}
       </div>
-    </div>
+    </a>
     {% endfor %}
   </div>
 </div>

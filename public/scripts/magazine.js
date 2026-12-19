@@ -810,3 +810,91 @@ window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
     modal.innerHTML = `<div style="text-align:center;padding:40px;color:#c0392b;">Errore: ${err.message}</div>`;
   }
 };
+// =====================================================
+// PAGINAZIONE LOCALITÀ SORELLE (pagina /localita/...)
+// =====================================================
+(function () {
+  var listEl = document.getElementById('loc-sorelle-list');
+  if (!listEl) return;
+
+  var tipo = listEl.getAttribute('data-tipo') || '';
+  var id = listEl.getAttribute('data-id') || '';
+  if (!tipo || !id) return;
+
+  var limit = 15;
+  var offset = 0;
+  var loading = false;
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function renderCard(s) {
+    var a = document.createElement('a');
+    a.className = 'oss-loc-card';
+    a.href = '/localita/' + encodeURIComponent(s.id) + '/' + encodeURIComponent(s.slug || '');
+    a.style.cssText = 'text-decoration:none; color:inherit; cursor:pointer; border:1px solid #e0e0e0; border-radius:8px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.03); overflow:hidden; display:flex; flex-direction:column;'
+      + (s.corrente ? ' outline:2px solid #00838f;' : '');
+
+    var html = '';
+    if (s.foto) {
+      html += '<img src="' + esc(s.foto) + '" alt="' + esc(s.nome) + '" loading="lazy" style="width:100%; height:110px; object-fit:cover; display:block;">';
+    }
+    html += '<div style="text-decoration:none; display:block; padding:12px 15px;">';
+    html += '<div style="font-weight:700; color:#00838f; font-size:1.05rem;">' + esc(s.nome) + '</div>';
+    if (s.sigla) {
+      html += '<div style="font-size:0.85rem; color:#666; margin-top:4px;">' + esc(s.sigla) + '</div>';
+    }
+    html += '</div>';
+    a.innerHTML = html;
+    return a;
+  }
+
+  function frecce() {
+    var up = listEl.parentNode.querySelector('.loc-sorelle-arrow[data-dir="up"]');
+    var down = listEl.parentNode.querySelector('.loc-sorelle-arrow[data-dir="down"]');
+    return { up: up, down: down };
+  }
+
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest && ev.target.closest('.loc-sorelle-arrow');
+    if (!btn) return;
+    if (loading) return;
+
+    var dir = btn.getAttribute('data-dir');
+    var newOffset = dir === 'down' ? offset + limit : Math.max(0, offset - limit);
+    if (dir === 'up' && offset === 0) return;
+
+    loading = true;
+    listEl.style.opacity = '0.4';
+    listEl.style.pointerEvents = 'none';
+
+    fetch('/api/localita-sorelle?tipo=' + encodeURIComponent(tipo)
+      + '&id=' + encodeURIComponent(id)
+      + '&offset=' + encodeURIComponent(String(newOffset))
+      + '&limit=' + encodeURIComponent(String(limit)))
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (res) {
+        if (!res || !res.items) return;
+        offset = newOffset;
+        listEl.innerHTML = '';
+        res.items.forEach(function (s) { listEl.appendChild(renderCard(s)); });
+        var f = frecce();
+        if (f.up) f.up.disabled = (offset === 0);
+        if (f.down) f.down.disabled = !res.hasMore;
+      })
+      .catch(function (e) {
+        console.error('[loc-sorelle]', e);
+      })
+      .finally(function () {
+        loading = false;
+        listEl.style.opacity = '1';
+        listEl.style.pointerEvents = 'auto';
+      });
+  });
+})();
