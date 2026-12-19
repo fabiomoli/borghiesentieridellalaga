@@ -1,7 +1,17 @@
 import { SITE, TIPI } from '../public/scripts/shared/config.js';
-import { trovaPagina, trovaPaginaPerLink, trovaLink, getFeeds, trovaLinkPerSlug, getLocalitaConPiuOpere, aggiungiFotoLocalita, getLocalitaDettaglio, getSegnalazioniPerLocalita } from '../lib/supabase.js';
-import { renderArticolo, render404, eDinamico, renderOsservatorio, renderGestione, renderModaleLocalita } from '../lib/layout.js';
+import {
+  trovaPagina,
+  trovaPaginaPerLink,
+  trovaLink,
+  getFeeds,
+  trovaLinkPerSlug,
+  getLocalitaConPiuOpere,
+  aggiungiFotoLocalita,
+  getLocalitaPerId, getImmaginiLocalita, getEventiLocalita, getLocalitaSorelle
+} from '../lib/supabase.js';
+import { renderArticolo, render404, eDinamico, renderOsservatorio, renderGestione, getLocalitaPerId, getImmaginiLocalita, getEventiLocalita, getLocalitaSorelle } from '../lib/layout.js';
 import { tipoDa } from '../public/scripts/shared/comuni.js';
+
 
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
 
@@ -127,8 +137,53 @@ if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
     { 'Cache-Control': 'no-store' }
   );
 }
+  // ─── ROTTA LOCALITA (pagina di dettaglio) ───
+  if (segmenti.length === 3 && segmenti[0] === 'localita') {
+    const id = segmenti[1];
+    const slug = segmenti[2];
 
-  // ─── ROTTE MAGAZINE (invariate) ───
+    try {
+      const localita = await getLocalitaPerId(id);
+      if (!localita) {
+        return risposta(render404(), 404, { 'Cache-Control': 'public, max-age=300' });
+      }
+
+      const [immagini, eventi, sorelle] = await Promise.all([
+        getImmaginiLocalita(localita.tipo, id).catch(() => []),
+        getEventiLocalita(localita.tipo, id).catch(() => []),
+        getLocalitaSorelle(localita).catch(() => [])
+      ]);
+
+      const [resDoc, resSidebar, resContenuto] = await Promise.all([
+        context.env.ASSETS.fetch(new URL('/templates/documento-localita.html', url)),
+        context.env.ASSETS.fetch(new URL('/templates/sidebar-localita-sorelle.html', url)),
+        context.env.ASSETS.fetch(new URL('/templates/contenuto-localita.html', url))
+      ]);
+      if (!resDoc.ok || !resSidebar.ok || !resContenuto.ok) {
+        throw new Error('Template località non trovati');
+      }
+
+      const [templateDocumento, templateSidebar, templateContenuto] = await Promise.all([
+        resDoc.text(), resSidebar.text(), resContenuto.text()
+      ]);
+
+      return risposta(renderLocalita({
+        localita,
+        immagini,
+        eventi,
+        sorelle,
+        templateDocumento,
+        templateSidebar,
+        templateContenuto
+      }), 200, {
+        'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
+      });
+
+    } catch (e) {
+      console.error('[localita]', e);
+      return risposta(render404(), 500, { 'Cache-Control': 'no-store' });
+    }
+  }  // ─── ROTTE MAGAZINE (invariate) ───
   if (segmenti.length === 0 || TIPI.indexOf(segmenti[0]) < 0) {
     if (typeof context.next === 'function') return context.next();
     return risposta(render404(), 404, { 'Cache-Control': 'public, max-age=300' });

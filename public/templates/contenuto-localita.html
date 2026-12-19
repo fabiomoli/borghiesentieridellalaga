@@ -1,0 +1,102 @@
+<div class="bsl-loc-detail">
+
+  <div id="heroLocation">
+    {% if immagini.size > 0 %}
+      {% for img in immagini %}
+      <img src="{{ img.url | escape }}"
+           alt="{{ img.didascalia | escape }}"
+           loading="lazy"
+           style="flex:1 1 0; min-width:0; height:300px; width:0; object-fit:contain; border-radius:6px; display:block; cursor:zoom-in;"
+           onclick="window.open('{{ img.url | escape }}', '_blank')">
+      {% endfor %}
+    {% else %}
+      <img src="{{ site.immagineDefault | escape }}"
+           alt="{{ localita.nome | escape }}"
+           style="flex:1 1 0; min-width:0; height:300px; width:0; object-fit:contain; border-radius:6px; display:block;">
+    {% endif %}
+  </div>
+
+  <h1 style="padding:12px;">{{ localita.nome | escape }}</h1>
+
+  <div class="meta">
+    {% if localita.sigla %}
+    <div class="meta-item">
+      <div class="lbl">Sigla</div>
+      <div class="val">{{ localita.sigla | escape }}</div>
+    </div>
+    {% endif %}
+    {% if localita.provincia_nome %}
+    <div class="meta-item">
+      <div class="lbl">Provincia</div>
+      <div class="val">{{ localita.provincia_nome | escape }}{% if localita.provincia_sigla %} ({{ localita.provincia_sigla | escape }}){% endif %}</div>
+    </div>
+    {% endif %}
+    {% if localita.comune_nome %}
+    <div class="meta-item">
+      <div class="lbl">Comune</div>
+      <div class="val">{{ localita.comune_nome | escape }}</div>
+    </div>
+    {% endif %}
+    {% if localita.altitudine %}
+    <div class="meta-item">
+      <div class="lbl">Altitudine</div>
+      <div class="val">{{ localita.altitudine | escape }} m</div>
+    </div>
+    {% endif %}
+    {% if localita.regione %}
+    <div class="meta-item">
+      <div class="lbl">Regione</div>
+      <div class="val">{{ localita.regione | escape }}</div>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if localita.testo %}
+  <div class="loc-testo">
+    {{ localita.testo }}
+  </div>
+  {% endif %}
+
+  {% if localita.html %}
+  <div class="loc-testo">
+    {{ localita.html }}
+  </div>
+  {% endif %}
+
+  <div class="ev-sec">
+    <div class="ev-title">📅 Eventi, notizie e blog</div>
+
+    {% if eventi.size > 0 %}
+      {% for e in eventi %}
+        {% assign passato = false %}
+        {% if e.dataevento and e.dataevento < site.oggi %}{% assign passato = true %}{% endif %}
+
+        <div class="ev-card {% if passato %}passato{% else %}futuro{% endif %}">
+          {% if e.image %}
+          <img class="ev-thumb" src="{{ e.image | escape }}" alt="{{ e.titolo | escape }}" loading="lazy">
+          {% endif %}
+          <div class="ev-body">
+            <div>
+              {% if e.text_time %}
+                <span class="ev-date">{{ e.text_time | escape }}</span>
+              {% else %}
+                <span class="ev-date">{{ e.dataevento | escape }}</span>
+              {% endif %}
+              {% if passato and e.evento != false %}
+              <span class="badge-svolto">GIA SVOLTO</span>
+              {% endif %}
+            </div>
+            <div class="ev-titolo">{{ e.titolo | escape }}</div>
+            {% if e.url %}
+            <div class="ev-link" style="color:#00838f;">
+              <a href="{{ e.url | escape }}" style="color:inherit; text-decoration:none;">🔗 Apri pagina</a>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div style="font-size:13px; color:#aaa;">Nessun evento trovato.</div>
+    {% endif %}
+  </div>
+</div>

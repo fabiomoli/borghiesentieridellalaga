@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title | escape }}</title>
+  <meta name="description" content="{{ description | escape }}">
+
+  {% if canonical %}
+  <link rel="canonical" href="{{ canonical | escape }}">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:site_name" content="{{ site.nomeBreve | escape }}">
+  <meta property="og:type" content="{{ ogType | escape }}">
+  <meta property="og:title" content="{{ title | escape }}">
+  <meta property="og:description" content="{{ description | escape }}">
+  <meta property="og:url" content="{{ canonical | escape }}">
+  <meta property="og:image" content="{{ image | escape }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ title | escape }}">
+  <meta name="twitter:description" content="{{ description | escape }}">
+  <meta name="twitter:image" content="{{ image | escape }}">
+  {% endif %}
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600&family=Life+Savers:wght@400;700&family=Source+Sans+3:wght@300;400;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  {{ faviconHtml }}
+
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/generatoreBlog.css">
+  <link rel="stylesheet" href="/css/magazine.css">
+
+  <style>{{ fixStile }}</style>
+  {{ ld }}
+</head>
+<body>
+
+  <header class="{{ panoClass | escape }}"{% if panoStyleUrl %} style="--mag-header-panorama:url('{{ panoStyleUrl | escape }}')"{% endif %}>
+    <a href="{{ site.base | escape }}/" class="mag-header-logo" style="text-decoration:none;">
+      <img src="{{ site.logo | escape }}" alt="Logo">
+      <div class="mag-header-title">
+        <span class="mag-header-brand">Borghi e Sentieri della Laga</span>
+        <span class="mag-header-magazine">{{ titoloHeader | escape }}</span>
+      </div>
+    </a>
+
+    <button type="button" class="mag-hamburger" id="mag-hamburger" aria-label="Apri il menu" aria-expanded="false" aria-controls="mag-header-nav">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="mag-header-nav" id="mag-header-nav">
+      {% for v in menuHeader %}
+      <a href="{% if v.href %}{{ v.href | escape }}{% else %}javascript:void(0){% endif %}"
+         {% if v.target %}target="{{ v.target | escape }}" rel="noopener"{% endif %}
+         {% if v.onclick %}onclick="{{ v.onclick | escape }}"{% endif %}>
+        {{ v.label | escape }}
+      </a>
+      {% endfor %}
+    </nav>
+  </header>
+
+  <script>
+  (function () {
+    var b = document.getElementById('mag-hamburger');
+    var n = document.getElementById('mag-header-nav');
+    if (!b || !n) return;
+    function imposta(aperto) {
+      n.classList.toggle('open', aperto);
+      b.setAttribute('aria-expanded', String(aperto));
+    }
+    b.addEventListener('click', function () { imposta(!n.classList.contains('open')); });
+    n.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) imposta(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') imposta(false); });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('#mag-header-nav') && !e.target.closest('#mag-hamburger')) imposta(false);
+    });
+  })();
+  </script>
+
+  <div class="mag-layout">
+    <aside class="mag-sidebar-left">
+      {{ sidebarHtml }}
+    </aside>
+
+    <main class="mag-main-content">
+      <div class="mag-article-wrapper">
+        {{ contenutoHtml }}
+      </div>
+    </main>
+  </div>
+
+  <footer class="site-footer" style="margin-top:40px;">
+    <p>
+      <strong>{{ site.nome | escape }}</strong><br>
+      Organizzazione di volontariato per la rivalutazione sociale e culturale delle montagne della Laga<br>
+      <a href="{{ site.base | escape }}/contatti/">Contatti</a> &nbsp;&middot;&nbsp;
+      <a href="{{ site.base | escape }}/">Sito principale</a>
+    </p>
+  </footer>
+
+  <script src="/scripts/magazine.js" type="module" defer></script>
+</body>
+</html>
