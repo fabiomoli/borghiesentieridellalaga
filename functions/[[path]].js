@@ -152,7 +152,8 @@ if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
         getEventiLocalita(localita.tipo, id).catch(() => []),
         getLocalitaSorelle(localita).catch(() => [])
       ]);
-      const sorelleConFoto = await aggiungiFotoLocalita(sorelle).catch(() => sorelle);
+      const sorelleConTipo = (sorelle || []).map(s => ({ ...s, tipo: localita.tipo }));
+      const sorelleConFoto = await aggiungiFotoLocalita(sorelleConTipo).catch(() => sorelleConTipo);
 
       const [resDoc, resSidebar, resContenuto] = await Promise.all([
         context.env.ASSETS.fetch(new URL('/templates/documento-localita.html', url)),
