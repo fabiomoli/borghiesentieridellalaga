@@ -138,10 +138,9 @@ if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
   );
 }
   // ─── ROTTA LOCALITA (pagina di dettaglio) ───
-  if (segmenti.length === 3 && segmenti[0] === 'localita') {
+    if (url.pathname.indexOf('/localita/') > 0) {
     const id = segmenti[1];
     const slug = segmenti[2];
- throw new Error(segmenti);
     try {
       const localita = await getLocalitaPerId(id);
       if (!localita) {
