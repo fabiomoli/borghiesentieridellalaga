@@ -141,7 +141,7 @@ if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
   if (segmenti.length === 3 && segmenti[0] === 'localita') {
     const id = segmenti[1];
     const slug = segmenti[2];
-
+ throw new Error(segmenti);
     try {
       const localita = await getLocalitaPerId(id);
       if (!localita) {
