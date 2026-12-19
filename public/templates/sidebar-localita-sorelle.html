@@ -1,16 +1,16 @@
 <div class="oss-sidebar">
   <div class="mag-feed-header">
-    <h3 class="mag-sidebar-title">
-      {% if tipoCorrente == 'provincia' %}
-        Province
-      {% elsif tipoCorrente == 'comune' %}
-        Comuni della provincia
-      {% elsif tipoCorrente == 'frazione' %}
-        Frazioni del comune
-      {% else %}
-        Località
-      {% endif %}
-    </h3>
+  <h3 class="mag-sidebar-title">
+    {% if tipoCorrente == 'provincia' %}
+      Province
+    {% elsif tipoCorrente == 'comune' %}
+      Comuni della provincia{% if provinciaNome %} di {{ provinciaNome | escape }}{% endif %}
+    {% elsif tipoCorrente == 'frazione' %}
+      Frazioni del comune{% if comuneNome %} di {{ comuneNome | escape }}{% endif %}
+    {% else %}
+      Località
+    {% endif %}
+  </h3>
     <div class="mag-feed-arrows">
       <button type="button" class="loc-sorelle-arrow" data-dir="up" disabled>&#9650;</button>
       <button type="button" class="loc-sorelle-arrow" data-dir="down"{% unless hasMore %} disabled{% endunless %}>&#9660;</button>
