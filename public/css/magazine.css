@@ -706,11 +706,13 @@ body {
   flex-direction: column;
   gap: 12px;
 }
+/* Link al padre: riga sopra l'header */
 .oss-sidebar-parent {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin: 4px 0 12px;
+  margin: 0 0 10px;
+  padding: 0;
   font-size: 12px;
   font-weight: 600;
   color: #e0f4f5;
@@ -719,6 +721,28 @@ body {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.oss-sidebar-parent:hover { text-decoration: underline; }
+.oss-sidebar-parent-icon {
+  width: 10px;
+  height: 10px;
+  fill: #fff;
+  flex-shrink: 0;
+}
+
+/* Header: titolo flessibile, frecce che non si schiacciano */
+.oss-layout-loc .mag-feed-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.oss-layout-loc .mag-sidebar-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.oss-layout-loc .mag-feed-arrows {
+  flex-shrink: 0;
 }
 .oss-sidebar-parent:hover { text-decoration: underline; }
 .oss-sidebar-parent-icon {

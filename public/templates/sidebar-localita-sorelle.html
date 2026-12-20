@@ -1,5 +1,5 @@
 <div class="oss-sidebar">
-  <div class="mag-feed-header">
+
   {% if tipoCorrente == 'comune' and provinciaSlug %}
   <a class="oss-sidebar-parent"
      href="/localita/{{ provinciaSlug | escape }}"
@@ -17,13 +17,15 @@
     <span>{{ comuneNome | escape }}</span>
   </a>
   {% endif %}
+
+  <div class="mag-feed-header">
     <h3 class="mag-sidebar-title">
       {% if tipoCorrente == 'provincia' %}
         Province
       {% elsif tipoCorrente == 'comune' %}
-        Comuni della provincia{% if provinciaNome %} di {{ provinciaNome | escape }}{% endif %}
+        Comuni di {{ provinciaNome | escape }}
       {% elsif tipoCorrente == 'frazione' %}
-        Frazioni del comune{% if comuneNome %} di {{ comuneNome | escape }}{% endif %}
+        Frazioni di {{ comuneNome | escape }}
       {% else %}
         Località
       {% endif %}
