@@ -1,5 +1,10 @@
 <div class="oss-sidebar">
   <div class="mag-feed-header">
+  {% if tipoCorrente == 'comune' and provinciaSlug %}
+  <a class="oss-sidebar-parent" href="/localita/{{ provinciaSlug | escape }}">← Provincia di {{ provinciaNome | escape }}</a>
+  {% elsif tipoCorrente == 'frazione' and provinciaSlug and comuneSlug %}
+  <a class="oss-sidebar-parent" href="/localita/{{ provinciaSlug | escape }}/{{ comuneSlug | escape }}">← Comune di {{ comuneNome | escape }}</a>
+  {% endif %}    
     <h3 class="mag-sidebar-title">
       {% if tipoCorrente == 'provincia' %}
         Province
@@ -19,8 +24,7 @@
 
   <div id="loc-sorelle-list"
        data-tipo="{{ tipoCorrente | escape }}"
-       data-id="{{ idCorrente | escape }}"
-       style="display:flex; flex-direction:column; gap:12px;">
+       data-id="{{ idCorrente | escape }}">
     {% for s in sorelle %}
     <div class="oss-loc-card"
          style="cursor:pointer; border:1px solid #e0e0e0; border-radius:8px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.03); overflow:hidden; display:flex; flex-direction:column; position:relative;{% if s.corrente %} outline:2px solid #00838f;{% endif %}">

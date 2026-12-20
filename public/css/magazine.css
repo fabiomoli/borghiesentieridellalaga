@@ -698,3 +698,35 @@ body {
     font-size: 12px;
   }
 }
+/* =====================================================
+   SIDEBAR LOCALITÀ (pagina /localita/...) — base + mobile
+   ===================================================== */
+.oss-layout-loc #loc-sorelle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.oss-sidebar-parent {
+  display: inline-block;
+  margin: 4px 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e0f4f5;
+  text-decoration: none;
+}
+.oss-sidebar-parent:hover { text-decoration: underline; }
+
+@media (max-width: 900px) {
+  /* Sidebar in cima, contenuto sotto */
+  .oss-layout-loc .oss-col-sx { order: 1; }
+  .oss-layout-loc .oss-col-dx { order: 2; }
+
+  /* Lista chiusa di default; si apre toccando il titolo */
+  .oss-layout-loc .oss-sidebar #loc-sorelle-list { display: none; }
+  .oss-layout-loc .oss-sidebar.open #loc-sorelle-list { display: flex; }
+  .oss-layout-loc .oss-sidebar:not(.open) .mag-feed-arrows { display: none; }
+
+  .oss-layout-loc .oss-sidebar .mag-feed-header { cursor: pointer; }
+  .oss-layout-loc .oss-sidebar .mag-sidebar-title::after { content: ' ▾'; font-size: 0.85em; }
+  .oss-layout-loc .oss-sidebar.open .mag-sidebar-title::after { content: ' ▴'; }
+}

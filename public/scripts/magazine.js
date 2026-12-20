@@ -1001,3 +1001,15 @@ window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
     if (radioPassati.checked) caricaEventi('passati');
   });
 })();
+// =====================================================
+// MOBILE: sidebar località collassabile (toggle sul titolo)
+// =====================================================
+document.addEventListener('click', function (ev) {
+  var header = ev.target.closest && ev.target.closest('.oss-layout-loc .oss-sidebar .mag-feed-header');
+  if (!header) return;
+  if (ev.target.closest && ev.target.closest('.loc-sorelle-arrow')) return;
+  if (!window.matchMedia('(max-width: 900px)').matches) return;
+
+  var sb = header.closest('.oss-sidebar');
+  if (sb) sb.classList.toggle('open');
+});
