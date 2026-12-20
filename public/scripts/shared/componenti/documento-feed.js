@@ -90,8 +90,21 @@ export function documento(o) {
   <a href="${escapeAttr(SITE.base + '/eventi-2026/')}">Festival</a>`;
 
   const menuHeaderHtml = `<nav class="mag-header-nav" id="mag-header-nav">${vociMenu}</nav>`;
+console.log('[DOCUMENTO] articolo:', JSON.stringify(o.articolo, null, 2));
+console.log('[DOCUMENTO] tipo articolo:', typeof o.articolo);
+console.log('[DOCUMENTO] links_localita:', o.articolo?.links_localita);
+let footer;
 
-  const { pillsHtml, navHtml, blocksHtml } = generaFooterHtml(o.articolo);
+try {
+  footer = generaFooterHtml(o.articolo);
+} catch (e) {
+  console.error('[FOOTER] Errore:', e);
+  console.error('[FOOTER] Stack:', e?.stack);
+  throw e;
+}
+
+const { pillsHtml, navHtml, blocksHtml } = footer;
+//  const { pillsHtml, navHtml, blocksHtml } = generaFooterHtml(o.articolo);
   
   let corpoFinale = o.corpo;
 
@@ -225,7 +238,6 @@ function pillola(l) {
 export function generaFooterHtml(link) {
   const localita = [];
   const arr = Array.isArray(link.links_localita) ? link.links_localita : [];
-  throw new Error(link.links_localita);
   arr.sort((a, b) => (a.ordine || 0) - (b.ordine || 0)).forEach(ll => {
     if (ll.frazioni) {
       localita.push({
