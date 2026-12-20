@@ -707,12 +707,25 @@ body {
   gap: 12px;
 }
 .oss-sidebar-parent {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin: 4px 0 12px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: #e0f4f5;
   text-decoration: none;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.oss-sidebar-parent:hover { text-decoration: underline; }
+.oss-sidebar-parent-icon {
+  width: 10px;
+  height: 10px;
+  fill: #fff;
+  flex-shrink: 0;
 }
 .oss-sidebar-parent:hover { text-decoration: underline; }
 
