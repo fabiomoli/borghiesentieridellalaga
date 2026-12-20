@@ -384,7 +384,7 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         resCard.text(),
         resDocumento.text()
       ]);
-      throw new Error(templateDocumento);
+      
       esito = risposta(renderArticolo({ 
         tipo: tipo, 
         pagina: pagina, 
