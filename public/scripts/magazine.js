@@ -1005,20 +1005,12 @@ window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
 // MOBILE: sidebar località collassabile (toggle sul titolo)
 // =====================================================
 document.addEventListener('click', function (ev) {
+  if (ev.target.closest && ev.target.closest('.oss-sidebar-parent')) return;
   var header = ev.target.closest && ev.target.closest('.oss-layout-loc .oss-sidebar .mag-feed-header');
   if (!header) return;
   if (ev.target.closest && ev.target.closest('.loc-sorelle-arrow')) return;
   if (!window.matchMedia('(max-width: 900px)').matches) return;
 
-  var sb = header.closest('.oss-sidebar');
-  if (sb) sb.classList.toggle('open');
-});
-document.addEventListener('click', function (ev) {
-  if (ev.target.closest && ev.target.closest('.oss-sidebar-parent')) return; // il link al padre naviga, non toggla
-  var header = ev.target.closest && ev.target.closest('.oss-layout-loc .oss-sidebar .mag-feed-header');
-  if (!header) return;
-  if (ev.target.closest && ev.target.closest('.loc-sorelle-arrow')) return;
-  if (!window.matchMedia('(max-width: 900px)').matches) return;
   var sb = header.closest('.oss-sidebar');
   if (sb) sb.classList.toggle('open');
 });
