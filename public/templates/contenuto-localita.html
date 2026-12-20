@@ -95,6 +95,9 @@
             <div class="ev-body">
               <div>
                 <span class="ev-date">{{ e.displayDate | escape }}</span>
+                {% if e.inCorso %}
+                <span class="badge-incorso">IN CORSO</span>
+                {% endif %}                
                 {% if e.festivalBadge %}
                 <span class="festival-badge" style="color:{% if e.passato %}#888{% else %}#00838f{% endif %};">{{ e.festivalBadge | escape }}</span>
                 {% endif %}
