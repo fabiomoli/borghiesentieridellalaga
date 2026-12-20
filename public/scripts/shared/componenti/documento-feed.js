@@ -225,7 +225,7 @@ function pillola(l) {
 export function generaFooterHtml(link) {
   const localita = [];
   const arr = Array.isArray(link.links_localita) ? link.links_localita : [];
-
+  throw new Error(link.links_localita);
   arr.sort((a, b) => (a.ordine || 0) - (b.ordine || 0)).forEach(ll => {
     if (ll.frazioni) {
       localita.push({
