@@ -375,21 +375,62 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         return Response.redirect(dest, 301);
       }
     }
-    if (!pagina || !link) {
-      esito = risposta(render404({
-        request,
-        contesto: 'rotta magazine',
-        motivo: !pagina
-          ? 'pagina non trovata (pagine.slug / page_slug)'
-          : 'link non trovato per la pagina (links.page_slug / pagine.link_id)',
-        dettagli: {
-          tipo: segmenti[0],
-          slug,
-          paginaTrovata: pagina ? pagina.slug : '',
-          linkIdPagina:  pagina ? (pagina.link_id || '') : '',
-          linkTrovato:   link ? link.id : ''
+      if (!pagina || !link) {
+        esito = risposta(render404({
+          request,
+          contesto: 'rotta magazine',
+          motivo: !pagina
+            ? 'pagina non trovata (pagine.slug / page_slug)'
+            : 'link non trovato per la pagina (links.page_slug / pagine.link_id)',
+          dettagli: {
+            tipo: segmenti[0],
+            slug,
+            paginaTrovata: pagina ? pagina.slug : '',
+            linkIdPagina:  pagina ? (pagina.link_id || '') : '',
+            linkTrovato:   link ? link.id : ''
+          }
+        }), 404, { 'Cache-Control': 'public, max-age=300' });
+      } else {
+        const tipo = tipoDa(link.blog);
+        if (tipo !== segmenti[0]) {
+          return Response.redirect(SITE.magazine + '/' + tipo + '/' + slug, 301);
         }
-      }), 404, { 'Cache-Control': 'public, max-age=300' });
+
+        const feeds = await getFeeds([
+          ['BLOG', 'CRONACHE DALLA LAGA'],
+          ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
+        ], 5);
+
+        const feedBlog = feeds[0], feedFestival = feeds[1];
+        const [resCard, resDocumento] = await Promise.all([
+          context.env.ASSETS.fetch(new URL('/templates/card-feed.html', url)),
+          context.env.ASSETS.fetch(new URL('/templates/documento-feed.html', url))
+        ]);
+
+        if (!resCard.ok || !resDocumento.ok) {
+          throw new Error('Impossibile caricare i template del Magazine');
+        }
+
+        const [templateCard, templateDocumento] = await Promise.all([
+          resCard.text(),
+          resDocumento.text()
+        ]);
+
+        esito = risposta(renderArticolo({
+          tipo: tipo,
+          pagina: pagina,
+          link: link,
+          feedBlog: feedBlog,
+          feedFestival: feedFestival,
+          templateCard: templateCard,
+          templateDocumento: templateDocumento,
+          feedDiag: 'feed blog=' + feedBlog.length + ' festival=' + feedFestival.length + (feeds.errori.length ? ' ERR ' + feeds.errori.join(' | ') : '')
+        }), 200, {
+          'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
+        });
+      }
+    } catch (e) {
+      throw e;
     }
 
       const feeds = await getFeeds([
