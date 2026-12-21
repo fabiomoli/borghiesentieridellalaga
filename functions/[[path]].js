@@ -12,7 +12,7 @@ import {
 } from '../lib/layout.js';
 import { tipoDa } from '../public/scripts/shared/comuni.js';
 import { slugLocalita, urlLocalitaFromLoc } from '../public/scripts/shared/localita-slug.js';
-
+import { rispostaErrore } from '../lib/errori.js';
 
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
 
@@ -29,12 +29,7 @@ export async function onRequest(context) {
   try {
     return await gestisci(context);
   } catch (e) {
-    console.error('[errore]', context.request.url, e && e.stack ? e.stack : e);
-    const debug = new URL(context.request.url).searchParams.has('debug');
-    return new Response(debug ? 'Errore: ' + ((e && e.stack) || e) : 'Errore temporaneo, riprova tra poco.', {
-      status: 500,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
-    });
+    return rispostaErrore(e, context.request, { status: 500, env: context.env });
   }
 }
 
@@ -110,8 +105,8 @@ if (url.pathname === '/api/localita-sorelle') {
 
     return json({ items, offset, limit, hasMore });
   } catch (e) {
-    console.error('[api-localita-sorelle]', e);
-    return json({ error: 'errore interno' }, 500);
+    if (e && !e.modulo) e.modulo = 'api /api/localita-sorelle';
+    throw e;
   }
 }
 // ─── API: eventi località filtrati (attuali / passati) ───
@@ -131,8 +126,8 @@ if (url.pathname === '/api/localita-eventi') {
     const eventi = (eventiRaw || []).map(e => preparaEventoLocalita(e, oggi)).filter(Boolean);
     return json({ eventi, filtro });
   } catch (e) {
-    console.error('[api-localita-eventi]', e);
-    return json({ error: 'errore interno' }, 500);
+    if (e && !e.modulo) e.modulo = 'api /api/localita-eventi';
+    throw e;
   }
 }
 // ─── ROTTA OSSERVATORIO (pagina principale) ───
@@ -259,10 +254,10 @@ if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
         opere,
         biblioteche
       }), 200, { 'Cache-Control': 'no-store' });
-    } catch (e) {
-      console.error('[osservatorio/localita]', e);
-      return risposta('Errore nel caricamento', 500);
-    }
+  } catch (e) {
+    if (e && !e.modulo) e.modulo = 'osservatorio/localita';
+    throw e;
+  }
   }
 // ─── ROTTA LOCALITA (pagina di dettaglio) ───
 if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) {
@@ -319,8 +314,8 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
     });
 
   } catch (e) {
-    console.error('[localita]', e);
-    return risposta(render404(), 500, { 'Cache-Control': 'no-store' });
+    if (e && !e.modulo) e.modulo = 'rotto /localita/:id/:slug';
+    throw e;
   }
 }
   // ─── ROTTE MAGAZINE (invariate) ───

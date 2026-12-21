@@ -90,21 +90,8 @@ export function documento(o) {
   <a href="${escapeAttr(SITE.base + '/eventi-2026/')}">Festival</a>`;
 
   const menuHeaderHtml = `<nav class="mag-header-nav" id="mag-header-nav">${vociMenu}</nav>`;
-console.log('[DOCUMENTO] articolo:', JSON.stringify(o.articolo, null, 2));
-console.log('[DOCUMENTO] tipo articolo:', typeof o.articolo);
-console.log('[DOCUMENTO] links_localita:', o.articolo?.links_localita);
-let footer;
 
-try {
-  footer = generaFooterHtml(o.articolo);
-} catch (e) {
-  console.error('[FOOTER] Errore:', e);
-  console.error('[FOOTER] Stack:', e?.stack);
-  throw e;
-}
-
-const { pillsHtml, navHtml, blocksHtml } = footer;
-//  const { pillsHtml, navHtml, blocksHtml } = generaFooterHtml(o.articolo);
+  const { pillsHtml, navHtml, blocksHtml } = generaFooterHtml(o.articolo);
   
   let corpoFinale = o.corpo;
 
