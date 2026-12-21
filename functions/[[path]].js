@@ -273,7 +273,16 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         const target = urlLocalitaFromLoc(locVecchia);
         if (target) return Response.redirect(new URL(target, url).toString(), 301);
       }
-      return risposta(render404(), 404, { 'Cache-Control': 'public, max-age=300' });
+        return risposta(render404({
+          request,
+          contesto: 'rotta /localita/:prov[/:com[/:fraz]]',
+          motivo: 'località non trovata (slug non esiste in province/comuni/frazioni)',
+          dettagli: {
+            prov: segs[0] || '',
+            com:  segs[1] || '',
+            fraz: segs[2] || ''
+          }
+        }), 404, { 'Cache-Control': 'public, max-age=300' });
     }
 
     const id = localita.id;
@@ -314,8 +323,13 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
     });
 
   } catch (e) {
-    if (e && !e.modulo) e.modulo = 'rotto /localita/:id/:slug';
-    throw e;
+    console.error('[localita]', e);
+    return risposta(render404({
+      request,
+      contesto: 'rotta /localita/:prov[/:com[/:fraz]]',
+      motivo: 'errore interno durante il rendering',
+      errore: e
+    }), 500, { 'Cache-Control': 'no-store' });
   }
 }
   // ─── ROTTE MAGAZINE (invariate) ───
@@ -324,7 +338,16 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
     return risposta(render404(), 404, { 'Cache-Control': 'public, max-age=300' });
   }
   if (segmenti.length !== 2 || !/^[a-z0-9-]+$/.test(segmenti[1])) {
-    return risposta(render404(), 404, { 'Cache-Control': 'public, max-age=300' });
+    return risposta(render404({
+      request,
+      contesto: 'rotta magazine',
+      motivo: 'URL non valido (formato atteso: /<tipo>/<slug>)',
+      dettagli: {
+        segmenti: segmenti.join('/'),
+        tipo:  segmenti[0] || '',
+        slug:  segmenti[1] || ''
+      }
+    }), 404, { 'Cache-Control': 'public, max-age=300' });
   }
 
   const usaCache = typeof caches !== 'undefined' && caches.default;
@@ -353,12 +376,21 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
       }
     }
     if (!pagina || !link) {
-      esito = risposta(render404(), 404, { 'Cache-Control': 'public, max-age=300' });
-    } else {
-      const tipo = tipoDa(link.blog);
-      if (tipo !== segmenti[0]) {
-        return Response.redirect(SITE.magazine + '/' + tipo + '/' + slug, 301);
-      }
+      esito = risposta(render404({
+        request,
+        contesto: 'rotta magazine',
+        motivo: !pagina
+          ? 'pagina non trovata (pagine.slug / page_slug)'
+          : 'link non trovato per la pagina (links.page_slug / pagine.link_id)',
+        dettagli: {
+          tipo: segmenti[0],
+          slug,
+          paginaTrovata: pagina ? pagina.slug : '',
+          linkIdPagina:  pagina ? (pagina.link_id || '') : '',
+          linkTrovato:   link ? link.id : ''
+        }
+      }), 404, { 'Cache-Control': 'public, max-age=300' });
+    }
 
       const feeds = await getFeeds([
         ['BLOG', 'CRONACHE DALLA LAGA'],
