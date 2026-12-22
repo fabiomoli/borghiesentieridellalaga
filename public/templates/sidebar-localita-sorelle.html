@@ -30,10 +30,23 @@
         Località
       {% endif %}
     </h3>
-    <div class="mag-feed-arrows">
-      <button type="button" class="loc-sorelle-arrow" data-dir="up" disabled>&#9650;</button>
-      <button type="button" class="loc-sorelle-arrow" data-dir="down"{% unless hasMore %} disabled{% endunless %}>&#9660;</button>
+    <div class="mag-feed-right">
+      <button type="button" class="loc-search-btn" aria-label="Cerca località" title="Cerca">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <line x1="16" y1="16" x2="21" y2="21"/>
+        </svg>
+      </button>
+      <div class="mag-feed-arrows">
+        <button type="button" class="loc-sorelle-arrow" data-dir="up" disabled>&#9650;</button>
+        <button type="button" class="loc-sorelle-arrow" data-dir="down"{% unless hasMore %} disabled{% endunless %}>&#9660;</button>
+      </div>
     </div>
+  </div>
+
+  <div class="loc-search-box" id="loc-search-box">
+    <input type="search" id="loc-search-input" class="loc-search-input" placeholder="Cerca località…" autocomplete="off" aria-label="Cerca località">
+    <button type="button" class="loc-search-clear" id="loc-search-clear" aria-label="Cancella" title="Cancella">&times;</button>
   </div>
 
   <div id="loc-sorelle-list"

@@ -777,3 +777,64 @@ body {
   .oss-layout-loc .oss-sidebar .mag-sidebar-title::after { content: ' ▾'; font-size: 0.85em; }
   .oss-layout-loc .oss-sidebar.open .mag-sidebar-title::after { content: ' ▴'; }
 }
+/* Ricerca località sorelle */
+.mag-feed-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.loc-search-btn {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  border-radius: 4px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s;
+  padding: 0;
+  flex-shrink: 0;
+}
+.loc-search-btn:hover { background: rgba(255, 255, 255, 0.3); }
+.loc-search-btn svg { display: block; }
+
+.loc-search-box {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 10px;
+  background: #fff;
+  border-radius: 6px;
+  padding: 4px 8px 4px 10px;
+  border: 1px solid #e0e0e0;
+}
+.loc-search-box.open { display: flex; }
+
+.loc-search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 13px;
+  color: #333;
+  background: transparent;
+  padding: 4px 0;
+  min-width: 0;
+}
+.loc-search-input::placeholder { color: #aaa; }
+
+.loc-search-clear {
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.loc-search-clear:hover { color: #c0392b; }

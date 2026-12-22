@@ -811,19 +811,20 @@ window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
   }
 };
 // =====================================================
-// PAGINAZIONE LOCALITÀ SORELLE (pagina /localita/...)
+// PAGINAZIONE + RICERCA LOCALITÀ SORELLE (/localita/...)
 // =====================================================
 (function () {
   var listEl = document.getElementById('loc-sorelle-list');
   if (!listEl) return;
-
   var tipo = listEl.getAttribute('data-tipo') || '';
-  var id = listEl.getAttribute('data-id') || '';
+  var id   = listEl.getAttribute('data-id')   || '';
   if (!tipo || !id) return;
 
   var limit = 15;
   var offset = 0;
+  var q = '';
   var loading = false;
+  var debounceTimer = null;
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -860,7 +861,7 @@ window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
       sub.textContent = s.primoFiglio.tipo === 'comune' ? 'comuni' : 'frazioni';
       sub.style.cssText = 'position:absolute; bottom:8px; right:8px; font-size:11px; font-weight:600; color:#00838f; background:#e8f4f0; padding:2px 6px; border-radius:3px; text-decoration:none;';
       sub.addEventListener('mouseover', function () { sub.style.background = '#00838f'; sub.style.color = '#fff'; });
-      sub.addEventListener('mouseout', function () { sub.style.background = '#e8f4f0'; sub.style.color = '#00838f'; });
+      sub.addEventListener('mouseout',  function () { sub.style.background = '#e8f4f0'; sub.style.color = '#00838f'; });
       wrap.appendChild(sub);
     }
 
@@ -868,39 +869,42 @@ window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
   }
 
   function frecce() {
-    var up = listEl.parentNode.querySelector('.loc-sorelle-arrow[data-dir="up"]');
-    var down = listEl.parentNode.querySelector('.loc-sorelle-arrow[data-dir="down"]');
+    var up = document.querySelector('.loc-sorelle-arrow[data-dir="up"]');
+    var down = document.querySelector('.loc-sorelle-arrow[data-dir="down"]');
     return { up: up, down: down };
   }
 
-  document.addEventListener('click', function (ev) {
-    var btn = ev.target.closest && ev.target.closest('.loc-sorelle-arrow');
-    if (!btn) return;
+  function caricaLista(nuovoOffset) {
     if (loading) return;
-
-    var dir = btn.getAttribute('data-dir');
-    var newOffset = dir === 'down' ? offset + limit : Math.max(0, offset - limit);
-    if (dir === 'up' && offset === 0) return;
-
     loading = true;
     listEl.style.opacity = '0.4';
     listEl.style.pointerEvents = 'none';
 
-    fetch('/api/localita-sorelle?tipo=' + encodeURIComponent(tipo)
+    var url = '/api/localita-sorelle?tipo=' + encodeURIComponent(tipo)
       + '&id=' + encodeURIComponent(id)
-      + '&offset=' + encodeURIComponent(String(newOffset))
-      + '&limit=' + encodeURIComponent(String(limit)))
+      + '&offset=' + encodeURIComponent(String(nuovoOffset))
+      + '&limit=' + encodeURIComponent(String(limit))
+      + (q ? '&q=' + encodeURIComponent(q) : '');
+
+    fetch(url)
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       })
       .then(function (res) {
         if (!res || !res.items) return;
-        offset = newOffset;
+        offset = nuovoOffset;
         listEl.innerHTML = '';
-        res.items.forEach(function (s) { listEl.appendChild(renderCard(s)); });
+        if (!res.items.length) {
+          var vuoto = document.createElement('div');
+          vuoto.style.cssText = 'padding:14px;font-size:13px;color:#aaa;text-align:center;';
+          vuoto.textContent = q ? 'Nessun risultato.' : 'Nessuna località.';
+          listEl.appendChild(vuoto);
+        } else {
+          res.items.forEach(function (s) { listEl.appendChild(renderCard(s)); });
+        }
         var f = frecce();
-        if (f.up) f.up.disabled = (offset === 0);
+        if (f.up)   f.up.disabled   = (offset === 0);
         if (f.down) f.down.disabled = !res.hasMore;
       })
       .catch(function (e) {
@@ -911,7 +915,55 @@ window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
         listEl.style.opacity = '1';
         listEl.style.pointerEvents = 'auto';
       });
+  }
+
+  // ── Frecce ──
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest && ev.target.closest('.loc-sorelle-arrow');
+    if (!btn) return;
+    if (loading) return;
+    var dir = btn.getAttribute('data-dir');
+    var newOffset = dir === 'down' ? offset + limit : Math.max(0, offset - limit);
+    if (dir === 'up' && offset === 0) return;
+    caricaLista(newOffset);
   });
+
+  // ── Lente + form di ricerca ──
+  var searchBtn   = document.querySelector('.loc-search-btn');
+  var searchBox   = document.getElementById('loc-search-box');
+  var searchInput = document.getElementById('loc-search-input');
+  var searchClear = document.getElementById('loc-search-clear');
+  var sidebar     = listEl.closest('.oss-sidebar');
+
+  if (searchBtn && searchBox && searchInput && searchClear) {
+    searchBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      // su mobile, se la sidebar è chiusa, aprila
+      if (window.matchMedia('(max-width: 900px)').matches && sidebar && !sidebar.classList.contains('open')) {
+        sidebar.classList.add('open');
+      }
+      var opened = searchBox.classList.toggle('open');
+      if (opened) searchInput.focus();
+    });
+
+    // click dentro il box non deve attivare il toggle dell'header/sidebar
+    searchBox.addEventListener('click', function (ev) { ev.stopPropagation(); });
+
+    searchInput.addEventListener('input', function () {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(function () {
+        q = searchInput.value.trim();
+        caricaLista(0);
+      }, 300);
+    });
+
+    searchClear.addEventListener('click', function () {
+      searchInput.value = '';
+      q = '';
+      caricaLista(0);
+      searchInput.focus();
+    });
+  }
 })();
 // =====================================================
 // FILTRO EVENTI LOCALITÀ (attuali / passati)

@@ -58,7 +58,7 @@ if (url.pathname === '/api/localita-sorelle') {
     if (localita.tipo !== tipo) return json({ error: 'tipo non corrispondente' }, 400);
 
     // limit+1 per sapere se ci sono altri (paginazione lato Supabase)
-    const righe = await getLocalitaSorelle(localita, { limit: limit + 1, offset });
+    const righe = await getLocalitaSorelle(localita, { limit: limit + 1, offset, q });
     const hasMore = righe.length > limit;
     const pagina = righe.slice(0, limit);
 
@@ -69,6 +69,8 @@ if (url.pathname === '/api/localita-sorelle') {
     const tipoCur = localita.tipo;
     const provSlug = localita.provincia_slug || '';
     const comSlug = localita.comune_slug || '';
+    
+    const q = (url.searchParams.get('q') || '').trim();
 
     function urlSorella(s) {
       const sg = s.slug || slugLocalita(s.nome);
