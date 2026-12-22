@@ -1007,16 +1007,13 @@ window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
     html += '<div class="ev-body">';
     html += '<div>';
     html += '<span class="ev-date">' + esc(e.displayDate) + '</span>';
-    html += '<span class="ev-date">' + esc(e.displayDate) + '</span>';
+
     if (e.inCorso) {
       html += '<span class="badge-incorso">IN CORSO</span>';
     }
     if (e.festivalBadge) {
       html += '<span class="festival-badge" style="color:' + (e.passato ? '#888' : '#00838f') + ';">' + esc(e.festivalBadge) + '</span>';
     }    
-    if (e.festivalBadge) {
-      html += '<span class="festival-badge" style="color:' + (e.passato ? '#888' : '#00838f') + ';">' + esc(e.festivalBadge) + '</span>';
-    }
     if (e.mostraBadgeSvolto) {
       html += '<span class="badge-svolto">GIA SVOLTO</span>';
     }

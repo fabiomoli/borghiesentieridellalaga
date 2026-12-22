@@ -48,6 +48,7 @@ if (url.pathname === '/api/localita-sorelle') {
   const id = url.searchParams.get('id') || '';
   const offset = Math.max(0, parseInt(url.searchParams.get('offset') || '0', 10) || 0);
   const limit = Math.min(50, Math.max(1, parseInt(url.searchParams.get('limit') || '15', 10) || 15));
+  const q = (url.searchParams.get('q') || '').trim();
 
   if (!id || !tipo) return json({ error: 'parametri mancanti' }, 400);
   if (!['provincia', 'comune', 'frazione'].includes(tipo)) return json({ error: 'tipo non valido' }, 400);
@@ -69,8 +70,6 @@ if (url.pathname === '/api/localita-sorelle') {
     const tipoCur = localita.tipo;
     const provSlug = localita.provincia_slug || '';
     const comSlug = localita.comune_slug || '';
-    
-    const q = (url.searchParams.get('q') || '').trim();
 
     function urlSorella(s) {
       const sg = s.slug || slugLocalita(s.nome);
