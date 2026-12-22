@@ -774,7 +774,7 @@ body {
   .oss-layout-loc .oss-sidebar:not(.open) .mag-feed-arrows { display: none; }
 
   .oss-layout-loc .oss-sidebar .mag-feed-header { cursor: pointer; }
-  .oss-layout-loc .oss-sidebar .mag-sidebar-title::after { content: ' ▾'; font-size: 0.85em; }
+  .oss-layout-loc .oss-sidebar .mag-sidebar-title::after { content: ' ▾'; font-size: 1.30em; }
   .oss-layout-loc .oss-sidebar.open .mag-sidebar-title::after { content: ' ▴'; }
 }
 /* Ricerca località sorelle */
