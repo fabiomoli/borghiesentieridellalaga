@@ -888,7 +888,11 @@ window.apriModaleLocalitaSoloTesti = async function(tipo, id) {
 
     fetch(url)
       .then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
+        if (!r.ok) {
+          return r.text().then(function (t) {
+            throw new Error('HTTP ' + r.status + ' — ' + (t || '').slice(0, 500));
+          });
+        }
         return r.json();
       })
       .then(function (res) {
