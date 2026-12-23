@@ -3,12 +3,12 @@ import {
   trovaPagina, trovaPaginaPerLink, trovaLink, getFeeds, trovaLinkPerSlug,
   getLocalitaConPiuOpere, aggiungiFotoLocalita, aggiungiPrimoFiglio,
   getLocalitaPerId, getImmaginiLocalita, getEventiLocalita, getLocalitaSorelle,
-  getLocalitaBySlug, preparaEventoLocalita,
+  getLocalitaBySlug, preparaEventoLocalita, getPaginaSito,
   getLocalitaDettaglio, getSegnalazioniPerLocalita
 } from '../lib/supabase.js';
 import {
   renderArticolo, render404, eDinamico, renderOsservatorio, renderGestione,
-  renderLocalita, renderModaleLocalita
+  renderLocalita, renderModaleLocalita, renderPaginaSito
 } from '../lib/layout.js';
 import { tipoDa } from '../public/scripts/shared/comuni.js';
 import { slugLocalita, urlLocalitaFromLoc } from '../public/scripts/shared/localita-slug.js';
@@ -333,6 +333,56 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
     }), 500, { 'Cache-Control': 'no-store' });
   }
 }
+  // ─── ROTTE PAGINE SITO (a radice, slug-based) ───
+  if (url.pathname === '/' || url.pathname === '') {
+    try {
+      const ps = await getPaginaSito('home');
+      if (ps) {
+        const [resDoc, resSidebar] = await Promise.all([
+          context.env.ASSETS.fetch(new URL('/templates/documento-sito.html', url)),
+          context.env.ASSETS.fetch(new URL('/templates/sidebar-sito.html', url))
+        ]);
+        if (!resDoc.ok || !resSidebar.ok) throw new Error('Template sito non trovati');
+        const [templateDocumento, templateSidebar] = await Promise.all([resDoc.text(), resSidebar.text()]);
+        return risposta(renderPaginaSito({
+          link: ps.link,
+          html: ps.html,
+          templateDocumento,
+          templateSidebar
+        }), 200, { 'Cache-Control': 'public, max-age=300' });
+      }
+    } catch (e) {
+      console.error('[sito-home]', e);
+      return risposta('Errore temporaneo, riprova tra poco.', 500, { 'Cache-Control': 'no-store' });
+    }
+    if (typeof context.next === 'function') return context.next();
+    return risposta(render404({ request, contesto: 'sito-home', motivo: 'home non trovata in links/pagine' }), 404, { 'Cache-Control': 'public, max-age=300' });
+  }
+
+  if (segmenti.length === 1) {
+    const slugSito = segmenti[0];
+    try {
+      const ps = await getPaginaSito(slugSito);
+      if (ps) {
+        const [resDoc, resSidebar] = await Promise.all([
+          context.env.ASSETS.fetch(new URL('/templates/documento-sito.html', url)),
+          context.env.ASSETS.fetch(new URL('/templates/sidebar-sito.html', url))
+        ]);
+        if (!resDoc.ok || !resSidebar.ok) throw new Error('Template sito non trovati');
+        const [templateDocumento, templateSidebar] = await Promise.all([resDoc.text(), resSidebar.text()]);
+        return risposta(renderPaginaSito({
+          link: ps.link,
+          html: ps.html,
+          templateDocumento,
+          templateSidebar
+        }), 200, { 'Cache-Control': 'public, max-age=300' });
+      }
+    } catch (e) {
+      console.error('[sito-pagina]', e);
+      return risposta('Errore temporaneo, riprova tra poco.', 500, { 'Cache-Control': 'no-store' });
+    }
+    // Non è una pagina sito: passa al magazine (che farà 404 o context.next)
+  }
   // ─── ROTTE MAGAZINE (invariate) ───
   if (segmenti.length === 0 || TIPI.indexOf(segmenti[0]) < 0) {
     if (typeof context.next === 'function') return context.next();

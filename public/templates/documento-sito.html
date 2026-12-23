@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ pagina.titoloCompleto | escape }}</title>
+  <meta name="description" content="{{ pagina.descrizione | escape }}">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  {% if pagina.canonical %}
+  <link rel="canonical" href="{{ pagina.canonical | escape }}">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:site_name" content="{{ site.nomeBreve | escape }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ pagina.titoloCompleto | escape }}">
+  <meta property="og:description" content="{{ pagina.descrizione | escape }}">
+  <meta property="og:url" content="{{ pagina.canonical | escape }}">
+  <meta property="og:image" content="{{ pagina.image | escape }}">
+  {% endif %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600&family=Life+Savers:wght@400;700&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/generatoreBlog.css">
+  <link rel="stylesheet" href="/css/magazine.css">
+  {{ pagina.ld }}
+</head>
+<body>
+  {{ sidebarHtml }}
+  <div class="overlay" id="overlay"></div>
+  <div class="main-wrapper">
+    <div class="sito-body">{{ pagina.html }}</div>
+  </div>
+  <script src="/scripts/sito.js" defer></script>
+</body>
+</html>

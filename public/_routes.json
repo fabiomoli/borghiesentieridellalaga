@@ -1,5 +1,13 @@
 {
   "version": 1,
-  "include": ["/articoli/*", "/eventi/*", "/pubblicazioni/*", "/osservatorio/*", "/api/*", "/test-card", "/test-liquid", "/localita/*"],
-  "exclude": []
+  "include": ["/*"],
+  "exclude": [
+    "/css/*",
+    "/scripts/*",
+    "/templates/*",
+    "/images/*",
+    "/favicon.ico",
+    "/robots.txt",
+    "/sitemap.xml"
+  ]
 }

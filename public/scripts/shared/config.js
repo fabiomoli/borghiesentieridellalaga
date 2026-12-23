@@ -5,7 +5,8 @@ export const SITE = {
   magazine: 'https://magazine.borghiesentieridellalaga.it',
   logo: 'https://res.cloudinary.com/diqe1lbox/image/upload/v1796642584/Logo_organizzazione_Borghi_e_sentieri_v5eclq.webp',
   immagineDefault: 'https://res.cloudinary.com/diqe1lbox/image/upload/v1784743885/paese-montagna-placeholder_re7c5k.svg',
-  headerPanorama: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600&q=80&auto=format&fit=crop'
+  headerPanorama: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600&q=80&auto=format&fit=crop',
+  sitoHome: '/',
 };
 
 export const SUPABASE_URL = 'https://qzmhvuctgjvvqtybxmzo.supabase.co';
@@ -54,4 +55,32 @@ export const MENU = [
   ] },
   { label: 'Comuni e frazioni', path: '/comuni-e-frazioni2/' },
   { label: 'Galleria foto e video', path: '/galleria-foto-e-video/' }
+];
+export const MENU_SITO = [
+  { label: 'Home', href: '/' },
+  { label: 'Chi siamo', href: '/chi-siamo/', figli: [
+    { label: "L'impatto delle nostre azioni", href: '/impatto-delle-nostre-azioni/' },
+    { label: 'I nostri progetti', href: '/i-nostri-progetti/' },
+    { label: 'I nostri riconoscimenti', href: '/i-nostri-riconoscimenti/' },
+    { label: 'Oltre il sentiero', href: '/oltre-il-sentiero-turismo-lento-e-rigenerazione/' }
+  ]},
+  { label: 'Contatti', href: '/contatti/' },
+  { label: 'Donazioni', href: '/donazioni/' },
+  { label: 'Festival Culturale dei Borghi Rurali della Laga', href: '/festival-culturale-dei-borghi-rurali-della-laga/', figli: [
+    { label: 'Eventi 2026', href: '/eventi-2026/' },
+    { label: 'Le Edizioni del Festival', href: '/le-edizioni-del-festival/' }
+  ]},
+  { label: 'Osservatorio di Prossimità', href: '/osservatorio-di-prossimita/' },
+  { label: 'Osservatorio Editoriale', href: '/osservatorio/', figli: [
+    { label: 'Opere e biblioteche per località', href: '/opere-per-localita/' },
+    { label: 'Visita le biblioteche dei Monti della Laga', href: '/visita-le-biblioteche-dei-monti-della-laga/' }
+  ]},
+  { label: 'La Laga racconta', href: '/la-laga-racconta/' },
+  { label: 'Blog', href: '/blog/' },
+  { label: 'Ufficio Stampa', href: '/ufficio-stampa/', figli: [
+    { label: 'Cronache dalla Laga', href: '/cronache-dalla-laga/' },
+    { label: 'La rivista Radici', href: '/la-rivista-radici/' }
+  ]},
+  { label: 'Comuni e frazioni', href: '/comuni-e-frazioni2/' },
+  { label: 'Galleria foto e video', href: '/galleria-foto-e-video/' }
 ];
