@@ -1,9 +1,9 @@
 <aside class="sidebar" id="sidebar">
   <div class="sidebar__logo">
-    {% if site.logo %}<img src="https://d36e19f3cf.clvaw-cdnwnd.com/3408f0aa35056903a1a5ba3b8f240cca/200000081-65f5465f56/700/Logo%20organizzazione%20Borghi%20e%20sentieri.webp?ph=d36e19f3cf" alt="Logo" onerror="this.style.display='none'">{% endif %}
+    {% if logo %}<img src="{{ logo | escape }}" alt="Logo" onerror="this.style.display='none'">{% endif %}
   </div>
-  <h2 class="sidebar__title">{{ site.nomeBreve | escape }}</h2>
+  <h2 class="sidebar__title">{{ nome | escape }}</h2>
   <ul class="sidebar__nav">
-    {{ sidebarHtml }}
+    {{ menuHtml }}
   </ul>
 </aside>
