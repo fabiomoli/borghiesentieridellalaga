@@ -213,7 +213,7 @@
        MAIN WRAPPER
        ===================================================== */
     .main-wrapper {
-    /*  margin-left: var(--sidebar-w); */
+      margin-left: var(--sidebar-w);
       flex: 1; display: flex;
       flex-direction: column; min-height: 100vh;
       overflow: visible;
@@ -465,3 +465,250 @@
     z-index: 10000;
   }
 }    
+
+/* =========================================================
+   PAGINA GENERATA - STILI ISOLATI
+   Prefisso classi: bsl-pg-
+   ========================================================= */
+
+.bsl-pg-page {
+  width: 100%;
+  max-width: 1100px;
+  height: auto;
+  background: #ffffff;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+.bsl-pg-page,
+.bsl-pg-page *,
+.bsl-pg-page *::before,
+.bsl-pg-page *::after {
+  box-sizing: border-box;
+}
+
+.bsl-pg-page ul,
+.bsl-pg-page ol {
+  padding-left: 1.5em;
+  margin: 0.5em 0;
+}
+
+.bsl-pg-page ul {
+  list-style: disc;
+}
+
+.bsl-pg-page ol {
+  list-style: decimal;
+}
+
+.bsl-pg-page li {
+  margin: 0.2em 0;
+}
+
+/* Correzioni layout editor */
+.bsl-pg-page .bsl-pg-row-member > div:not([class]) {
+  margin-left: 0 !important;
+}
+
+/* Allineamenti Quill */
+.bsl-pg-page .ql-align-left {
+  text-align: left !important;
+}
+
+.bsl-pg-page .ql-align-center {
+  text-align: center !important;
+}
+
+.bsl-pg-page .ql-align-right {
+  text-align: right !important;
+}
+
+.bsl-pg-page .ql-align-justify {
+  text-align: justify !important;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+  .bsl-pg-page {
+    overflow-x: hidden;
+  }
+
+  /* Righe normali: disposizione verticale */
+  .bsl-pg-page
+  .bsl-pg-row-group:not(.bsl-pg-img-row-group):not(.bsl-pg-inner-row-group) {
+    flex-direction: column !important;
+    min-height: unset !important;
+  }
+
+  /* Righe interne: mantengono la disposizione orizzontale */
+  .bsl-pg-page .bsl-pg-inner-row-group {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    min-height: unset !important;
+  }
+
+  .bsl-pg-page .bsl-pg-inner-row-group .bsl-pg-row-spacer {
+    display: none !important;
+  }
+
+  /* Righe contenenti immagini */
+  .bsl-pg-page .bsl-pg-img-row-group {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    min-height: unset !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
+  }
+
+  .bsl-pg-page .bsl-pg-img-row-group .bsl-pg-row-spacer {
+    display: none !important;
+  }
+
+  .bsl-pg-page .bsl-pg-img-row-group .bsl-pg-row-member {
+    flex: 1 1 80px !important;
+    min-width: 80px !important;
+    max-width: 100% !important;
+    width: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  .bsl-pg-page
+  .bsl-pg-img-row-group[data-img-count="2"] .bsl-pg-row-member {
+    flex: 1 1 calc(50% - 4px) !important;
+    max-width: 50% !important;
+  }
+
+  .bsl-pg-page
+  .bsl-pg-img-row-group[data-img-count="3"] .bsl-pg-row-member {
+    flex: 1 1 calc(33% - 4px) !important;
+    max-width: 33.33% !important;
+  }
+
+  .bsl-pg-page
+  .bsl-pg-img-row-group[data-img-count="4"] .bsl-pg-row-member {
+    flex: 1 1 calc(50% - 4px) !important;
+    max-width: 50% !important;
+  }
+
+  .bsl-pg-page
+  .bsl-pg-img-row-group[data-img-count="5"] .bsl-pg-row-member,
+  .bsl-pg-page
+  .bsl-pg-img-row-group[data-img-count="6"] .bsl-pg-row-member {
+    flex: 1 1 calc(33% - 4px) !important;
+    max-width: 33.33% !important;
+  }
+
+  .bsl-pg-page .bsl-pg-img-row-group .bsl-pg-row-member img {
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+  }
+
+  .bsl-pg-page .bsl-pg-row-spacer {
+    display: none !important;
+  }
+
+  /* Colonne normali */
+  .bsl-pg-page
+  .bsl-pg-row-group:not(.bsl-pg-img-row-group):not(.bsl-pg-inner-row-group)
+  .bsl-pg-row-member {
+    width: 100% !important;
+    flex: none !important;
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+  }
+
+  /* Colonne interne */
+  .bsl-pg-page .bsl-pg-inner-row-group .bsl-pg-row-member {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  .bsl-pg-page
+  .bsl-pg-inner-row-group .bsl-pg-row-member:last-child {
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .bsl-pg-page
+  .bsl-pg-inner-row-group .bsl-pg-row-member:last-child > * {
+    width: auto !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Elementi immagine */
+  .bsl-pg-page [data-img-member] {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .bsl-pg-page [data-img-member] img {
+    width: 100% !important;
+    height: auto !important;
+    flex-shrink: 1 !important;
+    min-width: 0 !important;
+  }
+
+  .bsl-pg-page [data-img-member] a {
+    width: 100% !important;
+    flex-shrink: 1 !important;
+    min-width: 0 !important;
+    display: block !important;
+  }
+
+  /* Contenuti interni */
+  .bsl-pg-page
+  .bsl-pg-row-member > *:not(.blog-grid-wrapper):not(.bsl-custom-wrapper):not(.bsl-card-grid) {
+    max-width: 100% !important;
+    flex: none !important;
+    box-sizing: border-box !important;
+  }
+
+  .bsl-pg-page
+  .bsl-pg-row-member *:not(.blog-grid-outer):not(.blog):not(.bsl-card-grid):not(.bsl-col):not(.bsl-card):not(.bsl-card *) {
+    flex-shrink: 1 !important;
+    max-width: 100% !important;
+  }
+
+  .bsl-pg-page [data-id] {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .bsl-pg-page [data-id] > *:not(.blog-grid-wrapper) {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  .bsl-pg-page .bsl-pg-row-member > * {
+    margin-left: 0 !important;
+  }
+
+  .bsl-pg-page img:not(.maplibregl-marker img):not(.bsl-card img) {
+    max-width: 100% !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  .bsl-pg-page .maplibregl-marker img {
+    width: 32px !important;
+    height: 32px !important;
+    max-width: none !important;
+  }
+}
