@@ -351,11 +351,11 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
           templateSidebar
         }), 200, { 'Cache-Control': 'public, max-age=300' });
       }
-    } catch (e) {
-      console.error('[sito-home]', e);
-      return risposta('Errore temporaneo, riprova tra poco.', 500, { 'Cache-Control': 'no-store' });
-    }
-    if (typeof context.next === 'function') return context.next();
+  } catch (e) {
+    if (e && !e.modulo) e.modulo = 'rotta sito-home';
+    throw e;   // lasciamo gestire a onRequest / rispostaErrore
+  }
+  if (typeof context.next === 'function') return context.next();
     return risposta(render404({ request, contesto: 'sito-home', motivo: 'home non trovata in links/pagine' }), 404, { 'Cache-Control': 'public, max-age=300' });
   }
 
@@ -378,8 +378,8 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         }), 200, { 'Cache-Control': 'public, max-age=300' });
       }
     } catch (e) {
-      console.error('[sito-pagina]', e);
-      return risposta('Errore temporaneo, riprova tra poco.', 500, { 'Cache-Control': 'no-store' });
+      if (e && !e.modulo) e.modulo = 'rotta sito-home';
+      throw e;   // lasciamo gestire a onRequest / rispostaErrore
     }
     // Non è una pagina sito: passa al magazine (che farà 404 o context.next)
   }
