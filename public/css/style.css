@@ -717,7 +717,17 @@ ul {
   border-radius: 2px;
   margin-bottom: 6px;
 }
-
+.bsl-split-header {
+    font-family: 'Josefin Sans Flex', Josefin-Sans-Flex-Fallback, Apple Color Emoji, Noto Color Emoji, sans-serif;
+    font-size: 1.4rem;
+    color: #00838F !important;
+    border-bottom: 1px solid #cce0d2;
+    padding-bottom: 8px;
+    margin-bottom: 5px;
+    font-weight: 530 !important;
+    letter-spacing: 0.5px;
+    word-wrap: break-word;
+    line-height: 1.2;
 /* =====================================================
    RESPONSIVE
    ===================================================== */
