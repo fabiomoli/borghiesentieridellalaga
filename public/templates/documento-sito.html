@@ -25,6 +25,16 @@
   {{ pagina.ld }}
 </head>
 <body>
+  <header class="mobile-navbar" id="mobile-navbar">
+    <div class="mobile-navbar__brand">
+      {% if site.logo %}<img class="mobile-navbar__logo" src="{{ site.logo | escape }}" alt="Logo" onerror="this.style.display='none'">{% endif %}
+      <span class="mobile-navbar__title">{{ site.nomeBreve | escape }}</span>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Apri menu"
+            aria-expanded="false" aria-controls="sidebar">
+      <span></span><span></span><span></span>
+    </button>
+  </header>  
   {{ sidebarHtml }}
   <div class="overlay" id="overlay"></div>
   <div class="main-wrapper">
