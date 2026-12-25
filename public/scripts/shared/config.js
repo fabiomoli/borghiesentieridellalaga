@@ -1,6 +1,6 @@
 export const SITE = {
   nome: 'Borghi e Sentieri della Laga ODV',
-  nomeBreve: 'Borghi e Sentieri della Laga',
+  nomeBreve: 'Borghi e Sentieri della Laga OdV',
   base: 'https://www.borghiesentieridellalaga.it',
   magazine: 'https://magazine.borghiesentieridellalaga.it',
   logo: 'https://res.cloudinary.com/diqe1lbox/image/upload/v1796642584/Logo_organizzazione_Borghi_e_sentieri_v5eclq.webp',
