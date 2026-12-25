@@ -13,11 +13,11 @@
       --bg-subtle:    #f7f7f5;
       --sidebar-w:    250px;
       --font-display: 'Life Savers', Life-Savers-Fallback, 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
-      --font-body:    'Source Sans 3', 'Helvetica Neue', sans-serif;
+      --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+/*      --font-body:    'Source Sans 3', 'Helvetica Neue', sans-serif; */
       --radius:       4px;
       --shadow:       0 2px 8px rgba(0,0,0,.12);
     }
-
     /* =====================================================
        RESET & BASE
        ===================================================== */
