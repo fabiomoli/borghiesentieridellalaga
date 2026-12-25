@@ -41,17 +41,7 @@
   #bsl-filtri-globali .bsl-select-wrapper {
     display: none !important;
   }
-  /* La barra diventa un grid a 2 colonne: label fissa | select espandibile */
-  #bsl-filtri-globali {
-    display: grid !important;
-    grid-template-columns: 72px 1fr;
-    align-items: center;
-    gap: 6px 8px;
-    max-width: 320px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-  /* Mostra le due righe select come "display:contents" → i loro figli
+    /* Mostra le due righe select come "display:contents" → i loro figli
      entrano direttamente nella griglia del padre */
   #bsl-filtri-globali .bsl-select-periodo-mobile,
   #bsl-filtri-globali .bsl-select-wrapper {
