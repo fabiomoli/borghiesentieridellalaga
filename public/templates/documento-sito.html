@@ -22,6 +22,17 @@
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/generatoreBlog.css">
   <link rel="stylesheet" href="/css/magazine.css">
+<style>
+  /* Padding orizzontale del contenuto pagina su mobile (solo pagine sito).
+     L'hero (fuori da .page) resta full-width del body. */
+  @media (max-width: 768px) {
+    .sito-body > .page {
+      padding-left: 16px;
+      padding-right: 16px;
+      box-sizing: border-box;
+    }
+  }
+</style>  
   {{ pagina.ld }}
 </head>
 <body>
