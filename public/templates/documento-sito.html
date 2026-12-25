@@ -23,16 +23,23 @@
   <link rel="stylesheet" href="/css/generatoreBlog.css">
   <link rel="stylesheet" href="/css/magazine.css">
 <style>
-  /* Padding orizzontale del contenuto pagina su mobile (solo pagine sito).
-     L'hero (fuori da .page) resta full-width del body. */
+  /* Card del contenuto su mobile — stessa estetica di .mag-article-wrapper
+     del magazine. L'hero (fuori da .page) resta full-width del body. */
   @media (max-width: 768px) {
     .sito-body > .page {
-      padding-left: 16px;
-      padding-right: 16px;
+      background: #ffffff !important;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      border: 1px solid #eaeaea;
+      margin: 16px 15px 24px;
+      padding: 20px 10px;
       box-sizing: border-box;
+      width: auto !important;
+      max-width: none !important;
+      overflow: hidden;
     }
   }
-</style>  
+</style>
   {{ pagina.ld }}
 </head>
 <body>
