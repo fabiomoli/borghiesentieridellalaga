@@ -383,6 +383,68 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
     }
     // Non è una pagina sito: passa al magazine (che farà 404 o context.next)
   }
+  // ─── ROTTA /l/:slug (articoli migrati da Webnode) ───
+  if (segmenti.length === 2 && segmenti[0] === 'l' && /^[a-z0-9-]+$/.test(segmenti[1])) {
+    const slugLegacy = segmenti[1];
+    try {
+      const pagina = await trovaPagina(slugLegacy);
+      if (!pagina) {
+        return risposta(render404({
+          request,
+          contesto: 'rotta /l/:slug',
+          motivo: 'pagina non trovata (pagine.slug = slugLegacy)',
+          dettagli: { slugLegacy }
+        }), 404, { 'Cache-Control': 'public, max-age=300' });
+      }
+      const link = await trovaLink(pagina);
+      if (!link) {
+        return risposta(render404({
+          request,
+          contesto: 'rotta /l/:slug',
+          motivo: 'link non trovato per la pagina',
+          dettagli: { slugLegacy, paginaSlug: pagina.slug, linkId: pagina.link_id || '' }
+        }), 404, { 'Cache-Control': 'public, max-age=300' });
+      }
+
+      const tipo = tipoDa(link.blog);
+
+      const feeds = await getFeeds([
+        ['BLOG', 'CRONACHE DALLA LAGA'],
+        ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
+      ], 5);
+      const feedBlog = feeds[0], feedFestival = feeds[1];
+      const [resCard, resDocumento] = await Promise.all([
+        context.env.ASSETS.fetch(new URL('/templates/card-feed.html', url)),
+        context.env.ASSETS.fetch(new URL('/templates/documento-feed.html', url))
+      ]);
+      if (!resCard.ok || !resDocumento.ok) throw new Error('Template magazine non trovati');
+      const [templateCard, templateDocumento] = await Promise.all([resCard.text(), resDocumento.text()]);
+
+      const canonicalOverride = String(SITE.magazine || '').replace(/\/$/, '') + '/l/' + slugLegacy + '/';
+
+      return risposta(renderArticolo({
+        tipo: tipo,
+        pagina: pagina,
+        link: link,
+        feedBlog: feedBlog,
+        feedFestival: feedFestival,
+        templateCard: templateCard,
+        templateDocumento: templateDocumento,
+        feedDiag: 'legacy l/' + slugLegacy,
+        canonicalOverride: canonicalOverride
+      }), 200, {
+        'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
+      });
+    } catch (e) {
+      console.error('[legacy /l]', e);
+      return risposta(render404({
+        request,
+        contesto: 'rotta /l/:slug',
+        motivo: 'errore interno',
+        errore: e
+      }), 500, { 'Cache-Control': 'no-store' });
+    }
+  }  
   // ─── ROTTE MAGAZINE (invariate) ───
   if (segmenti.length === 0 || TIPI.indexOf(segmenti[0]) < 0) {
     if (typeof context.next === 'function') return context.next();
