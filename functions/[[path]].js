@@ -4,7 +4,7 @@ import {
   getLocalitaConPiuOpere, aggiungiFotoLocalita, aggiungiPrimoFiglio,
   getLocalitaPerId, getImmaginiLocalita, getEventiLocalita, getLocalitaSorelle,
   getLocalitaBySlug, preparaEventoLocalita, getPaginaSito,
-  getLocalitaDettaglio, getSegnalazioniPerLocalita
+  getLocalitaDettaglio, getSegnalazioniPerLocalita, getImmaginiComunicatoCorrelate
 } from '../lib/supabase.js';
 import {
   renderArticolo, render404, eDinamico, renderOsservatorio, renderGestione,
@@ -421,11 +421,15 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
       const [templateCard, templateDocumento] = await Promise.all([resCard.text(), resDocumento.text()]);
 
       const canonicalOverride = String(SITE.magazine || '').replace(/\/$/, '') + '/l/' + slugLegacy + '/';
-
+      let linkEff = link;
+      if (link.blog === 'PUBBLICAZIONI' && !String(link.image || '').trim()) {
+        const corr = await getImmaginiComunicatoCorrelate(link.id).catch(() => []);
+        if (corr.length) linkEff = { ...link, _correlatiImmagini: corr };
+      }
       return risposta(renderArticolo({
         tipo: tipo,
         pagina: pagina,
-        link: link,
+        link: linkEff,
         feedBlog: feedBlog,
         feedFestival: feedFestival,
         templateCard: templateCard,

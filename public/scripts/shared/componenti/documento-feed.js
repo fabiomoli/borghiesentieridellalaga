@@ -283,7 +283,37 @@ export function arricchisciCorpo(corpo, articolo) {
       corpoFinale = topHtml + corpoFinale;
     }
   }
+  // Immagini correlate (comunicato → eventi che lo referenziano via id_comunicato)
+  // Replica iniettaComunicatiCorrelati del footer unificato Webnode
+  if (Array.isArray(articolo._correlatiImmagini) && articolo._correlatiImmagini.length) {
+    const imgs = articolo._correlatiImmagini.slice(0, 4);
+    const n = imgs.length;
+    let blocco = '';
+    if (n === 1) {
+      blocco = `<div style="margin:20px 0;">
+        <img src="${escapeAttr(imgs[0].image)}" alt="${escapeAttr(imgs[0].titolo || '')}" style="width:100%;height:auto;display:block;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.12);">
+      </div>`;
+    } else if (n === 2) {
+      blocco = `<div style="margin:20px 0;">
+        ${imgs.map(i => `<div style="margin-bottom:16px;"><img src="${escapeAttr(i.image)}" alt="${escapeAttr(i.titolo || '')}" style="width:100%;height:auto;display:block;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.12);"></div>`).join('')}
+      </div>`;
+    } else {
+      const cls = 'bsl-n' + Math.min(n, 4);
+      blocco = `<div class="bsl-com-correlati ${cls}">
+        ${imgs.map(i => `<figure class="bsl-com-correlati-item"><img src="${escapeAttr(i.image)}" alt="${escapeAttr(i.titolo || '')}"></figure>`).join('')}
+      </div>`;
+    }
 
+    // Inietta dopo le pills (topHtml), prima di el-5 (contenuto)
+    const regexEl5 = /(<div[^>]*data-id="el-5"[^>]*>)/i;
+    if (regexEl5.test(corpoFinale)) {
+      corpoFinale = corpoFinale.replace(regexEl5, `${blocco}\n$1`);
+    } else if (/<\/h1>/i.test(corpoFinale)) {
+      corpoFinale = corpoFinale.replace(/<\/h1>/i, `</h1>\n${blocco}`);
+    } else {
+      corpoFinale = blocco + corpoFinale;
+    }
+  }
   // Blocchi in fondo (testimonianze, rassegna, galleria, generic)
   corpoFinale = corpoFinale + blocksHtml;
 
