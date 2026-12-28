@@ -838,3 +838,44 @@ body {
   padding: 0 4px;
 }
 .loc-search-clear:hover { color: #c0392b; }
+/* =====================================================
+   ARTICOLI MIGRATI da Webnode
+   Titolo/data inseriti dal migratore senza inline style
+   ===================================================== */
+
+/* Titolo (nel <div id="titolo"><h1>…</h1></div>) */
+#titolo h1 {
+  color: #00838F;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0 0 18px 0;
+  text-align: center;
+}
+
+/* Data (data-id el-3) */
+.mag-article-wrapper [data-id="el-3"] {
+  text-align: center;
+}
+
+/* Titoli interni del body migrato (Webnode usa h2/h3 dentro .b-text-c) */
+.migrato-body h2,
+.migrato-body h3 {
+  color: #00838F;
+  font-family: 'Josefin Sans', sans-serif;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 24px 0 12px;
+}
+.migrato-body h2 { font-size: 1.4rem; }
+.migrato-body h3 { font-size: 1.2rem; }
+
+/* Webnode mette <ul><li> dentro h2/h3 (per es. "Rassegna Stampa"):
+   il browser mostra il pallino e il rientro → li togliamo */
+.migrato-body h2 ul,
+.migrato-body h3 ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
