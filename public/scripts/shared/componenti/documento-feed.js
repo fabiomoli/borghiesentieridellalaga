@@ -91,44 +91,7 @@ export function documento(o) {
 
   const menuHeaderHtml = `<nav class="mag-header-nav" id="mag-header-nav">${vociMenu}</nav>`;
 
-  const { pillsHtml, navHtml, blocksHtml } = generaFooterHtml(o.articolo);
-  
-  let corpoFinale = o.corpo;
-
-  // Lightbox: la prima immagine del contenuto (locandina dell'evento) apre l'immagine a grandezza naturale
-  corpoFinale = corpoFinale.replace(/<img\b(?![^>]*\bdata-full=)([^>]*?)\bsrc="([^"]+)"/i,
-    (m, pre, src) => '<img data-full="' + src + '"' + pre + 'src="' + src + '"');
-  
-  // Inietta la barra (pillole + nav) subito dopo la data o all'inizio del contenuto
-  let topHtml = '';
-  if (pillsHtml || navHtml) {
-      topHtml = '<div class="mag-top-bar">' + pillsHtml + navHtml + '</div>';
-  }
-
-  if (topHtml) {
-      // Cerca il blocco della data (el-3) e quello del contenuto (el-5)
-      const regexEl3ToEl5 = /(<div[^>]*data-id="el-3"[^>]*>[\s\S]*?)(?=<div[^>]*data-id="el-5")/i;
-      const regexEl5 = /(<div[^>]*data-id="el-5"[^>]*>)/i;
-
-      if (regexEl3ToEl5.test(corpoFinale)) {
-          // Inserisce la barra e le pillole esattamente dopo la data e prima del testo
-          corpoFinale = corpoFinale.replace(regexEl3ToEl5, `$1\n${topHtml}\n`);
-      } else if (regexEl5.test(corpoFinale)) {
-          // Se non c'è la data, mette prima del contenuto
-          corpoFinale = corpoFinale.replace(regexEl5, `${topHtml}\n$1`);
-      } else {
-          // Fallback: cerca l'h1 e inserisce dopo, altrimenti in cima
-          const h1Match = corpoFinale.match(/<\/h1>/i);
-          if (h1Match) {
-              corpoFinale = corpoFinale.replace(/<\/h1>/i, `</h1>\n${topHtml}\n`);
-          } else {
-              corpoFinale = topHtml + corpoFinale;
-          }
-      }
-  }
-  
-  // Aggiunge i blocchi (testimonianze, ecc.) in fondo al contenuto
-  corpoFinale = corpoFinale + blocksHtml;
+  const corpoFinale = arricchisciCorpo(o.corpo, o.articolo);
 
   // Dati per il template principale.
   const dati = {
@@ -223,6 +186,7 @@ function pillola(l) {
 }
 
 export function generaFooterHtml(link) {
+  if (!link) return { pillsHtml: '', navHtml: '', blocksHtml: '' };
   const localita = [];
   const arr = Array.isArray(link.links_localita) ? link.links_localita : [];
   arr.sort((a, b) => (a.ordine || 0) - (b.ordine || 0)).forEach(ll => {
@@ -289,4 +253,39 @@ export function generaFooterHtml(link) {
     : '';
 
   return { pillsHtml, navHtml, blocksHtml };
+}
+export function arricchisciCorpo(corpo, articolo) {
+  if (!articolo) return corpo || '';
+  const { pillsHtml, navHtml, blocksHtml } = generaFooterHtml(articolo);
+  let corpoFinale = corpo || '';
+
+  // Lightbox: prima immagine del contenuto
+  corpoFinale = corpoFinale.replace(
+    /<img\b(?![^>]*\bdata-full=)([^>]*?)\bsrc="([^"]+)"/i,
+    (m, pre, src) => '<img data-full="' + src + '"' + pre + 'src="' + src + '"'
+  );
+
+  // Pills + nav (stessa logica di documento())
+  let topHtml = '';
+  if (pillsHtml || navHtml) {
+    topHtml = '<div class="mag-top-bar">' + pillsHtml + navHtml + '</div>';
+  }
+  if (topHtml) {
+    const regexEl3ToEl5 = /(<div[^>]*data-id="el-3"[^>]*>[\s\S]*?)(?=<div[^>]*data-id="el-5")/i;
+    const regexEl5 = /(<div[^>]*data-id="el-5"[^>]*>)/i;
+    if (regexEl3ToEl5.test(corpoFinale)) {
+      corpoFinale = corpoFinale.replace(regexEl3ToEl5, `$1\n${topHtml}\n`);
+    } else if (regexEl5.test(corpoFinale)) {
+      corpoFinale = corpoFinale.replace(regexEl5, `${topHtml}\n$1`);
+    } else if (/<\/h1>/i.test(corpoFinale)) {
+      corpoFinale = corpoFinale.replace(/<\/h1>/i, `</h1>\n${topHtml}\n`);
+    } else {
+      corpoFinale = topHtml + corpoFinale;
+    }
+  }
+
+  // Blocchi in fondo (testimonianze, rassegna, galleria, generic)
+  corpoFinale = corpoFinale + blocksHtml;
+
+  return corpoFinale;
 }
