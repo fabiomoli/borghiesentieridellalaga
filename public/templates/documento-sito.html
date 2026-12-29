@@ -10,18 +10,28 @@
   <link rel="canonical" href="{{ pagina.canonical | escape }}">
   <meta property="og:locale" content="it_IT">
   <meta property="og:site_name" content="{{ site.nomeBreve | escape }}">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="{{ pagina.ogType | default: 'website' | escape }}">
   <meta property="og:title" content="{{ pagina.titoloCompleto | escape }}">
   <meta property="og:description" content="{{ pagina.descrizione | escape }}">
   <meta property="og:url" content="{{ pagina.canonical | escape }}">
   <meta property="og:image" content="{{ pagina.image | escape }}">
+  {% if pagina.published %}
+  <meta property="article:published_time" content="{{ pagina.published | escape }}">
   {% endif %}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ pagina.titoloCompleto | escape }}">
+  <meta name="twitter:description" content="{{ pagina.descrizione | escape }}">
+  <meta name="twitter:image" content="{{ pagina.image | escape }}">
+  {% endif %}
+  {{ faviconHtml }}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600&family=Life+Savers:wght@400;700&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/generatoreBlog.css">
   <link rel="stylesheet" href="/css/magazine.css">
+  <style>{{ fixStile }}</style>
+  {{ stiliHtml }}
 <style>
   /* Card del contenuto su mobile — stessa estetica di .mag-article-wrapper
      del magazine. L'hero (fuori da .page) resta full-width del body. */
@@ -60,6 +70,21 @@
   <div class="overlay" id="overlay"></div>
   <div class="main-wrapper">
     <div class="sito-body">{{ pagina.html }}</div>
+    {% if pagina.mostraShare %}
+    <div id="fb-share-bar" style="display:block;text-align:center;margin-top:40px;padding:20px;border-top:1px solid #eee;">
+      <a href="javascript:void(0)" onclick="window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.href), 'facebook-share-dialog', 'width=626,height=436'); return false;" style="display:inline-block;line-height:0;">
+        <img src="https://res.cloudinary.com/diqe1lbox/image/upload/v1782995860/rassegna-stampa/msafjdky2zfpdgldyxq7.jpg" alt="Condividi su Facebook" style="width:140px;height:auto;">
+      </a>
+    </div>
+    {% endif %}
+    <footer class="site-footer" style="margin-top:40px;">
+      <p>
+        <strong>{{ site.nome | escape }}</strong><br>
+        Organizzazione di volontariato per la rivalutazione sociale e culturale delle montagne della Laga<br>
+        <a href="{{ site.base | escape }}/contatti/">Contatti</a> &nbsp;&middot;&nbsp;
+        <a href="{{ site.base | escape }}/">Sito principale</a>
+      </p>
+    </footer>
   </div>
   <script src="/scripts/sito.js" defer></script>
 </body>
