@@ -413,8 +413,9 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
       ], 5);
       const feedBlog = feeds[0], feedFestival = feeds[1];
+
       const [resCard, resDocumento] = await Promise.all([
-        context.env.ASSETS.fetch(new URL('/templates/card-feed.html', url)),
+        tipo.indexOf ('festival') >= 0 ? context.env.ASSETS.fetch(new URL('/templates/sidebar-sito.html', url)) : context.env.ASSETS.fetch(new URL('/templates/card-feed.html', url)),
         context.env.ASSETS.fetch(new URL('/templates/documento-feed.html', url))
       ]);
       if (!resCard.ok || !resDocumento.ok) throw new Error('Template magazine non trovati');
