@@ -32,7 +32,10 @@ export async function onRequest(context) {
     return rispostaErrore(e, context.request, { status: 500, env: context.env });
   }
 }
-
+async function isHomePage(url)
+{
+  return url.pathname === '/' || url.pathname === '';
+}
 async function gestisci(context) {
   const request = context.request;
   if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -334,7 +337,7 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
   }
 }
   // ─── ROTTE PAGINE SITO (a radice, slug-based) ───
-  if (url.pathname === '/' || url.pathname === '') {
+  if (isHomePage(url)) {
     try {
       const ps = await getPaginaSito('home');
       if (ps) {
