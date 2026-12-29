@@ -406,6 +406,43 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         }), 404, { 'Cache-Control': 'public, max-age=300' });
       }
 
+      const canonicalOverride = String(SITE.magazine || '').replace(/\/$/, '') + '/l/' + slugLegacy + '/';
+      const isPubblicazione = String(link.blog || '').trim().toUpperCase() === 'PUBBLICAZIONI';
+
+      // I comunicati stampa migrati (blog = "PUBBLICAZIONI") restano nel layout del magazine
+      if (isPubblicazione) {
+        const tipo = tipoDa(link.blog);
+        const [feeds, resCard, resDocumento, corr] = await Promise.all([
+          getFeeds([
+            ['BLOG', 'CRONACHE DALLA LAGA'],
+            ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
+          ], 5),
+          context.env.ASSETS.fetch(new URL('/templates/card-feed.html', url)),
+          context.env.ASSETS.fetch(new URL('/templates/documento-feed.html', url)),
+          !String(link.image || '').trim()
+            ? getImmaginiComunicatoCorrelate(link.id).catch(() => [])
+            : Promise.resolve([])
+        ]);
+        if (!resCard.ok || !resDocumento.ok) throw new Error('Template magazine non trovati');
+        const [templateCard, templateDocumento] = await Promise.all([resCard.text(), resDocumento.text()]);
+        const linkEff = corr.length ? { ...link, _correlatiImmagini: corr } : link;
+
+        return risposta(renderArticolo({
+          tipo: tipo,
+          pagina: pagina,
+          link: linkEff,
+          feedBlog: feeds[0],
+          feedFestival: feeds[1],
+          templateCard: templateCard,
+          templateDocumento: templateDocumento,
+          feedDiag: 'legacy l/' + slugLegacy,
+          canonicalOverride: canonicalOverride
+        }), 200, {
+          'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
+        });
+      }
+
+      // Tutte le altre pagine/eventi migrati su /l/:slug usano il layout del sito (sidebar menu)
       const [resDoc, resSidebar] = await Promise.all([
         context.env.ASSETS.fetch(new URL('/templates/documento-sito.html', url)),
         context.env.ASSETS.fetch(new URL('/templates/sidebar-sito.html', url))
@@ -416,14 +453,8 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         resSidebar.text()
       ]);
 
-      const canonicalOverride = String(SITE.magazine || '').replace(/\/$/, '') + '/l/' + slugLegacy + '/';
-      let linkEff = link;
-      if (link.blog === 'PUBBLICAZIONI' && !String(link.image || '').trim()) {
-        const corr = await getImmaginiComunicatoCorrelate(link.id).catch(() => []);
-        if (corr.length) linkEff = { ...link, _correlatiImmagini: corr };
-      }
       return risposta(renderPaginaSito({
-        link: linkEff,
+        link: link,
         html: pagina.html,
         templateDocumento,
         templateSidebar,
