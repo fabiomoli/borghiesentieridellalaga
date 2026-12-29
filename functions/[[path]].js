@@ -415,14 +415,16 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
 
       const tipo = tipoDa(link.blog);
 
-      if (tipo.indexOf('festival') > -1)
-      {
-        return renderSito(slugLegacy);
-      }
       const feeds = await getFeeds([
         ['BLOG', 'CRONACHE DALLA LAGA'],
         ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
       ], 5);
+      
+      if (!feeds.includes(tipo))
+      {
+        return renderSito(slugLegacy);
+      }
+
       const feedBlog = feeds[0], feedFestival = feeds[1];
 
       const [resCard, resDocumento] = await Promise.all([
