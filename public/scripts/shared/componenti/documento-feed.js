@@ -265,15 +265,18 @@ export function arricchisciCorpo(corpo, articolo) {
     (m, pre, src) => '<img data-full="' + src + '"' + pre + 'src="' + src + '"'
   );
 
-  // Pills + nav (stessa logica di documento())
+  // Pills + nav (subito dopo la data el-3, prima di eventuali immagini hero)
   let topHtml = '';
   if (pillsHtml || navHtml) {
     topHtml = '<div class="mag-top-bar">' + pillsHtml + navHtml + '</div>';
   }
   if (topHtml) {
-    const regexEl3ToEl5 = /(<div[^>]*data-id="el-3"[^>]*>[\s\S]*?)(?=<div[^>]*data-id="el-5")/i;
+    const regexEl3 = /(<div[^>]*data-id="el-3"[^>]*>[^<]*<\/div>)/i;
+    const regexEl3ToEl5 = /(<div[^>]*data-id="el-3"[^>]*>(?:(?!<img\b)[\s\S])*?)(?=<div[^>]*data-id="el-5")/i;
     const regexEl5 = /(<div[^>]*data-id="el-5"[^>]*>)/i;
-    if (regexEl3ToEl5.test(corpoFinale)) {
+    if (regexEl3.test(corpoFinale)) {
+      corpoFinale = corpoFinale.replace(regexEl3, `$1\n${topHtml}\n`);
+    } else if (regexEl3ToEl5.test(corpoFinale)) {
       corpoFinale = corpoFinale.replace(regexEl3ToEl5, `$1\n${topHtml}\n`);
     } else if (regexEl5.test(corpoFinale)) {
       corpoFinale = corpoFinale.replace(regexEl5, `${topHtml}\n$1`);
@@ -284,23 +287,22 @@ export function arricchisciCorpo(corpo, articolo) {
     }
   }
   // Immagini correlate (comunicato → eventi che lo referenziano via id_comunicato)
-  // Replica iniettaComunicatiCorrelati del footer unificato Webnode
+  // 1 evento → unica immagine hero affiancata a sinistra
+  // 2–4 eventi → griglia 2×2 affiancata a sinistra (2 in alto; 3 = 2 sopra + 1 sotto a sx; 4 = tutte)
+  let haCorrelatiFloat = false;
   if (Array.isArray(articolo._correlatiImmagini) && articolo._correlatiImmagini.length) {
     const imgs = articolo._correlatiImmagini.slice(0, 4);
     const n = imgs.length;
+    haCorrelatiFloat = true;
     let blocco = '';
     if (n === 1) {
-      blocco = `<div style="margin:20px 0;">
-        <img src="${escapeAttr(imgs[0].image)}" alt="${escapeAttr(imgs[0].titolo || '')}" style="width:100%;height:auto;display:block;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.12);">
-      </div>`;
-    } else if (n === 2) {
-      blocco = `<div style="margin:20px 0;">
-        ${imgs.map(i => `<div style="margin-bottom:16px;"><img src="${escapeAttr(i.image)}" alt="${escapeAttr(i.titolo || '')}" style="width:100%;height:auto;display:block;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.12);"></div>`).join('')}
+      blocco = `<div class="bsl-com-hero">
+        <img src="${escapeAttr(imgs[0].image)}" data-full="${escapeAttr(imgs[0].image)}" alt="${escapeAttr(imgs[0].titolo || '')}">
       </div>`;
     } else {
       const cls = 'bsl-n' + Math.min(n, 4);
       blocco = `<div class="bsl-com-correlati ${cls}">
-        ${imgs.map(i => `<figure class="bsl-com-correlati-item"><img src="${escapeAttr(i.image)}" alt="${escapeAttr(i.titolo || '')}"></figure>`).join('')}
+        ${imgs.map(i => `<figure class="bsl-com-correlati-item"><img src="${escapeAttr(i.image)}" data-full="${escapeAttr(i.image)}" alt="${escapeAttr(i.titolo || '')}" loading="lazy"></figure>`).join('')}
       </div>`;
     }
 
@@ -315,7 +317,7 @@ export function arricchisciCorpo(corpo, articolo) {
     }
   }
   // Blocchi in fondo (testimonianze, rassegna, galleria, generic)
-  corpoFinale = corpoFinale + blocksHtml;
+  corpoFinale = corpoFinale + (haCorrelatiFloat ? '<div class="bsl-clear-float"></div>' : '') + blocksHtml;
 
   return corpoFinale;
 }
