@@ -333,10 +333,9 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
     }), 500, { 'Cache-Control': 'no-store' });
   }
 }
-  // ─── ROTTE PAGINE SITO (a radice, slug-based) ───
-  if (url.pathname === '/' || url.pathname === '') {
-    try {
-      const ps = await getPaginaSito('home');
+  async function renderSito(slug) {
+  try {
+      const ps = await getPaginaSito(slug);
       if (ps) {
         const [resDoc, resSidebar] = await Promise.all([
           context.env.ASSETS.fetch(new URL('/templates/documento-sito.html', url)),
@@ -357,9 +356,16 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
   }
   if (typeof context.next === 'function') return context.next();
     return risposta(render404({ request, contesto: 'sito-home', motivo: 'home non trovata in links/pagine' }), 404, { 'Cache-Control': 'public, max-age=300' });
+}
+  // ─── ROTTE PAGINE SITO (a radice, slug-based) ───
+  if (url.pathname === '/' || url.pathname === '') {
+    return renderSito('home');
   }
-
   if (segmenti.length === 1) {
+    const slugSito = segmenti[0];
+    return renderSito(slugSito);
+  }
+/*  
     const slugSito = segmenti[0];
     try {
       const ps = await getPaginaSito(slugSito);
@@ -383,6 +389,7 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
     }
     // Non è una pagina sito: passa al magazine (che farà 404 o context.next)
   }
+    */
   // ─── ROTTA /l/:slug (articoli migrati da Webnode) ───
   if (segmenti.length === 2 && segmenti[0] === 'l' && /^[a-z0-9-]+$/.test(segmenti[1])) {
     const slugLegacy = segmenti[1];
@@ -408,6 +415,10 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
 
       const tipo = tipoDa(link.blog);
 
+      if (tipo.indexOf('festival') > -1)
+      {
+        return renderSito(slugLegacy);
+      }
       const feeds = await getFeeds([
         ['BLOG', 'CRONACHE DALLA LAGA'],
         ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
