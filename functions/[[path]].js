@@ -32,7 +32,43 @@ export async function onRequest(context) {
     return rispostaErrore(e, context.request, { status: 500, env: context.env });
   }
 }
-
+async function isHomePage(url)
+{
+  return url.pathname === '/' || url.pathname === '';
+}
+async function isPaginaSito(url)
+{
+  return segmenti.length === 1;
+}
+async function isPaginaArticoloMigrato(url)
+{
+  segmenti.length === 2 && segmenti[0] === 'l' && /^[a-z0-9-]+$/.test(segmenti[1])
+}
+async function isLocalitaSorelle(url)
+{
+  return url.pathname === '/api/localita-sorelle';
+}
+async function isLocalitaEventiFiltrate(url)
+{
+  return url.pathname === '/api/localita-eventi';
+}
+async function isOsservatorioVisualizzazione(url)
+{
+  return url.pathname === '/osservatorio' || url.pathname === '/osservatorio/';
+}
+async function isOsservatorioGestione(url)
+{
+  return (url.pathname === '/osservatorio/gestione' ||
+          url.pathname === '/osservatorio/gestione/');
+}
+async function isModaleLocalita(url)
+{
+  return segmenti.length === 4 && segmenti[0] === 'osservatorio' && segmenti[1] === 'localita';
+}
+async function isPaginaLocalita(url)
+{
+  return segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4;
+}
 async function gestisci(context) {
   const request = context.request;
   if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -40,8 +76,9 @@ async function gestisci(context) {
   }
   const url = new URL(request.url);
   const segmenti = url.pathname.split('/').filter(Boolean);
+
 // ─── API: località sorelle paginate (paginazione Supabase) ───
-if (url.pathname === '/api/localita-sorelle') {
+if (isLocalitaSorelle(url)) {
   if (request.method !== 'GET') return json({ error: 'Method Not Allowed' }, 405);
 
   const tipo = url.searchParams.get('tipo') || '';
@@ -111,7 +148,7 @@ if (url.pathname === '/api/localita-sorelle') {
   }
 }
 // ─── API: eventi località filtrati (attuali / passati) ───
-if (url.pathname === '/api/localita-eventi') {
+if (isLocalitaEventiFiltrate(url)) {
   if (request.method !== 'GET') return json({ error: 'Method Not Allowed' }, 405);
 
   const tipo = url.searchParams.get('tipo') || '';
@@ -132,7 +169,7 @@ if (url.pathname === '/api/localita-eventi') {
   }
 }
 // ─── ROTTA OSSERVATORIO (pagina principale) ───
-if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
+if (isOsservatorioVisualizzazione(url)) {
 
   const [resOsservatorio, resDocumento, resCard, resSidebar] =
     await Promise.all([
@@ -179,8 +216,7 @@ if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
 }
 
   // ─── ROTTA GESTIONE OSSERVATORIO ───
-  if (url.pathname === '/osservatorio/gestione' ||
-      url.pathname === '/osservatorio/gestione/') {
+  if (isOsservatorioGestione(url)) {
   const [resGestione, resDocumento, resCard, resSidebar] =
     await Promise.all([
       context.env.ASSETS.fetch(new URL('/osservatorio/gestione.html', url)),
@@ -228,7 +264,7 @@ if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
   );
 }
   // ─── ROTTA MODALE LOCALITÀ (Osservatorio) ───
-  if (segmenti.length === 4 && segmenti[0] === 'osservatorio' && segmenti[1] === 'localita') {
+  if (isModaleLocalita(url)) {
     const tipo = segmenti[2];
     const idOrSlug = segmenti[3];
     const solo = url.searchParams.get('solo') === '1';
@@ -261,7 +297,7 @@ if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
   }
   }
 // ─── ROTTA LOCALITA (pagina di dettaglio) ───
-if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) {
+if (isPaginaLocalita(url)) {
   const segs = segmenti.slice(1);
 
   try {
@@ -334,7 +370,7 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
   }
 }
   // ─── ROTTE PAGINE SITO (a radice, slug-based) ───
-  if (url.pathname === '/' || url.pathname === '') {
+  if (isHomePage(url)) {
     try {
       const ps = await getPaginaSito('home');
       if (ps) {
@@ -359,7 +395,7 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
     return risposta(render404({ request, contesto: 'sito-home', motivo: 'home non trovata in links/pagine' }), 404, { 'Cache-Control': 'public, max-age=300' });
   }
 
-  if (segmenti.length === 1) {
+  if (isPaginaSito(url)) {
     const slugSito = segmenti[0];
     try {
       const ps = await getPaginaSito(slugSito);
@@ -384,7 +420,7 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
     // Non è una pagina sito: passa al magazine (che farà 404 o context.next)
   }
   // ─── ROTTA /l/:slug (articoli migrati da Webnode) ───
-  if (segmenti.length === 2 && segmenti[0] === 'l' && /^[a-z0-9-]+$/.test(segmenti[1])) {
+  if (isPaginaArticoloMigrato(url)) {
     const slugLegacy = segmenti[1];
     try {
       const pagina = await trovaPagina(slugLegacy);
