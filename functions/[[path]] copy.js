@@ -36,11 +36,11 @@ async function isHomePage(url)
 {
   return url.pathname === '/' || url.pathname === '';
 }
-async function isPaginaSito(url)
+async function isPaginaSito(segmenti)
 {
   return segmenti.length === 1;
 }
-async function isPaginaArticoloMigrato(url)
+async function isPaginaArticoloMigrato(segmenti)
 {
   segmenti.length === 2 && segmenti[0] === 'l' && /^[a-z0-9-]+$/.test(segmenti[1])
 }
@@ -61,11 +61,11 @@ async function isOsservatorioGestione(url)
   return (url.pathname === '/osservatorio/gestione' ||
           url.pathname === '/osservatorio/gestione/');
 }
-async function isModaleLocalita(url)
+async function isModaleLocalita(segmenti)
 {
   return segmenti.length === 4 && segmenti[0] === 'osservatorio' && segmenti[1] === 'localita';
 }
-async function isPaginaLocalita(url)
+async function isPaginaLocalita(segmenti)
 {
   return segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4;
 }
@@ -264,7 +264,7 @@ if (isOsservatorioVisualizzazione(url)) {
   );
 }
   // ─── ROTTA MODALE LOCALITÀ (Osservatorio) ───
-  if (isModaleLocalita(url)) {
+  if (isModaleLocalita(segmenti)) {
     const tipo = segmenti[2];
     const idOrSlug = segmenti[3];
     const solo = url.searchParams.get('solo') === '1';
@@ -297,7 +297,7 @@ if (isOsservatorioVisualizzazione(url)) {
   }
   }
 // ─── ROTTA LOCALITA (pagina di dettaglio) ───
-if (isPaginaLocalita(url)) {
+if (isPaginaLocalita(segmenti)) {
   const segs = segmenti.slice(1);
 
   try {
@@ -395,7 +395,7 @@ if (isPaginaLocalita(url)) {
     return risposta(render404({ request, contesto: 'sito-home', motivo: 'home non trovata in links/pagine' }), 404, { 'Cache-Control': 'public, max-age=300' });
   }
 
-  if (isPaginaSito(url)) {
+  if (isPaginaSito(segmenti)) {
     const slugSito = segmenti[0];
     try {
       const ps = await getPaginaSito(slugSito);
@@ -420,7 +420,7 @@ if (isPaginaLocalita(url)) {
     // Non è una pagina sito: passa al magazine (che farà 404 o context.next)
   }
   // ─── ROTTA /l/:slug (articoli migrati da Webnode) ───
-  if (isPaginaArticoloMigrato(url)) {
+  if (isPaginaArticoloMigrato(segmenti)) {
     const slugLegacy = segmenti[1];
     try {
       const pagina = await trovaPagina(slugLegacy);
