@@ -333,7 +333,7 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
     }), 500, { 'Cache-Control': 'no-store' });
   }
 }
-  async function renderSito(slug) {
+async function renderSito(slug) {
   try {
       const ps = await getPaginaSito(slug);
       if (ps) {
@@ -355,6 +355,7 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
     throw e;   // lasciamo gestire a onRequest / rispostaErrore
   }
   if (typeof context.next === 'function') return context.next();
+  if (slug == 'home')
     return risposta(render404({ request, contesto: 'sito-home', motivo: 'home non trovata in links/pagine' }), 404, { 'Cache-Control': 'public, max-age=300' });
 }
   // ─── ROTTE PAGINE SITO (a radice, slug-based) ───
@@ -419,7 +420,7 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         ['BLOG', 'CRONACHE DALLA LAGA'],
         ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
       ], 5);
-      
+      throw new Error('tipo ' + tipo);
       if (!feeds.includes(tipo))
       {
         return renderSito(slugLegacy);
