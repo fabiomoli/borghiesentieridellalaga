@@ -333,10 +333,10 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
     }), 500, { 'Cache-Control': 'no-store' });
   }
 }
-async function renderSito(slug) {
-  try {
-      const ps = await getPaginaSito(slug);
-         throw new Error('ps.link ' + ps.link + ' ps.html ' + ps.html);
+  // ─── ROTTE PAGINE SITO (a radice, slug-based) ───
+  if (url.pathname === '/' || url.pathname === '') {
+    try {
+      const ps = await getPaginaSito('home');
       if (ps) {
         const [resDoc, resSidebar] = await Promise.all([
           context.env.ASSETS.fetch(new URL('/templates/documento-sito.html', url)),
@@ -356,18 +356,10 @@ async function renderSito(slug) {
     throw e;   // lasciamo gestire a onRequest / rispostaErrore
   }
   if (typeof context.next === 'function') return context.next();
-  if (slug == 'home')
     return risposta(render404({ request, contesto: 'sito-home', motivo: 'home non trovata in links/pagine' }), 404, { 'Cache-Control': 'public, max-age=300' });
-}
-  // ─── ROTTE PAGINE SITO (a radice, slug-based) ───
-  if (url.pathname === '/' || url.pathname === '') {
-    return renderSito('home');
   }
+
   if (segmenti.length === 1) {
-    const slugSito = segmenti[0];
-    return renderSito(slugSito);
-  }
-/*  
     const slugSito = segmenti[0];
     try {
       const ps = await getPaginaSito(slugSito);
@@ -391,7 +383,6 @@ async function renderSito(slug) {
     }
     // Non è una pagina sito: passa al magazine (che farà 404 o context.next)
   }
-    */
   // ─── ROTTA /l/:slug (articoli migrati da Webnode) ───
   if (segmenti.length === 2 && segmenti[0] === 'l' && /^[a-z0-9-]+$/.test(segmenti[1])) {
     const slugLegacy = segmenti[1];
@@ -421,15 +412,9 @@ async function renderSito(slug) {
         ['BLOG', 'CRONACHE DALLA LAGA'],
         ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
       ], 5);
-      if (!feeds.includes(link.blog))
-      {
-        return renderSito(slugLegacy);
-      }
-
       const feedBlog = feeds[0], feedFestival = feeds[1];
-
       const [resCard, resDocumento] = await Promise.all([
-        tipo.indexOf ('festival') >= 0 ? context.env.ASSETS.fetch(new URL('/templates/sidebar-sito.html', url)) : context.env.ASSETS.fetch(new URL('/templates/card-feed.html', url)),
+        context.env.ASSETS.fetch(new URL('/templates/card-feed.html', url)),
         context.env.ASSETS.fetch(new URL('/templates/documento-feed.html', url))
       ]);
       if (!resCard.ok || !resDocumento.ok) throw new Error('Template magazine non trovati');
