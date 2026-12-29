@@ -334,6 +334,7 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
   }
 }
 async function renderSito(slug) {
+   throw new Error('slug ' + slug);
   try {
       const ps = await getPaginaSito(slug);
       if (ps) {
@@ -420,8 +421,7 @@ async function renderSito(slug) {
         ['BLOG', 'CRONACHE DALLA LAGA'],
         ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
       ], 5);
-      throw new Error('tipo ' + tipo);
-      if (!feeds.includes(tipo))
+      if (!feeds.includes(link.blog))
       {
         return renderSito(slugLegacy);
       }
