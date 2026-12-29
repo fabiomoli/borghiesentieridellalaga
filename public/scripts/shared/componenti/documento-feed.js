@@ -244,7 +244,7 @@ export function generaFooterHtml(link) {
 
   const blocksHtml = presenti
     .map(b =>
-      `<div class="bsl-footer-section" id="bsl-sez-${b.id}"><h2>${escapeHtml(b.titolo)}</h2>${b.html}</div>`
+      `<div class="bsl-footer-section" id="bsl-sez-${b.id}">${b.html}</div>`
     )
     .join('');
 
