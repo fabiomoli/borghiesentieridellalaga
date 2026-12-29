@@ -406,19 +406,15 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         }), 404, { 'Cache-Control': 'public, max-age=300' });
       }
 
-      const tipo = tipoDa(link.blog);
-
-      const feeds = await getFeeds([
-        ['BLOG', 'CRONACHE DALLA LAGA'],
-        ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
-      ], 5);
-      const feedBlog = feeds[0], feedFestival = feeds[1];
-      const [resCard, resDocumento] = await Promise.all([
-        context.env.ASSETS.fetch(new URL('/templates/card-feed.html', url)),
-        context.env.ASSETS.fetch(new URL('/templates/documento-feed.html', url))
+      const [resDoc, resSidebar] = await Promise.all([
+        context.env.ASSETS.fetch(new URL('/templates/documento-sito.html', url)),
+        context.env.ASSETS.fetch(new URL('/templates/sidebar-sito.html', url))
       ]);
-      if (!resCard.ok || !resDocumento.ok) throw new Error('Template magazine non trovati');
-      const [templateCard, templateDocumento] = await Promise.all([resCard.text(), resDocumento.text()]);
+      if (!resDoc.ok || !resSidebar.ok) throw new Error('Template sito non trovati');
+      const [templateDocumento, templateSidebar] = await Promise.all([
+        resDoc.text(),
+        resSidebar.text()
+      ]);
 
       const canonicalOverride = String(SITE.magazine || '').replace(/\/$/, '') + '/l/' + slugLegacy + '/';
       let linkEff = link;
@@ -426,16 +422,13 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         const corr = await getImmaginiComunicatoCorrelate(link.id).catch(() => []);
         if (corr.length) linkEff = { ...link, _correlatiImmagini: corr };
       }
-      return risposta(renderArticolo({
-        tipo: tipo,
-        pagina: pagina,
+      return risposta(renderPaginaSito({
         link: linkEff,
-        feedBlog: feedBlog,
-        feedFestival: feedFestival,
-        templateCard: templateCard,
-        templateDocumento: templateDocumento,
-        feedDiag: 'legacy l/' + slugLegacy,
-        canonicalOverride: canonicalOverride
+        html: pagina.html,
+        templateDocumento,
+        templateSidebar,
+        canonicalOverride,
+        pathOverride: '/l/' + slugLegacy + '/'
       }), 200, {
         'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
       });
