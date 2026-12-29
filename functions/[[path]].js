@@ -334,9 +334,9 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
   }
 }
 async function renderSito(slug) {
-   throw new Error('slug ' + slug);
   try {
       const ps = await getPaginaSito(slug);
+         throw new Error('ps.link ' + ps.link + ' ps.html ' + ps.html);
       if (ps) {
         const [resDoc, resSidebar] = await Promise.all([
           context.env.ASSETS.fetch(new URL('/templates/documento-sito.html', url)),
