@@ -413,13 +413,6 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
       ], 5);
       const feedBlog = feeds[0], feedFestival = feeds[1];
-
-      const [resDoc, resSidebar] = await Promise.all([
-          context.env.ASSETS.fetch(new URL('/templates/documento-sito.html', url)),
-          context.env.ASSETS.fetch(new URL('/templates/sidebar-sito.html', url))
-        ]);
-      const [templateDocumentoSito, templateSidebar] = await Promise.all([resDoc.text(), resSidebar.text()]);      
-
       const [resCard, resDocumento] = await Promise.all([
         context.env.ASSETS.fetch(new URL('/templates/card-feed.html', url)),
         context.env.ASSETS.fetch(new URL('/templates/documento-feed.html', url))
@@ -439,8 +432,8 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         link: linkEff,
         feedBlog: feedBlog,
         feedFestival: feedFestival,
-        templateCard: tipo == 'articoli' || tipo == 'pubblicazioni' ? templateCard : templateSidebar,
-        templateDocumento: tipo == 'articoli' || tipo == 'pubblicazioni' ? templateDocumento : templateDocumentoSito,
+        templateCard: templateCard,
+        templateDocumento: templateDocumento,
         feedDiag: 'legacy l/' + slugLegacy,
         canonicalOverride: canonicalOverride
       }), 200, {
