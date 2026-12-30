@@ -233,7 +233,7 @@ export function generaFooterHtml(link) {
 
   const blocchi = [
     { id: 'approfondimento', html: link.generic_html, titolo: 'Approfondimenti', button : 'Approfondimenti' },
-    { id: 'testimonianze', html: link.testimonianze_html, titolo: '', button : 'Testimonianze' },
+    { id: 'testimonianze', html: link.testimonianze_html, titolo: 'Testimonianze', button : 'Testimonianze' },
     { id: 'rassegna', html: link.rassegna_stampa_html, titolo: '', button : 'Rassegna Stampa' },
     { id: 'galleria', html: link.galleria_evento_html, titolo: '', button : `Com'è andata` }
   ];
