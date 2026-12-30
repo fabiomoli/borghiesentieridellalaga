@@ -30,13 +30,10 @@ function compilaDocumento(sorgente) {
 }
 function estraiNomeHtml(html) {
   if (!html || String(html).trim() === '') return null;
-  try {
-    const doc = new DOMParser().parseFromString(String(html), 'text/html');
-    const el = doc.getElementById('nomeHtml');
-    if (!el) return null;
-    const t = (el.textContent || '').trim();
-    return t || null;
-  } catch (e) { return null; }
+  const m = String(html).match(/<div\b[^>]*\bid\s*=\s*["']nomeHtml["'][^>]*>([\s\S]*?)<\/div>/i);
+  if (!m) return null;
+  const t = m[1].replace(/<[^>]+>/g, '').trim();
+  return t || null;
 }
 // Genera il documento completo con LiquidJS.
 export function documento(o) {
@@ -243,7 +240,7 @@ export function generaFooterHtml(link) {
   const labelGeneric = estraiNomeHtml(link.generic_html) || 'Approfondimenti';
 
   const blocchi = [
-    { id: 'approfondimento', html: link.generic_html, titolo: labelGeneric, button : labelGeneric },
+    { id: 'approfondimento', html: link.generic_html, titolo: '', button : labelGeneric },
     { id: 'testimonianze', html: link.testimonianze_html, titolo: 'Testimonianze', button : 'Testimonianze' },
     { id: 'rassegna', html: link.rassegna_stampa_html, titolo: '', button : 'Rassegna Stampa' },
     { id: 'galleria', html: link.galleria_evento_html, titolo: '', button : `Com'è andata` }
