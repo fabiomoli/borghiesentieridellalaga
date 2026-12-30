@@ -953,9 +953,9 @@ body {
 /* Layout a colonne Webnode (pagine migrate) */
 .cw { width: 100%; }
 .cw-c { display: flex; align-items: flex-start; }
-.c { min-width: 0; box-sizing: border-box; }
+.c { min-width: 0; box-sizing: border-box; padding-left: 12px; padding-right: 12px; }
 .c-c { width: 100%; }
-.migrato-img { width: 100%; margin: 0 0 16px 0; }
+.migrato-img { width: 100%; margin: 16px 0 16px 0; }
 @media (max-width: 768px) {
   .cw-c { flex-direction: column; }
   .c { width: 100% !important; flex: none !important; }
