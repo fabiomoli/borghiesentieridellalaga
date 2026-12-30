@@ -950,3 +950,13 @@ body {
     aspect-ratio: 600 / 849;
   }
 }
+/* Layout a colonne Webnode (pagine migrate) */
+.cw { width: 100%; }
+.cw-c { display: flex; align-items: flex-start; }
+.c { min-width: 0; box-sizing: border-box; }
+.c-c { width: 100%; }
+.migrato-img { width: 100%; margin: 0 0 16px 0; }
+@media (max-width: 768px) {
+  .cw-c { flex-direction: column; }
+  .c { width: 100% !important; flex: none !important; }
+}
