@@ -232,10 +232,10 @@ export function generaFooterHtml(link) {
     : '';
 
   const blocchi = [
-    { id: 'approfondimento', html: link.generic_html, titolo: 'Approfondimento' },
-    { id: 'testimonianze', html: link.testimonianze_html, titolo: 'Testimonianze' },
-    { id: 'rassegna', html: link.rassegna_stampa_html, titolo: '' },
-    { id: 'galleria', html: link.galleria_evento_html, titolo: '' }
+    { id: 'approfondimento', html: link.generic_html, titolo: 'Approfondimenti', button : 'Approfondimenti' },
+    { id: 'testimonianze', html: link.testimonianze_html, titolo: '', button : 'Testimonianze' },
+    { id: 'rassegna', html: link.rassegna_stampa_html, titolo: '', button : 'Rassegna Stampa' },
+    { id: 'galleria', html: link.galleria_evento_html, titolo: '', button : `Com'è andata` }
   ];
 
   const presenti = blocchi.filter(
@@ -249,7 +249,7 @@ export function generaFooterHtml(link) {
     .join('');
 
   const navHtml = presenti.length
-    ? `<nav class="bsl-nav" aria-label="Sezioni della pagina"><span class="bsl-nav-logo">In questa pagina</span><button type="button" class="bsl-nav-btn" aria-label="Apri il menu delle sezioni" aria-expanded="false">&#9776;</button><div class="bsl-nav-menu">${presenti.map(b => `<a href="#bsl-sez-${b.id}">${escapeHtml(b.titolo)}</a>`).join('')}</div></nav>`
+    ? `<nav class="bsl-nav" aria-label="Sezioni della pagina"><span class="bsl-nav-logo">In questa pagina</span><button type="button" class="bsl-nav-btn" aria-label="Apri il menu delle sezioni" aria-expanded="false">&#9776;</button><div class="bsl-nav-menu">${presenti.map(b => `<a href="#bsl-sez-${b.id}">${escapeHtml(b.button)}</a>`).join('')}</div></nav>`
     : '';
 
   return { pillsHtml, navHtml, blocksHtml };
