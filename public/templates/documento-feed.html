@@ -47,14 +47,14 @@
 {{ ldHtml }}
 
 </head>
+<body>
+
+{{ feedDiagHtml }}
 {% if tornaA %}
 <div class="mag-back-bar">
   <a href="{{ tornaA.href | escape }}">← {{ tornaA.label | escape }}</a>
 </div>
 {% endif %}
-<body>
-
-{{ feedDiagHtml }}
 
 <header class="{{ panoClass | escape }}"{{ panoStyleAttr }}>
   <a href="{{ homeUrl | escape }}" class="mag-header-logo" style="text-decoration:none;">
