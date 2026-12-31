@@ -968,8 +968,9 @@ body {
   position: absolute;
 }
 .mag-back-bar a {
-  color: #00838f;
+  color: #000;
   font-weight: 600;
   text-decoration: none;
+  text-transform: uppercase;
 }
 .mag-back-bar a:hover { text-decoration: underline; }
