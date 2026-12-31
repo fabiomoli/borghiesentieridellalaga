@@ -344,10 +344,12 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         ]);
         if (!resDoc.ok || !resSidebar.ok) throw new Error('Template sito non trovati');
         const [templateDocumento, templateSidebar] = await Promise.all([resDoc.text(), resSidebar.text()]);
+        const fromSlug = (url.searchParams.get('from') || '').trim().toLowerCase();
         return risposta(renderPaginaSito({
           link: ps.link,
           html: ps.html,
           templateDocumento,
+          fromSlug: fromSlug,
           templateSidebar
         }), 200, { 'Cache-Control': 'public, max-age=300' });
       }
@@ -582,7 +584,7 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         resCard.text(),
         resDocumento.text()
       ]);
-
+      const fromSlug = (url.searchParams.get('from') || '').trim().toLowerCase();
       esito = risposta(renderArticolo({
         tipo: tipo,
         pagina: pagina,
@@ -590,6 +592,7 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         feedBlog: feedBlog,
         feedFestival: feedFestival,
         templateCard: templateCard,
+        fromSlug: fromSlug,
         templateDocumento: templateDocumento,
         feedDiag: 'feed blog=' + feedBlog.length + ' festival=' + feedFestival.length + (feeds.errori.length ? ' ERR ' + feeds.errori.join(' | ') : ''),
         titoloHeader:     isEvento ? 'Eventi'   : undefined,
