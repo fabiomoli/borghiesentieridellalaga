@@ -407,10 +407,11 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
       }
 
       const canonicalOverride = String(SITE.magazine || '').replace(/\/$/, '') + '/l/' + slugLegacy + '/';
-      const isPubblicazione = String(link.blog || '').trim().toUpperCase() === 'PUBBLICAZIONI';
+      // Tutto ciò che NON è una pagina istituzionale (SITO) usa il layout del magazine:
+      // eventi (FESTIVAL %, PRESIDI CULTURALI EVENTI), articoli/blog, comunicati (PUBBLICAZIONI).
+      const isSitoPage = String(link.blog || '').trim().toUpperCase() === 'SITO';
 
-      // I comunicati stampa migrati (blog = "PUBBLICAZIONI") restano nel layout del magazine
-      if (isPubblicazione) {
+      if (!isSitoPage) {
         const tipo = tipoDa(link.blog);
         const isEvento = tipo === 'eventi';
 
@@ -430,7 +431,7 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         const [resCard, resDocumento, corr] = await Promise.all([
           context.env.ASSETS.fetch(new URL('/templates/card-feed.html', url)),
           context.env.ASSETS.fetch(new URL('/templates/documento-feed.html', url)),
-          !String(link.image || '').trim()
+          (String(link.blog || '').trim().toUpperCase() === 'PUBBLICAZIONI' && !String(link.image || '').trim())
             ? getImmaginiComunicatoCorrelate(link.id).catch(() => [])
             : Promise.resolve([])
         ]);
@@ -456,7 +457,7 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         });
       }
 
-      // Tutte le altre pagine/eventi migrati su /l/:slug usano il layout del sito (sidebar menu)
+       // Pagine istituzionali del sito (blog = "SITO")
       const [resDoc, resSidebar] = await Promise.all([
         context.env.ASSETS.fetch(new URL('/templates/documento-sito.html', url)),
         context.env.ASSETS.fetch(new URL('/templates/sidebar-sito.html', url))
