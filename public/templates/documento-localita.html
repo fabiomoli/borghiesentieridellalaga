@@ -85,6 +85,11 @@
       {% endfor %}
     </nav>
   </header>
+    {% if tornaA %}
+    <div class="mag-back-bar">
+      <a href="{{ tornaA.href | escape }}">← {{ tornaA.label | escape }}</a>
+    </div>
+    {% endif %}
 
   <div class="mag-layout">
     <aside class="mag-sidebar-left" style="display:none;"></aside>

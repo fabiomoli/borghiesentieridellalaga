@@ -274,10 +274,12 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         const target = urlLocalitaFromLoc(locVecchia);
         if (target) return Response.redirect(new URL(target, url).toString(), 301);
       }
+      const fromSlug = (url.searchParams.get('from') || '').trim().toLowerCase();
         return risposta(render404({
           request,
           contesto: 'rotta /localita/:prov[/:com[/:fraz]]',
           motivo: 'località non trovata (slug non esiste in province/comuni/frazioni)',
+          fromSlug: fromSlug,
           dettagli: {
             prov: segs[0] || '',
             com:  segs[1] || '',
