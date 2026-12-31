@@ -135,6 +135,7 @@ export function documento(o) {
       : '',
 
     titoloHeader: o.titoloHeader || 'Magazine',
+    tornaA: o.tornaA || null,
     menuHeaderHtml,
 
     haFeed,
