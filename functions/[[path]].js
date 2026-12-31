@@ -469,12 +469,14 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         resDoc.text(),
         resSidebar.text()
       ]);
+      const fromSlug = (url.searchParams.get('from') || '').trim().toLowerCase();
       return risposta(renderPaginaSito({
         link: link,
         html: pagina.html,
         templateDocumento,
         templateSidebar,
         canonicalOverride,
+        fromSlug: fromSlug,
         pathOverride: '/l/' + slugLegacy + '/'
       }), 200, {
         'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
