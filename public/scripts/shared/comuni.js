@@ -66,6 +66,8 @@ export function tipoDa(blog) {
     'FESTIVAL 2026 FUORI ZONA': 'eventi',
     'FESTIVAL EVENTI ONLINE': 'eventi',
     'EVENTI': 'eventi',
+    'PRESIDI CULTURALI EVENTI': 'eventi',
+    'PRESIDI CULTURALI BLOG':   'articoli',    
     'FESTIVAL 2026 BLOG': 'articoli',
     'CRONACHE DALLA LAGA': 'articoli',
     'BLOG': 'articoli',

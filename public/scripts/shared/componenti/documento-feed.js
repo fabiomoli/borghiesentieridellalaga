@@ -140,6 +140,8 @@ export function documento(o) {
     haFeed,
     feedSinistra,
     feedDestra,
+    feedSinistraTitle: o.feedSinistraTitle || 'Dal Blog',
+    feedDestraTitle: o.feedDestraTitle || 'Dal Festival',    
 
     classePagina: o.classePagina
       ? ' ' + escapeAttr(o.classePagina)

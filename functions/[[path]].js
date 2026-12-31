@@ -412,11 +412,22 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
       // I comunicati stampa migrati (blog = "PUBBLICAZIONI") restano nel layout del magazine
       if (isPubblicazione) {
         const tipo = tipoDa(link.blog);
-        const [feeds, resCard, resDocumento, corr] = await Promise.all([
-          getFeeds([
-            ['BLOG', 'CRONACHE DALLA LAGA'],
-            ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
-          ], 5),
+        const isEvento = tipo === 'eventi';
+
+        const feeds = isEvento
+          ? await getFeeds([
+              ['FESTIVAL 2026 L\'AQUILA', 'FESTIVAL 2026 TERAMO', 'FESTIVAL 2026 RIETI',
+              'FESTIVAL 2026 ASCOLI PICENO', 'FESTIVAL 2026 FUORI ZONA',
+              'FESTIVAL EVENTI ONLINE', 'EVENTI', 'PRESIDI CULTURALI EVENTI'],
+              ['FESTIVAL 2026 BLOG', 'PRESIDI CULTURALI BLOG']
+            ], 5)
+          : await getFeeds([
+              ['BLOG', 'CRONACHE DALLA LAGA'],
+              ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI', 'PRESIDI CULTURALI BLOG']
+            ], 5);
+        const feedBlog = feeds[0], feedFestival = feeds[1];
+
+        const [resCard, resDocumento, corr] = await Promise.all([
           context.env.ASSETS.fetch(new URL('/templates/card-feed.html', url)),
           context.env.ASSETS.fetch(new URL('/templates/documento-feed.html', url)),
           !String(link.image || '').trim()
@@ -436,7 +447,10 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
           templateCard: templateCard,
           templateDocumento: templateDocumento,
           feedDiag: 'legacy l/' + slugLegacy,
-          canonicalOverride: canonicalOverride
+          canonicalOverride: canonicalOverride,
+          titoloHeader:     isEvento ? 'Eventi'   : undefined,
+          feedSinistraTitle: isEvento ? 'Eventi'   : undefined,
+          feedDestraTitle:   isEvento ? 'Dal Blog' : undefined          
         }), 200, {
           'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
         });
@@ -537,11 +551,19 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         return Response.redirect(SITE.magazine + '/' + tipo + '/' + slug, 301);
       }
 
-      const feeds = await getFeeds([
-        ['BLOG', 'CRONACHE DALLA LAGA'],
-        ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
-      ], 5);
+      const isEvento = tipo === 'eventi';
 
+      const feeds = isEvento
+        ? await getFeeds([
+            ['FESTIVAL 2026 L\'AQUILA', 'FESTIVAL 2026 TERAMO', 'FESTIVAL 2026 RIETI',
+            'FESTIVAL 2026 ASCOLI PICENO', 'FESTIVAL 2026 FUORI ZONA',
+            'FESTIVAL EVENTI ONLINE', 'EVENTI', 'PRESIDI CULTURALI EVENTI'],
+            ['FESTIVAL 2026 BLOG', 'PRESIDI CULTURALI BLOG']
+          ], 5)
+        : await getFeeds([
+            ['BLOG', 'CRONACHE DALLA LAGA'],
+            ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI']
+          ], 5);
       const feedBlog = feeds[0], feedFestival = feeds[1];
       const [resCard, resDocumento] = await Promise.all([
         context.env.ASSETS.fetch(new URL('/templates/card-feed.html', url)),
@@ -565,7 +587,10 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         feedFestival: feedFestival,
         templateCard: templateCard,
         templateDocumento: templateDocumento,
-        feedDiag: 'feed blog=' + feedBlog.length + ' festival=' + feedFestival.length + (feeds.errori.length ? ' ERR ' + feeds.errori.join(' | ') : '')
+        feedDiag: 'feed blog=' + feedBlog.length + ' festival=' + feedFestival.length + (feeds.errori.length ? ' ERR ' + feeds.errori.join(' | ') : ''),
+        titoloHeader:     isEvento ? 'Eventi'   : undefined,
+        feedSinistraTitle: isEvento ? 'Eventi'   : undefined,
+        feedDestraTitle:   isEvento ? 'Dal Blog' : undefined        
       }), 200, {
         'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
       });
