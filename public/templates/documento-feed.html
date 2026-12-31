@@ -47,6 +47,11 @@
 {{ ldHtml }}
 
 </head>
+{% if tornaA %}
+<div class="mag-back-bar">
+  <a href="{{ tornaA.href | escape }}">← {{ tornaA.label | escape }}</a>
+</div>
+{% endif %}
 <body>
 
 {{ feedDiagHtml }}

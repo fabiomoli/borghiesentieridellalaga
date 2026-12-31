@@ -438,6 +438,7 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         if (!resCard.ok || !resDocumento.ok) throw new Error('Template magazine non trovati');
         const [templateCard, templateDocumento] = await Promise.all([resCard.text(), resDocumento.text()]);
         const linkEff = corr.length ? { ...link, _correlatiImmagini: corr } : link;
+        const fromSlug = (url.searchParams.get('from') || '').trim().toLowerCase();
 
         return risposta(renderArticolo({
           tipo: tipo,
@@ -449,6 +450,7 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
           templateDocumento: templateDocumento,
           feedDiag: 'legacy l/' + slugLegacy,
           canonicalOverride: canonicalOverride,
+          fromSlug: fromSlug,
           titoloHeader:     isEvento ? 'Eventi'   : undefined,
           feedSinistraTitle: isEvento ? 'Eventi'   : undefined,
           feedDestraTitle:   isEvento ? 'Dal Blog' : undefined          
@@ -467,7 +469,6 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         resDoc.text(),
         resSidebar.text()
       ]);
-
       return risposta(renderPaginaSito({
         link: link,
         html: pagina.html,

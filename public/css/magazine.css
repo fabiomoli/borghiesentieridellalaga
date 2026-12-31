@@ -960,3 +960,15 @@ body {
   .cw-c { flex-direction: column; }
   .c { width: 100% !important; flex: none !important; }
 }
+.mag-back-bar {
+  background: #f4fafb;
+  border-bottom: 1px solid #cfe6e8;
+  padding: 8px 24px;
+  font-size: 13px;
+}
+.mag-back-bar a {
+  color: #00838f;
+  font-weight: 600;
+  text-decoration: none;
+}
+.mag-back-bar a:hover { text-decoration: underline; }
