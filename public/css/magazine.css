@@ -963,8 +963,9 @@ body {
 .mag-back-bar {
   background: #f4fafb;
   border-bottom: 1px solid #cfe6e8;
-  padding: 8px 24px;
+  padding: 3px 24px;
   font-size: 13px;
+  position: absolute;
 }
 .mag-back-bar a {
   color: #00838f;
