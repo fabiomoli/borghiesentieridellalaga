@@ -166,13 +166,14 @@ if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
   } catch (e) {
     console.error('Errore query località:', e);
   }
-
+  const fromSlug = (url.searchParams.get('from') || '').trim().toLowerCase();
   return risposta(renderOsservatorio({
     htmlOsservatorio,
     templateDocumentoOsservatorio,
     templateCardLocalita,
     templateSidebarLocalita,
-    localita
+    localita,
+    fromSlug: fromSlug
   }), 200, {
     'Cache-Control': 'public, max-age=300'
   });
@@ -214,13 +215,14 @@ if (url.pathname === '/osservatorio' || url.pathname === '/osservatorio/') {
   } catch (e) {
     console.error('Errore query località:', e);
   }
-
+  const fromSlug = (url.searchParams.get('from') || '').trim().toLowerCase();
   return risposta(
     renderGestione({
       htmlGestione,
       templateDocumentoOsservatorio,
       templateCardLocalita,
       templateSidebarLocalita,
+      fromSlug: fromSlug,
       localita: localita || []
     }),
     200,
@@ -312,12 +314,13 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
     const [templateDocumento, templateSidebar, templateContenuto] = await Promise.all([
       resDoc.text(), resSidebar.text(), resContenuto.text()
     ]);
-
+    const fromSlug = (url.searchParams.get('from') || '').trim().toLowerCase();
     return risposta(renderLocalita({
       localita,
       immagini,
       eventi,
       sorelle: sorelleArricchite,
+      fromSlug: fromSlug,
       templateDocumento,
       templateSidebar,
       templateContenuto
@@ -374,10 +377,12 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         ]);
         if (!resDoc.ok || !resSidebar.ok) throw new Error('Template sito non trovati');
         const [templateDocumento, templateSidebar] = await Promise.all([resDoc.text(), resSidebar.text()]);
+        const fromSlug = (url.searchParams.get('from') || '').trim().toLowerCase();
         return risposta(renderPaginaSito({
           link: ps.link,
           html: ps.html,
           templateDocumento,
+          fromSlug: fromSlug,
           templateSidebar
         }), 200, { 'Cache-Control': 'public, max-age=300' });
       }
