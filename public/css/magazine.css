@@ -996,8 +996,8 @@ body {
   max-width: none !important;
 }
 .mag-card-cat-container {
-    display: flex;
-    flex-wrap: wrap;
+  text-align: center;
+
   }
   .mag-card-cat {
     background: #eef5f0;
