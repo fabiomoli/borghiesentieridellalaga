@@ -118,7 +118,6 @@ export function localitaCard(articolo) {
 export function pillolaBlog(articolo) {
   return "<span class='bsl-card-cat' style='background-color: " + (CATEGORY_COLORS.get(articolo.blog) || '') + "'>" + articolo.blog + "</span>";
 }
-<span class="bsl-card-cat" style="background-color: ${CATEGORY_COLORS.get(evento.blog) || ''}">${evento.blog}</span>
 export function faviconTag() {
   if (!SITE.logo) return '';
   const q = SITE.logo.indexOf('res.cloudinary.com') >= 0 && SITE.logo.indexOf('/upload/') >= 0;
