@@ -5,7 +5,8 @@ import {
   tipoDa,
   thumbCard,
   urlContenuto,
-  localitaCard
+  localitaCard,
+  pillolaBlog
 } from '../comuni.js';
 
 // Prepara i dati necessari al template.
@@ -47,6 +48,9 @@ function preparaDatiCard(articolo) {
   // Località: HTML già generato dal componente esistente.
   const localitaHtml = localitaCard(articolo) || '';
 
+  // Località: HTML già generato dal componente esistente.
+  const pillolaBlog = pillolaBlog(articolo) || '';
+
   // Pillole extra
   const extra = [];
 
@@ -87,6 +91,7 @@ function preparaDatiCard(articolo) {
     immagine,
     correlati: correlati.slice(0, 4).map(thumbCard),
     comunicato: eComunicato,
+    pillolaBlog,
     localitaHtml,
     extra
   };

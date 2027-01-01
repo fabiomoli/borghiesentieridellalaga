@@ -1,4 +1,4 @@
-import { SITE } from './config.js';
+import { SITE, CATEGORY_COLORS } from './config.js';
 // lib/util/comuni.js
 // Funzioni di aiuto condivise tra layout.js e i componenti.
 // Sono le stesse funzioni che oggi stanno dentro layout.js, ma isolate
@@ -95,7 +95,6 @@ export function urlContenuto(a) {
   if (/^https?:\/\//i.test(u)) return u;
   return 'https://www.borghiesentieridellalaga.it' + (u.charAt(0) === '/' ? u : '/' + u);
 }
-
 // 7. Genera le pillole delle localit� (HTML)
 export function localitaCard(articolo) {
   const arr = Array.isArray(articolo.links_localita) ? articolo.links_localita.slice() : [];
@@ -115,6 +114,11 @@ export function localitaCard(articolo) {
   if (!pin.length) return '';
   return '<div class="mag-card-loc">' + pin.join('') + '</div>';
 }
+// 7. Genera le pillole della tipologia BLOG
+export function pillolaBlog(articolo) {
+  return "<span class='bsl-card-cat' style='background-color: " + (CATEGORY_COLORS.get(articolo.blog) || '') + "'>" + articolo.blog + "</span>";
+}
+<span class="bsl-card-cat" style="background-color: ${CATEGORY_COLORS.get(evento.blog) || ''}">${evento.blog}</span>
 export function faviconTag() {
   if (!SITE.logo) return '';
   const q = SITE.logo.indexOf('res.cloudinary.com') >= 0 && SITE.logo.indexOf('/upload/') >= 0;

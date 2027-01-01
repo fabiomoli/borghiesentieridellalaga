@@ -29,6 +29,20 @@ export const BLOG_TIPO = {
 export const TIPO_DEFAULT = 'articoli';
 export const TIPI = ['eventi', 'articoli', 'pubblicazioni'];
 
+// ── Costanti invarianti (uguali su tutte le pagine) ──
+export const CATEGORY_COLORS = new Map([
+  ["FESTIVAL 2026 L'AQUILA", "#D6EAF8"],
+  ["FESTIVAL 2026 TERAMO", "#C8E6C9"],
+  ["FESTIVAL 2026 RIETI", "#FCF3CF"],
+  ["FESTIVAL 2026 ASCOLI PICENO", "#FADBD8"],
+  ["FESTIVAL EVENTI ONLINE", "#E8DAEF"],
+  ["PRESIDI CULTURALI EVENTI", "#F2D6FF"],
+  ["FESTIVAL 2026 BLOG", "#FDEBD0"],
+  ["EVENTI", "#AED6F1"],
+  ["BLOG", "#E5D5C0"],
+  ["PUBBLICAZIONI", "#FFE0B2"],
+  ["RASSEGNA STAMPA", "#D7BDE2"],
+]);
 export const MENU = [
   { label: 'Home', path: '/' },
   { label: 'Chi siamo', path: '/chi-siamo/', figli: [
