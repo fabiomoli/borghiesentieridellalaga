@@ -115,12 +115,8 @@ body {
 }
 
 /* 4. Effetto cornice per le immagini */
-/* Cornice solo per l'immagine hero:
-   - articoli CRUD: img dentro un div[data-id] che NON sia il corpo (el-5)
-   - articoli migrati: img dentro .migrato-img */
-.mag-article-wrapper .ti-img-wrap img,
-.mag-article-wrapper .page > div[data-id]:not([data-id="el-5"]) img,
-.mag-article-wrapper .migrato-img img {
+.mag-article-wrapper .ti-img-wrap img, 
+.mag-article-wrapper .page > div[data-id] img {
   border: 5px solid #ffffff;
   box-shadow: 0 6px 16px rgba(0,0,0,0.15);
   border-radius: 2px;
@@ -129,14 +125,10 @@ body {
 
 /* --- EFFETTO CORNICE PER L'IMMAGINE DELL'ARTICOLO --- */
 /* Prendiamo solo le immagini che stanno nel contenitore del testo/immagine */
-/* Cornice solo per l'immagine hero:
-   - articoli CRUD: img dentro un div[data-id] che NON sia il corpo (el-5)
-   - articoli migrati: img dentro .migrato-img */
-.mag-article-wrapper .ti-img-wrap img,
-.mag-article-wrapper .page > div[data-id]:not([data-id="el-5"]) img,
-.mag-article-wrapper .migrato-img img {
-  border: 5px solid #ffffff;
-  box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+.mag-article-wrapper .ti-img-wrap img, 
+.mag-article-wrapper .page > div[data-id] img {
+  border: 5px solid #ffffff; /* Cornice bianca */
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15); /* Ombra morbida che la stacca dal foglio */
   border-radius: 2px;
   box-sizing: border-box;
 }
@@ -354,15 +346,12 @@ body {
   box-sizing: border-box !important;
 }
 
-/* Cornice solo per l'immagine hero:
-   - articoli CRUD: img dentro un div[data-id] che NON sia il corpo (el-5)
-   - articoli migrati: img dentro .migrato-img */
-.mag-article-wrapper .ti-img-wrap img,
-.mag-article-wrapper .page > div[data-id]:not([data-id="el-5"]) img,
-.mag-article-wrapper .migrato-img img {
-  border: 5px solid #ffffff;
-  box-shadow: 0 6px 16px rgba(0,0,0,0.15);
-  border-radius: 2px;
+/* 4. IMMAGINE CON CORNICE */
+.mag-article-wrapper .ti-img-wrap img, 
+.mag-article-wrapper .page > div[data-id] img {
+  border: 4px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.10);
+  border-radius: 4px;
   box-sizing: border-box;
 }
 
@@ -985,3 +974,24 @@ body {
   text-transform: uppercase;
 }
 .mag-back-bar a:hover { text-decoration: underline; }
+/* ─── CORNICE SOLO SULL'HERO (prima img del corpo, con data-full) ─── */
+.mag-article-wrapper img[data-full] {
+  border: 5px solid #ffffff !important;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15) !important;
+  border-radius: 2px !important;
+  box-sizing: border-box !important;
+}
+
+/* ─── EMOJI/ICONE DENTRO I PARAGRAFI: inline, senza cornice ─── */
+.mag-article-wrapper p img:not([data-full]) {
+  display: inline !important;
+  vertical-align: -0.15em !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+}
