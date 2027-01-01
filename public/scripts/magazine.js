@@ -320,10 +320,18 @@ async function fetchFeedPage(feed, newOffset) {
       });
   };
 
-  var isBlog = feed === 'blog';
-  var filter = isBlog
-    ? 'or=(blog.ilike.BLOG,blog.ilike.CRONACHE%20DALLA%20LAGA)'
-    : 'or=(blog.ilike.FESTIVAL%202026%20BLOG,blog.ilike.PUBBLICAZIONI)';
+  var container = document.getElementById('feed-' + feed);
+  var catsAttr = container && container.getAttribute('data-cats');
+  var cats = catsAttr ? catsAttr.split(',').map(function(s){return s.trim();}).filter(Boolean) : [];
+  var filter;
+  if (cats.length) {
+    filter = 'or=(' + cats.map(function(c){ return 'blog.ilike.' + encodeURIComponent(c); }).join(',') + ')';
+  } else {
+    var isBlog = feed === 'blog';
+    filter = isBlog
+      ? 'or=(blog.ilike.BLOG,blog.ilike.CRONACHE%20DALLA%20LAGA)'
+      : 'or=(blog.ilike.FESTIVAL%202026%20BLOG,blog.ilike.PUBBLICAZIONI)';
+  }
   
   var q = 'select=id,titolo,image,dataevento,text_time,blog,url,page_slug,testimonianze_html,rassegna_stampa_html,galleria_evento_html,generic_html,links_localita(ordine,province(id,nome,detail_url),comuni(id,nome,detail_url),frazioni(id,nome,detail_url))&' + filter + '&order=dataevento.desc.nullslast&limit=5&offset=' + newOffset;
   

@@ -40,6 +40,14 @@ async function gestisci(context) {
   }
   const url = new URL(request.url);
   const segmenti = url.pathname.split('/').filter(Boolean);
+  const CATS_EVENTI = [
+  "FESTIVAL 2026 L'AQUILA", 'FESTIVAL 2026 TERAMO', 'FESTIVAL 2026 RIETI',
+  'FESTIVAL 2026 ASCOLI PICENO', 'FESTIVAL 2026 FUORI ZONA',
+  'FESTIVAL EVENTI ONLINE', 'EVENTI', 'PRESIDI CULTURALI EVENTI'
+  ];
+  const CATS_BLOG_INT      = ['FESTIVAL 2026 BLOG', 'PRESIDI CULTURALI BLOG'];
+  const CATS_DAL_BLOG      = ['BLOG', 'CRONACHE DALLA LAGA'];
+  const CATS_DAL_FESTIVAL  = ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI', 'PRESIDI CULTURALI BLOG'];
 // ─── API: località sorelle paginate (paginazione Supabase) ───
 if (url.pathname === '/api/localita-sorelle') {
   if (request.method !== 'GET') return json({ error: 'Method Not Allowed' }, 405);
@@ -424,17 +432,9 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         const tipo = tipoDa(link.blog);
         const isEvento = tipo === 'eventi';
 
-        const feeds = isEvento
-          ? await getFeeds([
-              ['FESTIVAL 2026 L\'AQUILA', 'FESTIVAL 2026 TERAMO', 'FESTIVAL 2026 RIETI',
-              'FESTIVAL 2026 ASCOLI PICENO', 'FESTIVAL 2026 FUORI ZONA',
-              'FESTIVAL EVENTI ONLINE', 'EVENTI', 'PRESIDI CULTURALI EVENTI'],
-              ['FESTIVAL 2026 BLOG', 'PRESIDI CULTURALI BLOG']
-            ], 5)
-          : await getFeeds([
-              ['BLOG', 'CRONACHE DALLA LAGA'],
-              ['FESTIVAL 2026 BLOG', 'PUBBLICAZIONI', 'PRESIDI CULTURALI BLOG']
-            ], 5);
+        const feedSinistraCategorie = isEvento ? CATS_EVENTI : CATS_DAL_BLOG;
+        const feedDestraCategorie   = isEvento ? CATS_BLOG_INT : CATS_DAL_FESTIVAL;
+        const feeds = await getFeeds([feedSinistraCategorie, feedDestraCategorie], 5);
         const feedBlog = feeds[0], feedFestival = feeds[1];
 
         const [resCard, resDocumento, corr] = await Promise.all([
@@ -461,8 +461,8 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
           canonicalOverride: canonicalOverride,
           fromSlug: fromSlug,
           titoloHeader:     isEvento ? 'Eventi'   : undefined,
-          feedSinistraTitle: isEvento ? 'Eventi'   : undefined,
-          feedDestraTitle:   isEvento ? 'Dal Blog' : undefined          
+          feedSinistraCategorie: feedSinistraCategorie,
+          feedDestraCategorie:   feedDestraCategorie        
         }), 200, {
           'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
         });
@@ -603,8 +603,8 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         templateDocumento: templateDocumento,
         feedDiag: 'feed blog=' + feedBlog.length + ' festival=' + feedFestival.length + (feeds.errori.length ? ' ERR ' + feeds.errori.join(' | ') : ''),
         titoloHeader:     isEvento ? 'Eventi'   : undefined,
-        feedSinistraTitle: isEvento ? 'Eventi'   : undefined,
-        feedDestraTitle:   isEvento ? 'Dal Blog' : undefined        
+        feedSinistraCategorie: feedSinistraCategorie,
+        feedDestraCategorie:   feedDestraCategorie
       }), 200, {
         'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400'
       });

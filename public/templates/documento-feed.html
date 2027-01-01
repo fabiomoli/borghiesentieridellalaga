@@ -118,7 +118,7 @@
         <button type="button" class="mag-feed-arrow" data-feed="blog" data-dir="down">&#9660;</button>
       </div>
     </div>
-    <div class="mag-feed" id="feed-blog">{{ feedSinistra }}</div>
+    <div class="mag-feed" id="feed-blog" data-cats="{{ feedSinistraCategorie | join: ',' | escape }}">{{ feedSinistra }}</div>
   </div>
 
   <div class="mag-feed-col">
@@ -129,7 +129,7 @@
         <button type="button" class="mag-feed-arrow" data-feed="festival" data-dir="down">&#9660;</button>
       </div>
     </div>
-    <div class="mag-feed" id="feed-festival">{{ feedDestra }}</div>
+    <div class="mag-feed" id="feed-festival" data-cats="{{ feedDestraCategorie | join: ',' | escape }}">{{ feedDestra }}</div>
   </div>
 
 </aside>

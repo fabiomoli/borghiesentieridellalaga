@@ -141,6 +141,8 @@ export function documento(o) {
     haFeed,
     feedSinistra,
     feedDestra,
+    feedSinistraCategorie: o.feedSinistraCategorie || [],
+    feedDestraCategorie:   o.feedDestraCategorie   || [],    
     feedSinistraTitle: o.feedSinistraTitle || 'Dal Blog',
     feedDestraTitle: o.feedDestraTitle || 'Dal Festival',    
 
