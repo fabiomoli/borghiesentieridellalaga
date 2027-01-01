@@ -5,8 +5,8 @@ import {
   tipoDa,
   thumbCard,
   urlContenuto,
-  pillolaBlog,
-  pillolaBlog,
+  localitaCard,
+  pillolaBlog
 } from '../comuni.js';
 
 // Prepara i dati necessari al template.
