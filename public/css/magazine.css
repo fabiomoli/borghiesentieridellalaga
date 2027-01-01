@@ -995,3 +995,14 @@ body {
   height: auto !important;
   max-width: none !important;
 }
+  .mag-card-cat {
+    background: #eef5f0;
+    border-radius: 4px;
+    padding: 3px 9px;
+    color: #2d5540;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    border: 1px solid rgba(0,0,0,0.08);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  }
