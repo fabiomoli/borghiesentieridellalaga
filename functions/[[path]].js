@@ -432,6 +432,8 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         const tipo = tipoDa(link.blog);
         const isEvento = tipo === 'eventi';
 
+        const feedSinistraTitle = isEvento ? 'EVENTI' : 'DAL BLOG';
+        const feedDestraTitle = isEvento ? 'DAL BLOG' : 'DAL FESTIVAL';
         const feedSinistraCategorie = isEvento ? CATS_EVENTI : CATS_DAL_BLOG;
         const feedDestraCategorie   = isEvento ? CATS_BLOG_INT : CATS_DAL_FESTIVAL;
         const feeds = await getFeeds([feedSinistraCategorie, feedDestraCategorie], 5);
@@ -461,6 +463,8 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
           canonicalOverride: canonicalOverride,
           fromSlug: fromSlug,
           titoloHeader:     isEvento ? 'Eventi'   : undefined,
+          feedSinistraTitle: feedSinistraTitle,
+          feedDestraTitle:   feedDestraTitle,
           feedSinistraCategorie: feedSinistraCategorie,
           feedDestraCategorie:   feedDestraCategorie        
         }), 200, {
@@ -591,6 +595,11 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         resCard.text(),
         resDocumento.text()
       ]);
+      const feedSinistraTitle = isEvento ? 'EVENTI' : 'DAL BLOG';
+      const feedDestraTitle = isEvento ? 'DAL BLOG' : 'DAL FESTIVAL';
+      const feedSinistraCategorie = isEvento ? CATS_EVENTI : CATS_DAL_BLOG;
+      const feedDestraCategorie   = isEvento ? CATS_BLOG_INT : CATS_DAL_FESTIVAL;
+
       const fromSlug = (url.searchParams.get('from') || '').trim().toLowerCase();
       esito = risposta(renderArticolo({
         tipo: tipo,
@@ -603,6 +612,8 @@ if (segmenti[0] === 'localita' && segmenti.length >= 2 && segmenti.length <= 4) 
         templateDocumento: templateDocumento,
         feedDiag: 'feed blog=' + feedBlog.length + ' festival=' + feedFestival.length + (feeds.errori.length ? ' ERR ' + feeds.errori.join(' | ') : ''),
         titoloHeader:     isEvento ? 'Eventi'   : undefined,
+        feedSinistraTitle: feedSinistraTitle,
+        feedDestraTitle:   feedDestraTitle,
         feedSinistraCategorie: feedSinistraCategorie,
         feedDestraCategorie:   feedDestraCategorie
       }), 200, {
