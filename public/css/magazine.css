@@ -115,8 +115,12 @@ body {
 }
 
 /* 4. Effetto cornice per le immagini */
-.mag-article-wrapper .ti-img-wrap img, 
-.mag-article-wrapper .page > div[data-id] img {
+/* Cornice solo per l'immagine hero:
+   - articoli CRUD: img dentro un div[data-id] che NON sia il corpo (el-5)
+   - articoli migrati: img dentro .migrato-img */
+.mag-article-wrapper .ti-img-wrap img,
+.mag-article-wrapper .page > div[data-id]:not([data-id="el-5"]) img,
+.mag-article-wrapper .migrato-img img {
   border: 5px solid #ffffff;
   box-shadow: 0 6px 16px rgba(0,0,0,0.15);
   border-radius: 2px;
@@ -125,10 +129,14 @@ body {
 
 /* --- EFFETTO CORNICE PER L'IMMAGINE DELL'ARTICOLO --- */
 /* Prendiamo solo le immagini che stanno nel contenitore del testo/immagine */
-.mag-article-wrapper .ti-img-wrap img, 
-.mag-article-wrapper .page > div[data-id] img {
-  border: 5px solid #ffffff; /* Cornice bianca */
-  box-shadow: 0 6px 16px rgba(0,0,0,0.15); /* Ombra morbida che la stacca dal foglio */
+/* Cornice solo per l'immagine hero:
+   - articoli CRUD: img dentro un div[data-id] che NON sia il corpo (el-5)
+   - articoli migrati: img dentro .migrato-img */
+.mag-article-wrapper .ti-img-wrap img,
+.mag-article-wrapper .page > div[data-id]:not([data-id="el-5"]) img,
+.mag-article-wrapper .migrato-img img {
+  border: 5px solid #ffffff;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15);
   border-radius: 2px;
   box-sizing: border-box;
 }
@@ -346,12 +354,15 @@ body {
   box-sizing: border-box !important;
 }
 
-/* 4. IMMAGINE CON CORNICE */
-.mag-article-wrapper .ti-img-wrap img, 
-.mag-article-wrapper .page > div[data-id] img {
-  border: 4px solid #ffffff;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.10);
-  border-radius: 4px;
+/* Cornice solo per l'immagine hero:
+   - articoli CRUD: img dentro un div[data-id] che NON sia il corpo (el-5)
+   - articoli migrati: img dentro .migrato-img */
+.mag-article-wrapper .ti-img-wrap img,
+.mag-article-wrapper .page > div[data-id]:not([data-id="el-5"]) img,
+.mag-article-wrapper .migrato-img img {
+  border: 5px solid #ffffff;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  border-radius: 2px;
   box-sizing: border-box;
 }
 
