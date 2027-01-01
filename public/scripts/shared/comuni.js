@@ -116,7 +116,7 @@ export function localitaCard(articolo) {
 }
 // 7. Genera le pillole della tipologia BLOG
 export function pillolaBlog(articolo) {
-  return '<span class="bsl-card-cat" style="background-color: ' + (CATEGORY_COLORS.get(articolo.blog) || '') + '">' + articolo.blog + '</span>';
+  return '<span class="mag-card-cat" style="background-color: ' + (CATEGORY_COLORS.get(articolo.blog) || '') + '">' + articolo.blog + '</span>';
 }
 export function faviconTag() {
   if (!SITE.logo) return '';
