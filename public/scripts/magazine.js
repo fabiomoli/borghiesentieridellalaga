@@ -1165,5 +1165,10 @@ window.bslApplicaDate = (function () {
       trasforma(card, '.mag-card-cap b', { weekday: false });
     });
   }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applica);
+  } else {
+    applica();
+  }
   return applica;
 })();
