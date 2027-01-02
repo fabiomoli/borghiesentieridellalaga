@@ -131,5 +131,5 @@ export function faviconTag() {
 export function eEventoCard(articolo) {
   if (!articolo) return false;
   if (typeof articolo.evento === 'boolean') return articolo.evento;
-  return BLOG_DEFAULT_EVENTO.includes(String(articolo.blog || '').trim());
+  return tipoDa(articolo.blog) === 'eventi';
 }
