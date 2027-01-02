@@ -2,7 +2,7 @@
 import { Liquid } from '../../vendor/liquid.browser.mjs';
 
 import { SITE } from '../config.js';
-import { faviconTag, ICONS_LOCALITA, tipoDa, èEventoCard } from '../comuni.js';
+import { faviconTag, ICONS_LOCALITA, tipoDa, eEventoCard } from '../comuni.js';
 import { creaCardFeedLiquid } from './card-feed-liquid.js';
 
 const FIX_STILE = '.navbar label.overlay{position:fixed;inset:0;display:none;z-index:998;background:rgba(0,0,0,0.3);}'
@@ -343,7 +343,7 @@ export function arricchisciCorpo(corpo, articolo) {
     );
   }
   if (articolo
-    && èEventoCard(articolo)
+    && eEventoCard(articolo)
     && !(articolo.text_time && String(articolo.text_time).trim() !== '')
     && articolo.dataevento) {
   const attrs = ' data-bsl-evento="1"'

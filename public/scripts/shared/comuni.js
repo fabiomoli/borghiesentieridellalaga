@@ -128,7 +128,7 @@ export function faviconTag() {
 // Un contenuto è "evento" se `evento` è booleano esplicito (ha la precedenza),
 // altrimenti se il blog appartiene alla lista di default.
 // Usata in card-feed*, documento-feed, e per il countdown date.
-export function èEventoCard(articolo) {
+export function eEventoCard(articolo) {
   if (!articolo) return false;
   if (typeof articolo.evento === 'boolean') return articolo.evento;
   return BLOG_DEFAULT_EVENTO.includes(String(articolo.blog || '').trim());
