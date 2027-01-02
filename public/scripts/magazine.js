@@ -396,7 +396,7 @@ document.addEventListener('click', async function(ev) {
       }).join('');
 
       if (window.bslApplicaDate) window.bslApplicaDate();
-      
+
       var upArrow = col.querySelector('.mag-feed-arrow[data-dir="up"]');
       var downArrow = col.querySelector('.mag-feed-arrow[data-dir="down"]');
 
@@ -1089,18 +1089,26 @@ document.addEventListener('click', function (ev) {
 // =====================================================
 // COUNTDOWN DATA EVENTO (aggiornaData lato client)
 // =====================================================
+// =====================================================
+// COUNTDOWN DATA EVENTO (aggiornaData lato client)
+// =====================================================
 window.bslApplicaDate = (function () {
-  function aggiornaData(el, dataIso) {
+  function aggiornaData(el, dataIso, opts) {
     if (!el || !dataIso) return;
+    opts = opts || {};
+    var conWeekday = opts.weekday !== false;
+
     var p = String(dataIso).split('-');
     if (p.length !== 3) return;
     var a = parseInt(p[0], 10), me = parseInt(p[1], 10), g = parseInt(p[2], 10);
     var de = new Date(a, me - 1, g); de.setHours(0, 0, 0, 0);
     var oggi = new Date(); oggi.setHours(0, 0, 0, 0);
     var diff = Math.round((de - oggi) / 86400000);
-    var lungaData = de.toLocaleDateString('it-IT', {
-      weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric'
-    });
+
+    var opzioniFmt = { day: '2-digit', month: '2-digit', year: 'numeric' };
+    if (conWeekday) opzioniFmt.weekday = 'long';
+    var lungaData = de.toLocaleDateString('it-IT', opzioniFmt);
+
     var prefisso = '', suffisso = '';
     if (diff < 0) {
       var t = 'GIÀ SVOLTO';
@@ -1121,23 +1129,23 @@ window.bslApplicaDate = (function () {
     el.style.fontStyle = 'normal';
   }
 
-  function trasforma(root, sel) {
+  function trasforma(root, sel, opts) {
     if (!root || root.getAttribute('data-bsl-evento') !== '1') return;
     var dataIso = root.getAttribute('data-bsl-dataevento') || '';
     if (!dataIso) return;
     var el = root.querySelector(sel);
     if (!el) return;
-    aggiornaData(el, dataIso);
+    aggiornaData(el, dataIso, opts);
   }
 
   function applica() {
-    // Articolo/evento: blocco [data-id="el-3"]
+    // Articolo/evento: blocco [data-id="el-3"] — con nome del giorno
     document.querySelectorAll('[data-id="el-3"][data-bsl-evento="1"]').forEach(function (el3) {
-      trasforma(el3, 'h2');
+      trasforma(el3, 'h2', { weekday: true });
     });
-    // Card sidebar
+    // Card sidebar — senza nome del giorno (card strette)
     document.querySelectorAll('.mag-card[data-bsl-evento="1"]').forEach(function (card) {
-      trasforma(card, '.mag-card-cap b');
+      trasforma(card, '.mag-card-cap b', { weekday: false });
     });
   }
 
