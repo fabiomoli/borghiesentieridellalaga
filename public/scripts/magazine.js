@@ -395,6 +395,8 @@ document.addEventListener('click', async function(ev) {
         return htmlCardCompatta(articolo, generatoreCard);
       }).join('');
 
+      if (window.bslApplicaDate) window.bslApplicaDate();
+      
       var upArrow = col.querySelector('.mag-feed-arrow[data-dir="up"]');
       var downArrow = col.querySelector('.mag-feed-arrow[data-dir="down"]');
 
@@ -441,6 +443,8 @@ async function caricaArticoloAjax(url, pushState) {
     if (newWrapper) {
       // Sostituisce il contenuto del corpo dell'articolo
       wrapper.innerHTML = newWrapper.innerHTML;
+
+      if (window.bslApplicaDate) window.bslApplicaDate();
       
       // Aggiorna il titolo della pagina
       var newTitle = doc.querySelector('title');
@@ -1082,3 +1086,66 @@ document.addEventListener('click', function (ev) {
   var sb = header.closest('.oss-sidebar');
   if (sb) sb.classList.toggle('open');
 });
+// =====================================================
+// COUNTDOWN DATA EVENTO (aggiornaData lato client)
+// =====================================================
+window.bslApplicaDate = (function () {
+  function aggiornaData(el, dataIso) {
+    if (!el || !dataIso) return;
+    var p = String(dataIso).split('-');
+    if (p.length !== 3) return;
+    var a = parseInt(p[0], 10), me = parseInt(p[1], 10), g = parseInt(p[2], 10);
+    var de = new Date(a, me - 1, g); de.setHours(0, 0, 0, 0);
+    var oggi = new Date(); oggi.setHours(0, 0, 0, 0);
+    var diff = Math.round((de - oggi) / 86400000);
+    var lungaData = de.toLocaleDateString('it-IT', {
+      weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric'
+    });
+    var prefisso = '', suffisso = '';
+    if (diff < 0) {
+      var t = 'GIÀ SVOLTO';
+      if (diff === -1) t = 'IERI';
+      else if (diff === -2) t = '2 GIORNI FA';
+      suffisso = ' <span class="bsl-badge-svolto">(' + t + ')</span>';
+    } else if (diff === 0) {
+      prefisso = 'oggi, ';
+    } else if (diff === 1) {
+      prefisso = 'domani, ';
+    } else {
+      suffisso = " <span style='font-weight:normal;font-style:italic;color:#666'>(fra "
+        + diff + ' giorni)</span>';
+    }
+    el.innerHTML = prefisso + lungaData + suffisso;
+    el.style.color = diff >= 0 ? '#4a7c59' : 'gray';
+    el.style.fontWeight = 'bold';
+    el.style.fontStyle = 'normal';
+  }
+
+  function trasforma(root, sel) {
+    if (!root || root.getAttribute('data-bsl-evento') !== '1') return;
+    var dataIso = root.getAttribute('data-bsl-dataevento') || '';
+    if (!dataIso) return;
+    var el = root.querySelector(sel);
+    if (!el) return;
+    aggiornaData(el, dataIso);
+  }
+
+  function applica() {
+    // Articolo/evento: blocco [data-id="el-3"]
+    document.querySelectorAll('[data-id="el-3"][data-bsl-evento="1"]').forEach(function (el3) {
+      trasforma(el3, 'h2');
+    });
+    // Card sidebar
+    document.querySelectorAll('.mag-card[data-bsl-evento="1"]').forEach(function (card) {
+      trasforma(card, '.mag-card-cap b');
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applica);
+  } else {
+    applica();
+  }
+
+  return applica;
+})();

@@ -49,8 +49,17 @@ export function cardFeed(articolo) {
     ? html`<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;justify-content:center;">${_extra.map(p => html`<a href="#" class="mag-extra-pill" data-id="${articolo.id}" data-titolo="${articolo.titolo}" data-tipo="${p.id}" style="font-size:9px;font-weight:700;text-transform:uppercase;padding:2px 6px;border-radius:10px;background:#e8f4f0;color:#2d6b54;letter-spacing:0.5px;cursor:pointer;text-decoration:none;">${p.label}</a>`)}</div>`
     : html``;
 
+  let cardAttrs = '';
+  if (tipoDa(articolo.blog) === 'eventi'
+      && articolo.evento !== false
+      && !(articolo.text_time && String(articolo.text_time).trim() !== '')
+      && articolo.dataevento) {
+    cardAttrs = ' data-bsl-evento="1" data-bsl-dataevento="'
+      + String(articolo.dataevento).replace(/"/g, '&quot;') + '"';
+  }
+
   return html`
-    <div class="mag-card">
+    <div class="mag-card"${raw(cardAttrs)}>
       <a href="${urlContenuto(articolo)}" class="mag-card-link" title="${titolo}">
         <div class="${classeImg}">${imgHtml}</div>
         <div class="mag-card-cap">${dataFormattata ? html`<b>${dataFormattata}</b><br>` : html``}${titolo}</div>

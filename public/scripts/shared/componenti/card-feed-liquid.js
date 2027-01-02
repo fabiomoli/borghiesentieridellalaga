@@ -79,7 +79,15 @@ function preparaDatiCard(articolo) {
 
     extra.push({ id: 'gen', label });
   }
-
+  // Countdown data evento lato client
+  let cardAttrs = '';
+  if (tipoDa(articolo.blog) === 'eventi'
+      && articolo.evento !== false
+      && !(articolo.text_time && String(articolo.text_time).trim() !== '')
+      && articolo.dataevento) {
+    cardAttrs = ' data-bsl-evento="1" data-bsl-dataevento="'
+      + String(articolo.dataevento).replace(/"/g, '&quot;') + '"';
+  }
   return {
     id: articolo.id,
     titolo,
@@ -93,7 +101,8 @@ function preparaDatiCard(articolo) {
     comunicato: eComunicato,
     pillolaHtml,
     localitaHtml,
-    extra
+    extra,
+    cardAttrs
   };
 }
 

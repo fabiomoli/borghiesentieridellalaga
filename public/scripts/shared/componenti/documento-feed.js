@@ -2,7 +2,7 @@
 import { Liquid } from '../../vendor/liquid.browser.mjs';
 
 import { SITE } from '../config.js';
-import { faviconTag, ICONS_LOCALITA } from '../comuni.js';
+import { faviconTag, ICONS_LOCALITA, tipoDa } from '../comuni.js';
 import { creaCardFeedLiquid } from './card-feed-liquid.js';
 
 const FIX_STILE = '.navbar label.overlay{position:fixed;inset:0;display:none;z-index:998;background:rgba(0,0,0,0.3);}'
@@ -329,6 +329,18 @@ export function arricchisciCorpo(corpo, articolo) {
   }
   // Blocchi in fondo (testimonianze, rassegna, galleria, generic)
   corpoFinale = corpoFinale + blocksHtml;
-
+  // Countdown data evento lato client: attrs sul blocco [data-id="el-3"]
+  if (articolo
+      && tipoDa(articolo.blog) === 'eventi'
+      && articolo.evento !== false
+      && !(articolo.text_time && String(articolo.text_time).trim() !== '')
+      && articolo.dataevento) {
+    const attrs = ' data-bsl-evento="1"'
+      + ' data-bsl-dataevento="' + escapeAttr(String(articolo.dataevento)) + '"';
+    corpoFinale = corpoFinale.replace(
+      /(<div[^>]*\bdata-id\s*=\s*"el-3"[^>]*)(>)/i,
+      '$1' + attrs + '$2'
+    );
+  }
   return corpoFinale;
 }
