@@ -1116,8 +1116,7 @@ window.bslApplicaDate = (function () {
       var t = 'GIÀ SVOLTO';
       if (diff === -1) t = 'IERI';
       else if (diff === -2) t = '2 GIORNI FA';
-      suffisso = ' <span class="bsl-badge-svolto" style="color:' + colore
-        + ';font-weight:normal;font-style:italic;">(' + t + ')</span>';
+      suffisso = ' <span class="bsl-badge-svolto" style="color:' + colore + ' !important;font-weight:normal;font-style:italic;">(' + t + ')</span>';
     } else if (diff === 0) {
       prefisso = 'oggi, ';
     } else if (diff === 1) {
@@ -1128,9 +1127,9 @@ window.bslApplicaDate = (function () {
     }
 
     el.innerHTML = prefisso + lungaData + suffisso;
-    el.style.color = colore;
-    el.style.fontWeight = 'bold';
-    el.style.fontStyle = 'normal';
+    el.style.setProperty('color', colore, 'important');
+    el.style.setProperty('font-weight', 'bold', 'important');
+    el.style.setProperty('font-style', 'normal', 'important');
   }
 
   function trasforma(root, sel, opts) {
