@@ -1,5 +1,5 @@
 import { html, raw } from '../html.js';
-import { testoPiano, dataIso, tipoDa, thumbCard, urlContenuto, localitaCard } from '../comuni.js';
+import { testoPiano, dataIso, tipoDa, thumbCard, urlContenuto, localitaCard, èEventoCard } from '../comuni.js';
 
 export function cardFeed(articolo) {
   if (!articolo) return html``;
@@ -50,8 +50,7 @@ export function cardFeed(articolo) {
     : html``;
 
   let cardAttrs = '';
-  if (tipoDa(articolo.blog) === 'eventi'
-      && articolo.evento !== false
+  if (èEventoCard(articolo)
       && !(articolo.text_time && String(articolo.text_time).trim() !== '')
       && articolo.dataevento) {
     cardAttrs = ' data-bsl-evento="1" data-bsl-dataevento="'

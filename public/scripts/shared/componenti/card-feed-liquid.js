@@ -6,8 +6,10 @@ import {
   thumbCard,
   urlContenuto,
   localitaCard,
-  pillolaBlog
+  pillolaBlog,
+  èEventoCard
 } from '../comuni.js';
+
 
 // Prepara i dati necessari al template.
 function preparaDatiCard(articolo) {
@@ -81,8 +83,7 @@ function preparaDatiCard(articolo) {
   }
   // Countdown data evento lato client
   let cardAttrs = '';
-  if (tipoDa(articolo.blog) === 'eventi'
-      && articolo.evento !== false
+  if (èEventoCard(articolo)
       && !(articolo.text_time && String(articolo.text_time).trim() !== '')
       && articolo.dataevento) {
     cardAttrs = ' data-bsl-evento="1" data-bsl-dataevento="'

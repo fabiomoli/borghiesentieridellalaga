@@ -125,3 +125,11 @@ export function faviconTag() {
   const apple = q ? SITE.logo.replace('/upload/', '/upload/w_180,h_180,c_fill,f_png/').replace(/\.[a-z0-9]+$/i, '') + '.png' : SITE.logo;
   return '<link rel="icon" type="image/png" sizes="64x64" href="' + esc(ico) + '">\n<link rel="apple-touch-icon" href="' + esc(apple) + '">';
 }
+// Un contenuto è "evento" se `evento` è booleano esplicito (ha la precedenza),
+// altrimenti se il blog appartiene alla lista di default.
+// Usata in card-feed*, documento-feed, e per il countdown date.
+export function èEventoCard(articolo) {
+  if (!articolo) return false;
+  if (typeof articolo.evento === 'boolean') return articolo.evento;
+  return BLOG_DEFAULT_EVENTO.includes(String(articolo.blog || '').trim());
+}
