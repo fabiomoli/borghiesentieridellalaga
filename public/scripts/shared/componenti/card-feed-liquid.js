@@ -83,10 +83,10 @@ function preparaDatiCard(articolo) {
   }
   // Countdown data evento lato client
   let cardAttrs = '';
-  if (eEventoCard(articolo)
-      && !(articolo.text_time && String(articolo.text_time).trim() !== '')
+  if (!(articolo.text_time && String(articolo.text_time).trim() !== '')
       && articolo.dataevento) {
-    cardAttrs = ' data-bsl-evento="1" data-bsl-dataevento="'
+    const ev = èEventoCard(articolo) ? '1' : '0';
+    cardAttrs = ' data-bsl-evento="' + ev + '" data-bsl-dataevento="'
       + String(articolo.dataevento).replace(/"/g, '&quot;') + '"';
   }
   return {

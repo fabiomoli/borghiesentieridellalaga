@@ -331,27 +331,15 @@ export function arricchisciCorpo(corpo, articolo) {
   corpoFinale = corpoFinale + blocksHtml;
   // Countdown data evento lato client: attrs sul blocco [data-id="el-3"]
   if (articolo
-      && tipoDa(articolo.blog) === 'eventi'
-      && articolo.evento !== false
       && !(articolo.text_time && String(articolo.text_time).trim() !== '')
       && articolo.dataevento) {
-    const attrs = ' data-bsl-evento="1"'
+    const ev = èEventoCard(articolo) ? '1' : '0';
+    const attrs = ' data-bsl-evento="' + ev + '"'
       + ' data-bsl-dataevento="' + escapeAttr(String(articolo.dataevento)) + '"';
     corpoFinale = corpoFinale.replace(
       /(<div[^>]*\bdata-id\s*=\s*"el-3"[^>]*)(>)/i,
       '$1' + attrs + '$2'
     );
-  }
-  if (articolo
-    && eEventoCard(articolo)
-    && !(articolo.text_time && String(articolo.text_time).trim() !== '')
-    && articolo.dataevento) {
-  const attrs = ' data-bsl-evento="1"'
-    + ' data-bsl-dataevento="' + escapeAttr(String(articolo.dataevento)) + '"';
-  corpoFinale = corpoFinale.replace(
-    /(<div[^>]*\bdata-id\s*=\s*"el-3"[^>]*)(>)/i,
-    '$1' + attrs + '$2'
-  );
   }
   return corpoFinale;
 }

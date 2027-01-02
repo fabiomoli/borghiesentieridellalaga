@@ -1132,31 +1132,38 @@ window.bslApplicaDate = (function () {
     el.style.setProperty('font-style', 'normal', 'important');
   }
 
+  function coloraSePassato(el, dataIso) {
+    if (!el || !dataIso) return;
+    var p = String(dataIso).split('-');
+    if (p.length !== 3) return;
+    var de = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+    de.setHours(0, 0, 0, 0);
+    var oggi = new Date(); oggi.setHours(0, 0, 0, 0);
+    var diff = Math.round((de - oggi) / 86400000);
+    if (diff < 0) {
+      el.style.setProperty('color', '#888', 'important');
+    }
+  }
+
   function trasforma(root, sel, opts) {
-    if (!root || root.getAttribute('data-bsl-evento') !== '1') return;
+    if (!root) return;
+    var ev = root.getAttribute('data-bsl-evento');
+    if (ev !== '1' && ev !== '0') return;
     var dataIso = root.getAttribute('data-bsl-dataevento') || '';
     if (!dataIso) return;
     var el = root.querySelector(sel);
     if (!el) return;
-    aggiornaData(el, dataIso, opts);
+    if (ev === '1') aggiornaData(el, dataIso, opts);
+    else coloraSePassato(el, dataIso);
   }
 
   function applica() {
-    // Articolo/evento: blocco [data-id="el-3"] — con nome del giorno
-    document.querySelectorAll('[data-id="el-3"][data-bsl-evento="1"]').forEach(function (el3) {
+    document.querySelectorAll('[data-id="el-3"][data-bsl-evento]').forEach(function (el3) {
       trasforma(el3, 'h2', { weekday: true });
     });
-    // Card sidebar — senza nome del giorno (card strette)
-    document.querySelectorAll('.mag-card[data-bsl-evento="1"]').forEach(function (card) {
+    document.querySelectorAll('.mag-card[data-bsl-evento]').forEach(function (card) {
       trasforma(card, '.mag-card-cap b', { weekday: false });
     });
   }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', applica);
-  } else {
-    applica();
-  }
-
   return applica;
 })();
