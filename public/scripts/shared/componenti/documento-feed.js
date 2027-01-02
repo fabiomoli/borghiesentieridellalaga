@@ -333,7 +333,7 @@ export function arricchisciCorpo(corpo, articolo) {
   if (articolo
       && !(articolo.text_time && String(articolo.text_time).trim() !== '')
       && articolo.dataevento) {
-    const ev = èEventoCard(articolo) ? '1' : '0';
+    const ev = eEventoCard(articolo) ? '1' : '0';
     const attrs = ' data-bsl-evento="' + ev + '"'
       + ' data-bsl-dataevento="' + escapeAttr(String(articolo.dataevento)) + '"';
     corpoFinale = corpoFinale.replace(

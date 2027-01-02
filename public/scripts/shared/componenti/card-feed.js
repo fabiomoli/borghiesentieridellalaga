@@ -52,7 +52,7 @@ export function cardFeed(articolo) {
   let cardAttrs = '';
   if (!(articolo.text_time && String(articolo.text_time).trim() !== '')
       && articolo.dataevento) {
-    const ev = èEventoCard(articolo) ? '1' : '0';
+    const ev = eEventoCard(articolo) ? '1' : '0';
     cardAttrs = ' data-bsl-evento="' + ev + '" data-bsl-dataevento="'
       + String(articolo.dataevento).replace(/"/g, '&quot;') + '"';
   }
